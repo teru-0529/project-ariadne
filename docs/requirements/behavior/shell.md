@@ -8,9 +8,8 @@
 
 | 項目 | 内容 |
 | --- | --- |
-| Precondition | なし |
-| Action | アプリケーションを起動する |
-| Result | **Normal**<br>・Main AreaにWelcome画面を表示する。<br>・Primary Navigationを未選択状態で表示する。<br>・FooterにApp Versionバッジを表示する。<br>・FooterにCopyrightを表示する。 |
+| Preceding Behavior | B004 / Normal |
+| Results | **Normal**<br>・Main AreaにWelcome画面を表示する。<br>・Primary Navigationを未選択状態で表示する。<br>・FooterにApp Versionバッジを表示する。<br>・FooterにCopyrightを表示する。 |
 
 <!-- prettier-ignore-end -->
 
@@ -21,7 +20,19 @@
 | 項目 | 内容 |
 | --- | --- |
 | Precondition | AriadneShellが表示されている。 |
-| Action | FooterのApp Versionバッジをクリックする。 |
-| Result | **Normal**<br>・Version詳細情報のポップアップを表示する。<br>・App Version、Release Date、Schema Versionを表示する。 |
+| User Action | FooterのApp Versionバッジをクリックする。 |
+| Results | **Normal**<br>・Version詳細情報のポップアップを表示する。<br>・App Version、Release Date、Schema Versionを表示する。 |
+
+<!-- prettier-ignore-end -->
+
+## B004：アプリケーションを立ち上げる
+
+<!-- prettier-ignore-start -->
+
+| 項目 | 内容 |
+| --- | --- |
+| Precondition | なし |
+| User Action | アプリケーションを起動する。 |
+| Results | **Normal**<br>Condition：ユーザー領域が確定し、configure.yamlが正常に読み込まれている。<br>Succeeding Behavior：B001 |
 
 <!-- prettier-ignore-end -->
