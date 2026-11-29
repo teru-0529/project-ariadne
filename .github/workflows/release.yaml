@@ -1,0 +1,70 @@
+name: Release
+
+# SECTION: Workflow triggers
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+
+# SECTION: Permissions
+permissions:
+  contents: write
+
+# SECTION: Release build
+jobs:
+  release-build:
+    name: Release Build
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      # STEP: Prepare build environment
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.0"
+          cache-dependency-path: app/go.sum
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24.19.0"
+      - name: Set up npm
+        run: npm install --global npm@11.17.0
+      - name: Set up Wails CLI
+        run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0-beta.12
+      - name: Check tool versions
+        run: |
+          go version
+          node --version
+          npm --version
+          wails3 version
+
+      # STEP: Resolve release information
+      - name: Resolve release information
+        run: |
+          $appVersion = $env:GITHUB_REF_NAME.Substring(1)
+          $releaseDate = [DateTime]::UtcNow.AddHours(9).ToString("yyyy-MM-dd")
+          "APP_VERSION=$appVersion" >> $env:GITHUB_ENV
+          "RELEASE_DATE=$releaseDate" >> $env:GITHUB_ENV
+
+      # STEP: Build application
+      - name: Build application
+        run: |
+          wails3 task build ARCH=amd64 APP_VERSION=$env:APP_VERSION RELEASE_DATE=$env:RELEASE_DATE
+
+      # STEP: Verify release artifact
+      - name: Verify release artifact
+        run: |
+          if (-not (Test-Path "bin/ariadne.exe" -PathType Leaf)) {
+            throw "Release artifact not found."
+          }
+
+      # STEP: Create draft release
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$env:GITHUB_REF_NAME" "bin/ariadne.exe" --draft --verify-tag --title "$env:GITHUB_REF_NAME"
