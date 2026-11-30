@@ -33,3 +33,21 @@ func (s *ConfigureService) GetApplicationInfo() *public.ApplicationInfo {
 		SchemaVersion: schemaVersion,
 	}
 }
+
+// FUNCTION: Public Method
+func (s *ConfigureService) InitializeWorkspace() (public.WorkspaceInitializationStatus, error) {
+	// TODO: Implement workspace initialization.
+	return "", nil
+}
+
+// FUNCTION: Public Method
+func (s *ConfigureService) InitializeWorkspaceWithSetup(request public.WorkspaceSetupRequest) (public.WorkspaceInitializationStatus, error) {
+	// TODO: Implement workspace setup and initialization.
+	return "", nil
+}
+
+// FUNCTION: Public Method
+func (s *ConfigureService) GetWorkspaceConfiguration() *public.WorkspaceConfiguration {
+	// TODO: Implement workspace configuration retrieval.
+	return nil
+}

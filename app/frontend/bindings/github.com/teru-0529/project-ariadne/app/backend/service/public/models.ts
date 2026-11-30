@@ -20,3 +20,10 @@ export interface ApplicationInfo {
      */
     "SchemaVersion": string;
 }
+
+/**
+ * TYPE:
+ */
+export interface WorkspaceConfiguration {
+    "WorkspacePath": string;
+}

@@ -23,3 +23,8 @@ func NewConfigure(configureService *service.ConfigureService) *Configure {
 func (c *Configure) GetApplicationInfo() *public.ApplicationInfo {
 	return c.configureService.GetApplicationInfo()
 }
+
+// FUNCTION: Public Method
+func (c *Configure) GetWorkspaceConfiguration() *public.WorkspaceConfiguration {
+	return c.configureService.GetWorkspaceConfiguration()
+}

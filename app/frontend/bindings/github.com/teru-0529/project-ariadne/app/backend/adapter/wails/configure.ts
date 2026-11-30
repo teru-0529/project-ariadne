@@ -20,3 +20,10 @@ import * as public$0 from "../../service/public/models.js";
 export function GetApplicationInfo(): $CancellablePromise<public$0.ApplicationInfo | null> {
     return $Call.ByID(1668120488);
 }
+
+/**
+ * FUNCTION: Public Method
+ */
+export function GetWorkspaceConfiguration(): $CancellablePromise<public$0.WorkspaceConfiguration | null> {
+    return $Call.ByID(94049039);
+}
