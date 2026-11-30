@@ -24,6 +24,7 @@ PROJECT ARIADNEの開発ドキュメントは、次の4領域で管理する。
 ### Specification
 
 - [Application Shell](design/specification/application-shell.md)
+- [Config](design/specification/config.md)
 
 ## Test
 
