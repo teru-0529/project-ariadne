@@ -6,7 +6,23 @@ Application Shellは、Header、Primary Navigation、Feature Area、Footerで構
 
 Feature Areaのみを切り替え、その他の領域は共通して表示する。
 
-## 2. Primary Navigation
+## 2. Application Startup
+
+アプリケーション起動時にユーザー領域を確定し、アプリケーション設定を読み込む。
+
+初期化結果に応じて、以下の処理を行う。
+
+<!-- prettier-ignore-start -->
+
+| 初期化結果 | 条件 | 処理 |
+| --- | --- | --- |
+| Ready | アプリケーション設定が正常に読み込まれた。 | Welcome画面を表示する。 |
+| NotConfigured | アプリケーション設定が存在しない。 | Workspaceの設定を行い、初期化後にWelcome画面を表示する。 |
+| InvalidConfiguration | アプリケーション設定の形式または設定値が不正である。 | アプリケーション設定の復旧を行い、Welcome画面を表示する。 |
+
+<!-- prettier-ignore-end -->
+
+## 3. Primary Navigation
 
 起動時はPrimary Navigationは未選択、Feature AreaにはWelcome画面を表示する。
 
@@ -14,7 +30,7 @@ Primary NavigationからElements、DB、API、Configを選択すると、対応�
 
 Featureの選択状態はShell内で管理する。
 
-## 3. Version Information
+## 4. Version Information
 
 FooterにApp Versionを表示する。クリックするとPopupを開き、詳細情報を表示する。
 
@@ -22,7 +38,7 @@ FooterにApp Versionを表示する。クリックするとPopupを開き、詳�
 
 Backendはこれらをアプリケーション情報として集約・公開し、Frontendは起動時に非同期で取得する。
 
-## 4. Copyright
+## 5. Copyright
 
 FooterにCopyrightを表示する。
 
