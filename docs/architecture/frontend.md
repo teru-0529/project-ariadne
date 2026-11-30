@@ -18,7 +18,7 @@ Frontendは、Business Modelが表現する業務概念に基づく表示・操�
 | 構成要素 | 責務 |
 | --- | --- |
 | `App` | アプリケーションの起点 |
-| `Shell` | Feature選択、Feature間の離脱調整、通知状態などのアプリケーション全体の制御 |
+| `Shell` | 起動時の初期化制御、Feature選択、Feature間の離脱調整、通知状態などのアプリケーション全体の制御 |
 | `AriadneShell` | アプリケーション共通の表示構造 |
 
 <!-- prettier-ignore-end -->
@@ -50,6 +50,8 @@ Entry・ListTable・Viewは同じ階層に位置し、画面の用途に応じ�
 
 Pageは描画専用ではない。登録・更新ではPageが入力モデルから要求を準備し、ManagementがBackendへの書込みと成功後の画面更新を制御する。
 
+`AriadnePage`はコンテンツ領域を提供し、縦・横のスクロールは`AriadneForm`、`AriadneListTable`、`AriadneView`が担当する。
+
 ### ARIADNE共通構造部品と共通利用部品
 
 ARIADNE共通部品は、**Featureの構造階層に対応する共通構造部品**と、**階層に依存せず利用する共通利用部品**に分けて整理する。
@@ -58,6 +60,21 @@ ARIADNE共通部品は、**Featureの構造階層に対応する共通構造部�
 - **共通利用部品**：`AriadneSideNavigation`、`AriadneModal`、`AriadneToast`、`AriadneToggle`、`AriadnePrimaryNavigation`、`AriadneButton`など。Featureの構造階層そのものを表すものではなく、必要な場所から利用する。
 
 Fieldには、`TextField`などの汎用Fieldと、`TaskStatusField`などのFeature固有Fieldがある。汎用Fieldで対応できる場合はそれを利用し、業務固有の入力・検証が必要な場合は固有Fieldを設ける。どちらもFeature側の入力・Validationに関する責務を担う。
+
+`AriadneField`は、以下の4つの表示形態を持つ。
+
+<!-- prettier-ignore-start -->
+
+| Variant | 用途 |
+| --- | --- |
+| `reference` | 参照項目 |
+| `edit` | 入力項目 |
+| `cell-reference` | 表形式の参照項目 |
+| `cell-edit` | 表形式の入力項目 |
+
+<!-- prettier-ignore-end -->
+
+汎用FieldおよびFeature固有Fieldは、用途に応じてこれらの表示形態を利用する。
 
 共通部品を一律に「制御を持たない部品」とはしない。`AriadneModal`はConfirm／Cancelや二重実行防止などModal内部の制御を担い、`AriadneForm`はSubmit確認UIと内部制御を担う。`AriadneToast`は表示時間を管理して終了を通知し、通知内容と表示状態はShellが管理する。`AriadnePage`はToggle等を配置する領域を提供するが、現在のモードや保存・キャンセルの判断はFeatureが管理する。
 
@@ -152,7 +169,9 @@ Shellが取得する情報については、設計上の合意に基づき、例
 
 ## 6. Navigation & Lifecycle
 
-画面遷移では、Prototypeで成立した **`prepare → commit`** を継続する。遷移先データの準備に成功した場合のみ画面切替を確定し、失敗時は現在画面と状態を維持する。
+Feature遷移はShellが制御し、遷移先Featureの初期Pageへの遷移はManagementが制御する。
+
+Page遷移では、Prototypeで成立した **`prepare → commit`** を継続する。遷移先データの準備に成功した場合のみ画面切替を確定し、失敗時は現在画面と状態を維持する。
 
 離脱確認にはCallback方式を継続する。各画面が必要に応じて離脱可否を判断し、Shell・Management・Pageがそれぞれの責務に従って、離脱確認、遷移先準備、画面切替を連携させる。
 
