@@ -35,15 +35,15 @@ func (s *ConfigureService) GetApplicationInfo() *public.ApplicationInfo {
 }
 
 // FUNCTION: Public Method
-func (s *ConfigureService) InitializeWorkspace() (public.WorkspaceInitializationStatus, error) {
+func (s *ConfigureService) InitializeWorkspace() (*public.WorkspaceInitializationResult, error) {
 	// TODO: Implement workspace initialization.
-	return "", nil
+	return nil, nil
 }
 
 // FUNCTION: Public Method
-func (s *ConfigureService) InitializeWorkspaceWithSetup(request public.WorkspaceSetupRequest) (public.WorkspaceInitializationStatus, error) {
+func (s *ConfigureService) InitializeWorkspaceWithSetup(request public.WorkspaceSetupRequest) (*public.WorkspaceInitializationResult, error) {
 	// TODO: Implement workspace setup and initialization.
-	return "", nil
+	return nil, nil
 }
 
 // FUNCTION: Public Method
