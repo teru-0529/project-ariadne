@@ -10,15 +10,17 @@ Feature Areaのみを切り替え、その他の領域は共通して表示す�
 
 アプリケーション起動時にユーザー領域を確定し、アプリケーション設定を読み込む。
 
+初期化結果はStatusとMessage（文字列）で構成する。
+
 初期化結果に応じて、以下の処理を行う。
 
 <!-- prettier-ignore-start -->
 
-| 初期化結果 | 条件 | 処理 |
-| --- | --- | --- |
-| Ready | アプリケーション設定が正常に読み込まれた。 | Welcome画面を表示する。 |
-| NotConfigured | アプリケーション設定が存在しない。 | Workspaceの設定を行い、初期化後にWelcome画面を表示する。 |
-| InvalidConfiguration | アプリケーション設定の形式または設定値が不正である。 | アプリケーション設定の復旧を行い、Welcome画面を表示する。 |
+| Status | 条件 | Message | 処理 |
+| --- | --- | --- | --- |
+| Ready | アプリケーション設定が正常に読み込まれた。 | 空文字 | Welcome画面を表示する。 |
+| NotConfigured | アプリケーション設定が存在しない。 | 空文字 | Workspaceの設定を行い、初期化後にWelcome画面を表示する。 |
+| InvalidConfiguration | アプリケーション設定の形式または設定値が不正である。 | 異常原因 | アプリケーション設定の復旧を行い、Welcome画面を表示する。 |
 
 <!-- prettier-ignore-end -->
 
