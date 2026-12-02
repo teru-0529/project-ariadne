@@ -38,14 +38,18 @@ Backendは以下の論理要素で構成する。
 | --- | --- |
 | Application Service | Business Model、Persistence Port、AppContextに依存し、Persistence Adapterの具体的な実装には依存しない |
 | Business Model | Application Service、Persistence Adapter、AppContextに依存しない |
-| Persistence Adapter | Persistence Portを実装し、必要に応じてBusiness ModelとAppContextを参照する |
+| Persistence Adapter | Persistence Portを実装し、AppContextに依存する。必要に応じてBusiness Modelを参照する |
 | AppContext | Application Service、Business Model、Persistence Port、Persistence Adapterに依存しない |
 
 <!-- prettier-ignore-end -->
 
+Application ServiceおよびAdapterの生成と依存関係の組み立てはFactoryが担う。
+Application ServiceはFactoryに依存しない。
+Factoryはアプリケーションの起動処理およびテストから共通して利用する。
+
 ## 4. Application Context
 
-AppContextはアプリケーション起動時に単一のインスタンスを生成し、必要なApplication ServiceおよびPersistence Adapterに渡す。グローバル変数として管理しない。
+AppContextはアプリケーション起動時に単一のインスタンスを生成し、すべてのApplication ServiceおよびAdapterに渡す。グローバル変数として管理しない。
 
 <!-- prettier-ignore-start -->
 
