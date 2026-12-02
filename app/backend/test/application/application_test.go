@@ -4,7 +4,8 @@ import (
 	"testing"
 
 	"github.com/teru-0529/project-ariadne/app/backend/adapter/persistence"
-	"github.com/teru-0529/project-ariadne/app/backend/service"
+	"github.com/teru-0529/project-ariadne/app/backend/factory"
+	"github.com/teru-0529/project-ariadne/app/backend/test/helper"
 )
 
 // SECTION: Application Test
@@ -12,9 +13,10 @@ func TestGetApplicationInfo(t *testing.T) {
 	// TEST: Normal
 	t.Run("Normal", func(t *testing.T) {
 		// STEP: Arrange
-		workspaceRepository := &persistence.WorkspaceRepository{}
-		configureService := service.NewConfigureService(workspaceRepository)
+		appContext := helper.NewTestAppContextWithUserArea(t, t.TempDir())
+		configureService := factory.CreateConfigureService(appContext)
 
+		workspaceRepository := persistence.NewWorkspaceRepository(appContext)
 		schemaVersion := workspaceRepository.GetSchemaVersion()
 
 		// STEP: Act

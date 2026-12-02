@@ -3,10 +3,12 @@ package main
 import (
 	"embed"
 	"log"
+	"os"
+	"syscall"
+	"unsafe"
 
-	"github.com/teru-0529/project-ariadne/app/backend/adapter/persistence"
-	"github.com/teru-0529/project-ariadne/app/backend/adapter/wails"
-	"github.com/teru-0529/project-ariadne/app/backend/service"
+	"github.com/teru-0529/project-ariadne/app/backend/appbase"
+	"github.com/teru-0529/project-ariadne/app/backend/factory"
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
@@ -18,10 +20,15 @@ var assets embed.FS
 
 // SECTION: Application entry point
 func main() {
+	// STEP: Initialize application context
+	appContext, err := appbase.NewAppContext()
+	if err != nil {
+		showStartupError(err.Error())
+		os.Exit(1)
+	}
+
 	// STEP: Initialize dependencies
-	workspaceRepository := &persistence.WorkspaceRepository{}
-	configureService := service.NewConfigureService(workspaceRepository)
-	configure := wails.NewConfigure(configureService)
+	configure := factory.CreateConfigureBinding(appContext)
 
 	// STEP: Initialize application
 	app := application.New(application.Options{
@@ -47,8 +54,34 @@ func main() {
 	})
 
 	// STEP: Run application
-	err := app.Run()
+	err = app.Run()
 	if err != nil {
 		log.Fatal(err)
 	}
+}
+
+// SECTION: Package Functions
+
+// FUNCTION: private Function
+// NOTE: Use a native Windows dialog because Wails has not been initialized yet.
+func showStartupError(message string) {
+	titlePtr, err := syscall.UTF16PtrFromString("ARIADNE")
+	if err != nil {
+		log.Print(err)
+		return
+	}
+
+	messagePtr, err := syscall.UTF16PtrFromString(message)
+	if err != nil {
+		log.Print(err)
+		return
+	}
+
+	messageBox := syscall.NewLazyDLL("user32.dll").NewProc("MessageBoxW")
+	messageBox.Call(
+		0,
+		uintptr(unsafe.Pointer(messagePtr)),
+		uintptr(unsafe.Pointer(titlePtr)),
+		0x10,
+	)
 }

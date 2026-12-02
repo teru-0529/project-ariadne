@@ -3,6 +3,7 @@ package service
 import (
 	"time"
 
+	"github.com/teru-0529/project-ariadne/app/backend/appbase"
 	"github.com/teru-0529/project-ariadne/app/backend/model"
 	"github.com/teru-0529/project-ariadne/app/backend/service/port"
 	"github.com/teru-0529/project-ariadne/app/backend/service/public"
@@ -12,12 +13,14 @@ import (
 
 // TYPE:
 type ConfigureService struct {
+	appContext          *appbase.AppContext
 	workspaceRepository port.WorkspaceRepository
 }
 
 // FUNCTION: Constructor
-func NewConfigureService(workspaceRepository port.WorkspaceRepository) *ConfigureService {
+func NewConfigureService(appContext *appbase.AppContext, workspaceRepository port.WorkspaceRepository) *ConfigureService {
 	return &ConfigureService{
+		appContext:          appContext,
 		workspaceRepository: workspaceRepository,
 	}
 }

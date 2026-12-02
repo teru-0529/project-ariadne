@@ -1,6 +1,7 @@
 package wails
 
 import (
+	"github.com/teru-0529/project-ariadne/app/backend/appbase"
 	"github.com/teru-0529/project-ariadne/app/backend/service"
 	"github.com/teru-0529/project-ariadne/app/backend/service/public"
 )
@@ -9,12 +10,14 @@ import (
 
 // TYPE:
 type Configure struct {
+	appContext       *appbase.AppContext
 	configureService *service.ConfigureService
 }
 
 // FUNCTION: Constructor
-func NewConfigure(configureService *service.ConfigureService) *Configure {
+func NewConfigure(appContext *appbase.AppContext, configureService *service.ConfigureService) *Configure {
 	return &Configure{
+		appContext:       appContext,
 		configureService: configureService,
 	}
 }
