@@ -1,6 +1,6 @@
 # Application Startup
 
-## 1 User Area
+## 1. User Area
 
 ユーザー領域はアプリケーション起動時に確定し、実行中は変更しない。
 
@@ -13,7 +13,7 @@
 
 <!-- prettier-ignore-end -->
 
-## 2 Workspace Initialization
+## 2. Workspace Initialization
 
 アプリケーション起動時にアプリケーション設定を読み込む。
 
@@ -29,7 +29,7 @@
 
 <!-- prettier-ignore-end -->
 
-## 3 Workspace Setup
+## 3. Workspace Setup
 
 Workspaceの設定は、以下のSetup Modeに従って行う。
 
@@ -42,7 +42,7 @@ Workspaceの設定は、以下のSetup Modeに従って行う。
 
 <!-- prettier-ignore-end -->
 
-## 4 Error Messages
+## 4. Error Messages
 
 <!-- prettier-ignore-start -->
 
