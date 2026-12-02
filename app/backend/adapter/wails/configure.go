@@ -28,6 +28,16 @@ func (c *Configure) GetApplicationInfo() *public.ApplicationInfo {
 }
 
 // FUNCTION: Public Method
+func (c *Configure) InitializeWorkspace() *public.WorkspaceInitializationResult {
+	return c.configureService.InitializeWorkspace()
+}
+
+// FUNCTION: Public Method
+func (c *Configure) InitializeWorkspaceWithSetup(request public.WorkspaceSetupRequest) (*public.WorkspaceInitializationResult, error) {
+	return c.configureService.InitializeWorkspaceWithSetup(request)
+}
+
+// FUNCTION: Public Method
 func (c *Configure) GetWorkspaceConfiguration() *public.WorkspaceConfiguration {
 	return c.configureService.GetWorkspaceConfiguration()
 }

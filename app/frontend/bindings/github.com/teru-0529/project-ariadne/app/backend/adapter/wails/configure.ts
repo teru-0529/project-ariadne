@@ -27,3 +27,17 @@ export function GetApplicationInfo(): $CancellablePromise<public$0.ApplicationIn
 export function GetWorkspaceConfiguration(): $CancellablePromise<public$0.WorkspaceConfiguration | null> {
     return $Call.ByID(94049039);
 }
+
+/**
+ * FUNCTION: Public Method
+ */
+export function InitializeWorkspace(): $CancellablePromise<public$0.WorkspaceInitializationResult | null> {
+    return $Call.ByID(2404518613);
+}
+
+/**
+ * FUNCTION: Public Method
+ */
+export function InitializeWorkspaceWithSetup(request: public$0.WorkspaceSetupRequest): $CancellablePromise<public$0.WorkspaceInitializationResult | null> {
+    return $Call.ByID(3219162554, request);
+}

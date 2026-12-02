@@ -38,9 +38,9 @@ func (s *ConfigureService) GetApplicationInfo() *public.ApplicationInfo {
 }
 
 // FUNCTION: Public Method
-func (s *ConfigureService) InitializeWorkspace() (*public.WorkspaceInitializationResult, error) {
+func (s *ConfigureService) InitializeWorkspace() *public.WorkspaceInitializationResult {
 	// TODO: Implement workspace initialization.
-	return nil, nil
+	return nil
 }
 
 // FUNCTION: Public Method
