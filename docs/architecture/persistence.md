@@ -33,6 +33,10 @@ Persistence Adapterは、必要に応じてBusiness Modelを参照し、Business
 
 Persistence Adapterは、AppContextからWorkspaceパスを取得する。
 
+Persistence Adapterは、永続化対象の状態をインスタンスごとに保持しない。
+
+同一の永続化対象を扱うPersistence Adapter間では、ファイルの読み書きなどの共通処理を共有する。
+
 ### 永続化対象の区分
 
 <!-- prettier-ignore-start -->
