@@ -46,6 +46,8 @@ Application Serviceは要求に応じた処理を実行し、結果を返す。F
 
 Wails Boundaryは、Backend内部のエラーをFrontendが解釈できる形式へ変換し、ログを出力する。Backend内部のエラー表現をそのまま公開することは前提としない。
 
+Wails Boundaryは、Application Serviceと同一のAppContextを参照する。
+
 Frontendは受け取ったエラーをToastで通知する。BackendはToastの表示を直接制御しない。
 
 ## 5. Design Boundaries & Evolution
