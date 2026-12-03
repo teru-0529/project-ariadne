@@ -18,6 +18,7 @@
   import AriadneShell from "../../component/structure/AriadneShell.svelte";
   import { Version } from "../../lib/model/version";
   import { requireValue } from "../../lib/requireValue";
+  import ConfigManagement from "../config/ConfigManagement.svelte";
 
   // SECTION: Application Startup
   let isInitialized = $state(false);
@@ -140,6 +141,9 @@
   {:else if currentFeature === "WELCOME"}
     <!-- SECTION: Welcome -->
     <AriadneWelcome />
+  {:else if currentFeature === "CONFIG"}
+    <!-- SECTION: Config -->
+    <ConfigManagement />
   {:else}
     <!-- SECTION: Feature Content -->
     <!-- FUTURE: Render the selected feature content when each feature is implemented. -->
