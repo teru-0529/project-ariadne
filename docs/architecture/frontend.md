@@ -119,7 +119,9 @@ Single ValidationではFieldがValidatorを呼び出して結果を保持する�
 
 ### Context
 
-ContextはFeature内の現在画面情報の正本となる。ManagementはContextを用いて画面遷移を制御し、同じ画面選択情報を重複して管理しない。
+ContextはFeature内の画面状態の正本となり、画面識別・表示対象などの画面情報（Screen）と、画面を成立させるStoreを管理する。
+
+ManagementがContextを生成し、Contextが画面に必要なStoreを生成・保持する。ManagementおよびPageはContextを通じてStoreのデータを参照する。
 
 ### Store
 
@@ -151,12 +153,10 @@ Frontend Domain Modelは取得データを業務概念として表現し、入�
 
 ### Backend取得から初期表示まで
 
-1. Backend呼出しの具体的なWails Binding処理を専用TSに分離する。
-2. StoreがBackendから取得したデータを保持する。
-3. Frontend Domain ModelがWails生成モデルからFrontend側の業務モデルへの変換を担う。
+1. StoreがWails Bindingを直接呼び出し、Backendからデータを取得する。
+2. Frontend Domain ModelがWails生成モデルからFrontend側の業務モデルへの変換を担う。
+3. Storeが変換後のFrontend Domain Modelを保持する。
 4. PageやEntryはFrontend側の業務モデルに基づいて表示・操作する。
-
-Shellが取得する情報については、設計上の合意に基づき、例外として専用のBinding TSを設けず、Wails Bindingを直接呼び出すことを認める。
 
 ### 登録・更新
 
