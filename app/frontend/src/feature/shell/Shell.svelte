@@ -20,8 +20,8 @@
   import { requireValue } from "../../lib/requireValue";
   import ConfigManagement from "../config/ConfigManagement.svelte";
 
-  // SECTION: Application Startup
-  let isInitialized = $state(false);
+  // SECTION: Shell
+  let ariadneShell: AriadneShell;
 
   // SECTION: Feature
   const navigationItems = [
@@ -53,6 +53,8 @@
   });
 
   // SECTION: Lifecycle
+  let isInitialized = $state(false);
+
   onMount(() => {
     void initializeApplication();
   });
@@ -115,6 +117,19 @@
     }
   }
 
+  // SECTION: Notification
+
+  // FUNCTION: Notify error
+  function notifyError(message: string): void {
+    ariadneShell.notifyError(message);
+  }
+
+  // FUNCTION: Notify success
+  // FUTURE: Enable when success notifications are required.
+  // function notifySuccess(message: string): void {
+  //   ariadneShell.notifySuccess(message);
+  // }
+
   // SECTION: Events
 
   // FUNCTION: Select feature
@@ -129,6 +144,7 @@
 
 <!-- BLOCK: Markup -->
 <AriadneShell
+  bind:this={ariadneShell}
   {version}
   {copyright}
   showPrimaryNavigation={isInitialized}
@@ -143,7 +159,7 @@
     <AriadneWelcome />
   {:else if currentFeature === "CONFIG"}
     <!-- SECTION: Config -->
-    <ConfigManagement />
+    <ConfigManagement onError={notifyError} />
   {:else}
     <!-- SECTION: Feature Content -->
     <!-- FUTURE: Render the selected feature content when each feature is implemented. -->
