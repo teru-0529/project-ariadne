@@ -8,18 +8,18 @@
     variant: FieldVariant;
     label: string;
     value: string;
+    width: number;
     lines?: number;
   }
 
-  let { variant, label, value, lines = 1 }: Props = $props();
+  let { variant, label, value, width, lines = 1 }: Props = $props();
 
   // FUTURE: Add input handling and validation.
 </script>
 
 <!-- BLOCK: Markup -->
-<AriadneField {variant} {label}>
+<AriadneField {variant} {label} {width}>
   {#if variant === "reference"}
-    <!-- TODO: Add tooltip support for truncated text. -->
     <div class="text-value" style:--lines={lines}>
       {value}
     </div>

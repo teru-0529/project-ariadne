@@ -13,14 +13,15 @@
   interface Props {
     variant: FieldVariant;
     label: string;
+    width: number;
     children: Snippet;
   }
 
-  let { variant, label, children }: Props = $props();
+  let { variant, label, width, children }: Props = $props();
 </script>
 
 <!-- BLOCK: Markup -->
-<div class="field" class:reference={variant === "reference"}>
+<div class="field" class:reference={variant === "reference"} style:width="{width}px">
   <!-- SECTION: Label -->
   <div class="field-label">
     {label}
@@ -47,7 +48,8 @@
     display: flex;
     flex-direction: column;
 
-    min-width: 0;
+    flex-shrink: 0;
+    box-sizing: border-box;
   }
 
   /* SECTION: Label */

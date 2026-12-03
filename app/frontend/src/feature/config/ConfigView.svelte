@@ -17,7 +17,7 @@
   <section class="config-section">
     <h3>Workspace</h3>
 
-    <TextField variant="reference" label="Workspace Path" value={workspacePath} />
+    <TextField variant="reference" label="Workspace Path" value={workspacePath} width={850} />
   </section>
 </AriadneView>
 
