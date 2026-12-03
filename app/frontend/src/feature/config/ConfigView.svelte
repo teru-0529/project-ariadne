@@ -38,8 +38,6 @@
 
     border-bottom: 1px solid var(--color-border);
 
-    color: var(--color-text);
-
     font-size: var(--font-size-16);
     font-weight: var(--font-weight-semibold);
   }
