@@ -31,7 +31,7 @@
 
   // SECTION: Events
 
-  // FUNCTION: Handle window click
+  // FUNCTION: Handle window pointer down
   function handleWindowPointerDown(event: PointerEvent): void {
     const target = event.target;
 
