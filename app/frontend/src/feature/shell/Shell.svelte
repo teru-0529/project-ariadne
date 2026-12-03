@@ -1,12 +1,25 @@
 <!-- BLOCK: Script -->
 <script lang="ts">
+  import { Application } from "@wailsio/runtime";
   import { onMount } from "svelte";
 
-  import { GetApplicationInfo } from "../../../bindings/github.com/teru-0529/project-ariadne/app/backend/adapter/wails/configure";
-  import type { ApplicationInfo } from "../../../bindings/github.com/teru-0529/project-ariadne/app/backend/service/public/models";
+  import {
+    GetApplicationInfo,
+    InitializeWorkspace,
+    InitializeWorkspaceWithSetup,
+  } from "../../../bindings/github.com/teru-0529/project-ariadne/app/backend/adapter/wails/configure";
+  import {
+    type ApplicationInfo,
+    WorkspaceInitializationStatus,
+    WorkspaceSetupMode,
+  } from "../../../bindings/github.com/teru-0529/project-ariadne/app/backend/service/public/models";
 
   import AriadneShell from "../../component/structure/AriadneShell.svelte";
   import { Version } from "../../lib/model/version";
+  import { requireValue } from "../../lib/requireValue";
+
+  // SECTION: Application Startup
+  let isInitialized = $state(false);
 
   // SECTION: Feature
   const navigationItems = [
@@ -39,8 +52,22 @@
 
   // SECTION: Lifecycle
   onMount(() => {
-    void loadApplicationInfo();
+    void initializeApplication();
   });
+
+  // FUNCTION: Initialize application
+  async function initializeApplication(): Promise<void> {
+    try {
+      await loadApplicationInfo();
+      await initializeWorkspace();
+
+      isInitialized = true;
+    } catch {
+      // FUTURE: Log the error when frontend logging is introduced.
+      // FUTURE: Show an error modal before terminating the application.
+      await Application.Quit();
+    }
+  }
 
   // FUNCTION: Load application information
   async function loadApplicationInfo(): Promise<void> {
@@ -50,6 +77,39 @@
       // NOTE: Failure to retrieve application information does not prevent application startup.
       // FUTURE: Log the error when frontend logging is introduced.
       applicationInfo = null;
+    }
+  }
+
+  // FUNCTION: Initialize workspace
+  async function initializeWorkspace(): Promise<void> {
+    const result = requireValue(await InitializeWorkspace());
+
+    switch (result.Status) {
+      case WorkspaceInitializationStatus.Ready:
+        return;
+
+      case WorkspaceInitializationStatus.NotConfigured: {
+        // FUTURE: Show the workspace setup modal.
+        const setupResult = requireValue(
+          await InitializeWorkspaceWithSetup({
+            Mode: WorkspaceSetupMode.New,
+            Path: "",
+          }),
+        );
+
+        if (setupResult.Status !== WorkspaceInitializationStatus.Ready) {
+          throw new Error(setupResult.Message || "Workspace setup failed.");
+        }
+
+        return;
+      }
+
+      case WorkspaceInitializationStatus.InvalidConfiguration:
+        // FUTURE: Show the workspace recovery modal.
+        throw new Error(result.Message);
+
+      default:
+        throw new Error("Invalid workspace initialization status.");
     }
   }
 
@@ -66,8 +126,17 @@
 </script>
 
 <!-- BLOCK: Markup -->
-<AriadneShell {version} {copyright} {navigationItems} {currentFeature} onFeatureSelect={selectFeature}>
-  {#if currentFeature === "WELCOME"}
+<AriadneShell
+  {version}
+  {copyright}
+  showPrimaryNavigation={isInitialized}
+  {navigationItems}
+  {currentFeature}
+  onFeatureSelect={selectFeature}
+>
+  {#if !isInitialized}
+    <!-- SECTION: Initializing -->
+  {:else if currentFeature === "WELCOME"}
     <!-- SECTION: Welcome -->
     <div class="welcome">
       <h2>Welcome to ARIADNE</h2>

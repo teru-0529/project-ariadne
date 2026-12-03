@@ -11,12 +11,14 @@
     children: Snippet;
     version: Version | null;
     copyright: string;
+    showPrimaryNavigation: boolean;
     navigationItems: readonly { id: string; label: string }[];
     currentFeature: string;
     onFeatureSelect: (id: string) => void;
   }
 
-  let { children, version, copyright, navigationItems, currentFeature, onFeatureSelect }: Props = $props();
+  let { children, version, copyright, showPrimaryNavigation, navigationItems, currentFeature, onFeatureSelect }: Props =
+    $props();
 </script>
 
 <!-- BLOCK: Markup -->
@@ -33,7 +35,9 @@
       </div>
     </div>
 
-    <AriadnePrimaryNavigation items={navigationItems} current={currentFeature} onSelect={onFeatureSelect} />
+    {#if showPrimaryNavigation}
+      <AriadnePrimaryNavigation items={navigationItems} current={currentFeature} onSelect={onFeatureSelect} />
+    {/if}
   </header>
 
   <!-- SECTION: Feature Area -->
