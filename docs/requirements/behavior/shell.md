@@ -9,7 +9,7 @@
 | 項目 | 内容 |
 | --- | --- |
 | Preceding Behavior | B004 / Normal |
-| Results | **Normal**<br>・Main AreaにWelcome画面を表示する。<br>・Primary Navigationを未選択状態で表示する。<br>・FooterにApp Versionバッジを表示する。<br>・FooterにCopyrightを表示する。 |
+| Results | **Normal**<br>・Feature AreaにWelcome画面を表示する。<br>・Primary Navigationを未選択状態で表示する。<br>・FooterにApp Versionバッジを表示する。<br>・FooterにCopyrightを表示する。 |
 
 <!-- prettier-ignore-end -->
 

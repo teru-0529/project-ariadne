@@ -64,7 +64,8 @@
 
 <!-- prettier-ignore-end -->
 
-- App VersionとSchema Versionは、アプリケーションのFooterに表示する。
+- App Versionは、アプリケーションのFooterに表示する。
+- App Version、Release Date、Schema Versionは、Footerから開くPopupに表示する。
 - Schema Versionは`ariadne.yaml`に記録する。
 - 両者の更新は、それぞれの変更対象に応じて判断する。
 - Schema VersionのMajor更新では、下位互換性を保証しないことを基本方針とする。
