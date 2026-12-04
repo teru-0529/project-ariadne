@@ -38,6 +38,10 @@
   // SECTION: Application Information
   let applicationInfo: ApplicationInfo | null = $state(null);
 
+  let isDev = $derived.by(() => {
+    return applicationInfo?.Environment === "Dev";
+  });
+
   let version = $derived.by(() => {
     if (applicationInfo === null) {
       return null;
@@ -147,6 +151,7 @@
   bind:this={ariadneShell}
   {version}
   {copyright}
+  {isDev}
   showPrimaryNavigation={isInitialized}
   {navigationItems}
   {currentFeature}

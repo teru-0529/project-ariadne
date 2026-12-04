@@ -30,6 +30,11 @@ func NewAppContext() (*AppContext, error) {
 	}, nil
 }
 
+// FUNCTION: Getter
+func (c *AppContext) GetEnvironment() string {
+	return c.environment
+}
+
 // FUNCTION: Public Method
 func (c *AppContext) HasConfiguration() bool {
 	info, err := os.Stat(filepath.Join(c.userAreaPath, "configure.yaml"))

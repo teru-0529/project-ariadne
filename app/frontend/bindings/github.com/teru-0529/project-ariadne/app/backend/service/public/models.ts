@@ -19,6 +19,11 @@ export interface ApplicationInfo {
      * 1.0
      */
     "SchemaVersion": string;
+
+    /**
+     * Production / Dev
+     */
+    "Environment": string;
 }
 
 /**

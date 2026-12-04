@@ -35,6 +35,7 @@ func (s *ConfigureService) GetApplicationInfo() *public.ApplicationInfo {
 		AppVersion:    appVersion.AppVersion(),
 		ReleaseDate:   appVersion.ReleaseDate().Format(time.DateOnly),
 		SchemaVersion: schemaVersion,
+		Environment:   s.appContext.GetEnvironment(),
 	}
 }
 
