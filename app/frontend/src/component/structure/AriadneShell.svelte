@@ -5,18 +5,59 @@
   import type { Version } from "../../lib/model/version";
   import AriadnePopup from "../common/AriadnePopup.svelte";
   import AriadnePrimaryNavigation from "../common/AriadnePrimaryNavigation.svelte";
+  import AriadneToast, { type ToastType } from "../common/AriadneToast.svelte";
 
   // SECTION: Props
   interface Props {
     children: Snippet;
     version: Version | null;
     copyright: string;
+    isDev: boolean;
+    showPrimaryNavigation: boolean;
     navigationItems: readonly { id: string; label: string }[];
     currentFeature: string;
     onFeatureSelect: (id: string) => void;
   }
 
-  let { children, version, copyright, navigationItems, currentFeature, onFeatureSelect }: Props = $props();
+  let {
+    children,
+    version,
+    copyright,
+    isDev,
+    showPrimaryNavigation,
+    navigationItems,
+    currentFeature,
+    onFeatureSelect,
+  }: Props = $props();
+
+  // SECTION: Notification
+  type ToastState = {
+    type: ToastType;
+    message: string;
+  };
+
+  let toast: ToastState | null = $state(null);
+
+  // FUNCTION: Notify error
+  export function notifyError(message: string): void {
+    toast = {
+      type: "error",
+      message,
+    };
+  }
+
+  // FUNCTION: Notify success
+  export function notifySuccess(message: string): void {
+    toast = {
+      type: "success",
+      message,
+    };
+  }
+
+  // FUNCTION: Dismiss toast
+  function dismissToast(): void {
+    toast = null;
+  }
 </script>
 
 <!-- BLOCK: Markup -->
@@ -33,7 +74,9 @@
       </div>
     </div>
 
-    <AriadnePrimaryNavigation items={navigationItems} current={currentFeature} onSelect={onFeatureSelect} />
+    {#if showPrimaryNavigation}
+      <AriadnePrimaryNavigation items={navigationItems} current={currentFeature} onSelect={onFeatureSelect} />
+    {/if}
   </header>
 
   <!-- SECTION: Feature Area -->
@@ -47,6 +90,10 @@
 
     {#if version !== null}
       <div class="version">
+        {#if isDev}
+          <span class="dev-badge">DEV</span>
+        {/if}
+
         <AriadnePopup>
           {#snippet trigger(togglePopup)}
             <button type="button" class="version-badge" onclick={togglePopup}>v{version.appVersion}</button>
@@ -72,6 +119,13 @@
       </div>
     {/if}
   </footer>
+
+  <!-- SECTION: Notification -->
+  {#if toast !== null}
+    {#key toast}
+      <AriadneToast type={toast.type} message={toast.message} onDismiss={dismissToast} />
+    {/key}
+  {/if}
 </div>
 
 <!-- BLOCK: Style -->
@@ -192,6 +246,27 @@
   .version {
     grid-column: 3;
     justify-self: end;
+
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+  }
+
+  /* SECTION: Dev Badge */
+  .dev-badge {
+    height: 16px;
+
+    display: inline-flex;
+    align-items: center;
+
+    padding: 0 var(--spacing-8);
+
+    color: var(--color-footer);
+    background: #fbbf24;
+    border-radius: 3px;
+
+    font-size: var(--font-size-10);
+    font-weight: var(--font-weight-medium);
   }
 
   /* SECTION: App Version Badge */
@@ -216,8 +291,8 @@
   }
 
   .version-badge:focus-visible {
-    outline: 1px solid var(--color-text-inverse);
-    outline-offset: 1px;
+    outline: 2px solid #4875c4;
+    outline-offset: -1px;
   }
 
   /* SECTION: Version Information */

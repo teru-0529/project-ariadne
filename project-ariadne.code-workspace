@@ -49,6 +49,8 @@
       "macfilename",
       "windowsfilename",
       "contentinfo",
+      "appbase",
+      "localappdata",
     ],
     "cSpell.ignorePaths": ["**/go.mod", "**/go.sum", "**/package-lock.json", "**/*.log", "app/frontend/bindings/**"],
     "eslint.workingDirectories": ["app/frontend"],

@@ -19,4 +19,59 @@ export interface ApplicationInfo {
      * 1.0
      */
     "SchemaVersion": string;
+
+    /**
+     * Production / Dev
+     */
+    "Environment": string;
+}
+
+/**
+ * TYPE:
+ */
+export interface WorkspaceConfiguration {
+    "WorkspacePath": string;
+}
+
+/**
+ * TYPE:
+ */
+export interface WorkspaceInitializationResult {
+    "Status": WorkspaceInitializationStatus;
+    "Message": string;
+}
+
+/**
+ * TYPE:
+ */
+export enum WorkspaceInitializationStatus {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    Ready = "Ready",
+    NotConfigured = "NotConfigured",
+    InvalidConfiguration = "InvalidConfiguration",
+};
+
+/**
+ * TYPE:
+ */
+export enum WorkspaceSetupMode {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    New = "New",
+    Existing = "Existing",
+};
+
+/**
+ * TYPE:
+ */
+export interface WorkspaceSetupRequest {
+    "Mode": WorkspaceSetupMode;
+    "Path": string;
 }

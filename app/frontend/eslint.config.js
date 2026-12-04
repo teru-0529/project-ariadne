@@ -13,7 +13,7 @@ export default [
   ...ts.configs.recommended,
   ...svelte.configs.recommended,
   {
-    files: ["**/*.svelte"],
+    files: ["**/*.svelte", "**/*.svelte.ts"],
     languageOptions: {
       globals: globals.browser,
       parserOptions: {

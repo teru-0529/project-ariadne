@@ -1,6 +1,10 @@
 package persistence
 
-import "fmt"
+import (
+	"fmt"
+
+	"github.com/teru-0529/project-ariadne/app/backend/appbase"
+)
 
 // NOTE: Keep the schema version at 0.9 until the production release.
 const (
@@ -11,8 +15,16 @@ const (
 // SECTION: Repository
 
 // TYPE:
-// FUTURE: Introduce a constructor when repository initialization is required.
-type WorkspaceRepository struct{}
+type WorkspaceRepository struct {
+	appContext *appbase.AppContext
+}
+
+// FUNCTION: Constructor
+func NewWorkspaceRepository(appContext *appbase.AppContext) *WorkspaceRepository {
+	return &WorkspaceRepository{
+		appContext: appContext,
+	}
+}
 
 // FUNCTION: Public Method
 func (r *WorkspaceRepository) GetSchemaVersion() string {

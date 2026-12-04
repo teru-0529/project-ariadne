@@ -1,31 +1,11 @@
 import { fireEvent, render, screen, within } from "@testing-library/svelte";
 import { describe, expect, test, vi } from "vitest";
 
-import { GetApplicationInfo } from "../../../bindings/github.com/teru-0529/project-ariadne/app/backend/adapter/wails/configure";
-
 import App from "../../App.svelte";
+import { mockGetApplicationInfo, mockInitializeWorkspace } from "../helper/mock";
+import { givenB001Normal } from "../helper/precondition";
 
 vi.mock("../../../bindings/github.com/teru-0529/project-ariadne/app/backend/adapter/wails/configure");
-
-// SECTION: Test Helpers
-
-// FUNCTION: Mock
-function mockGetApplicationInfo(): void {
-  vi.mocked(GetApplicationInfo).mockImplementation(
-    () =>
-      Promise.resolve({
-        AppVersion: "1.2.3",
-        ReleaseDate: "2027-01-01",
-        SchemaVersion: "1.0",
-      }) as ReturnType<typeof GetApplicationInfo>,
-  );
-}
-
-// FUNCTION: Precondition
-// NOTE: B001 / Normal - Welcome画面を表示する
-function givenB001Normal(): void {
-  render(App);
-}
 
 // SECTION: Shell Test
 describe("Welcome画面を表示する", () => {
@@ -33,6 +13,7 @@ describe("Welcome画面を表示する", () => {
   test("Normal", async () => {
     // STEP: Arrange
     mockGetApplicationInfo();
+    mockInitializeWorkspace();
 
     // STEP: Act
     render(App);
@@ -40,7 +21,7 @@ describe("Welcome画面を表示する", () => {
     // STEP: Assert
     // NOTE: Welcome screen
     const main = screen.getByRole("main");
-    expect(within(main).getByRole("heading", { name: "Welcome to ARIADNE" })).toBeVisible();
+    expect(await within(main).findByRole("heading", { name: "Welcome to ARIADNE" })).toBeVisible();
 
     // NOTE: Primary navigation
     const navigation = screen.getByRole("navigation", { name: "Primary Navigation" });
@@ -67,8 +48,7 @@ describe("Version詳細情報を表示する", () => {
   // TEST: Normal
   test("Normal", async () => {
     // STEP: Arrange
-    mockGetApplicationInfo();
-    givenB001Normal();
+    await givenB001Normal();
 
     // STEP: Act
     await fireEvent.click(await within(screen.getByRole("contentinfo")).findByRole("button", { name: "v1.2.3" }));

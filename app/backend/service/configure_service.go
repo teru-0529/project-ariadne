@@ -1,8 +1,10 @@
 package service
 
 import (
+	"errors"
 	"time"
 
+	"github.com/teru-0529/project-ariadne/app/backend/appbase"
 	"github.com/teru-0529/project-ariadne/app/backend/model"
 	"github.com/teru-0529/project-ariadne/app/backend/service/port"
 	"github.com/teru-0529/project-ariadne/app/backend/service/public"
@@ -12,12 +14,14 @@ import (
 
 // TYPE:
 type ConfigureService struct {
+	appContext          *appbase.AppContext
 	workspaceRepository port.WorkspaceRepository
 }
 
 // FUNCTION: Constructor
-func NewConfigureService(workspaceRepository port.WorkspaceRepository) *ConfigureService {
+func NewConfigureService(appContext *appbase.AppContext, workspaceRepository port.WorkspaceRepository) *ConfigureService {
 	return &ConfigureService{
+		appContext:          appContext,
 		workspaceRepository: workspaceRepository,
 	}
 }
@@ -31,5 +35,62 @@ func (s *ConfigureService) GetApplicationInfo() *public.ApplicationInfo {
 		AppVersion:    appVersion.AppVersion(),
 		ReleaseDate:   appVersion.ReleaseDate().Format(time.DateOnly),
 		SchemaVersion: schemaVersion,
+		Environment:   s.appContext.GetEnvironment(),
+	}
+}
+
+// FUNCTION: Public Method
+func (s *ConfigureService) InitializeWorkspace() *public.WorkspaceInitializationResult {
+	if !s.appContext.HasConfiguration() {
+		return &public.WorkspaceInitializationResult{
+			Status: public.NotConfigured,
+		}
+	}
+
+	if message := s.appContext.LoadConfiguration(); message != nil {
+		return &public.WorkspaceInitializationResult{
+			Status:  public.InvalidConfiguration,
+			Message: *message,
+		}
+	}
+
+	return &public.WorkspaceInitializationResult{
+		Status: public.Ready,
+	}
+}
+
+// FUNCTION: Public Method
+func (s *ConfigureService) InitializeWorkspaceWithSetup(request public.WorkspaceSetupRequest) (*public.WorkspaceInitializationResult, error) {
+	var workspacePath string
+
+	switch request.Mode {
+	case public.New:
+		// FUTURE: Use the requested workspace path and create a new workspace.
+		workspacePath = `C:\workspace\ariadne-data`
+	case public.Existing:
+		// FUTURE: Support existing workspace setup.
+		return nil, errors.New("Existing mode is not implemented")
+	default:
+		return nil, errors.New("invalid workspace setup mode")
+	}
+
+	// FUTURE: Load and validate the workspace.
+
+	if err := s.appContext.CreateConfiguration(workspacePath); err != nil {
+		return &public.WorkspaceInitializationResult{
+			Status:  public.InvalidConfiguration,
+			Message: "configure.yamlが保存できません。",
+		}, nil
+	}
+
+	return &public.WorkspaceInitializationResult{
+		Status: public.Ready,
+	}, nil
+}
+
+// FUNCTION: Public Method
+func (s *ConfigureService) GetWorkspaceConfiguration() *public.WorkspaceConfiguration {
+	return &public.WorkspaceConfiguration{
+		WorkspacePath: s.appContext.GetWorkspacePath(),
 	}
 }
