@@ -82,7 +82,6 @@
     try {
       applicationInfo = await GetApplicationInfo();
     } catch {
-      // NOTE: Failure to retrieve application information does not prevent application startup.
       // FUTURE: Log the error when frontend logging is introduced.
       applicationInfo = null;
     }
