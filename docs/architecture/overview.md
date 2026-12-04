@@ -9,7 +9,7 @@ PROJECT ARIADNEは、**Business Modelを中心としたアーキテクチャ**�
 以下を基本原則とする。
 
 1. **Business Model中心**：業務概念・ルール・整合性はBusiness Modelが保証し、Serviceはユースケースを組み立てる。
-2. **責務に基づく分離**：Frontend・Wails Boundary・Service・Business Model・Persistence Adapterの責務を明確にする。コードの類似性だけを理由に共通化しない。
+2. **責務に基づく分離**：Frontend・Wails Boundary・Service・Business Model・Persistence Adapter・AppContextの責務を明確にする。コードの類似性だけを理由に共通化しない。
 3. **正本の明確化**：永続化する業務定義の正本は、単一の`ariadne.yaml`とする。アプリケーション内部では、各情報の責務に応じて正本を明確にし、同じ状態を複数箇所で独立して管理しない。
 4. **各層の成立条件**：Frontendは画面・操作という断面での成立条件を扱い、BackendはBusiness Model全体の整合性を保証する。
 5. **段階的な具体化**：基本原則を前提とし、具体的な処理分担・連携方式は必要なFeatureの設計時に決定する。
@@ -26,6 +26,9 @@ flowchart TD
     S --> P[Persistence Port]
     A[Persistence Adapter] -. implements .-> P
     A --> Y[(ariadne.yaml)]
+    S --> C[AppContext]
+    A --> C
+    C --> U[(configure.yaml)]
 ```
 
 この図は主要な構成要素と関係を示す概念図であり、具体的な呼出し順序や全依存関係を確定するものではない。
@@ -42,7 +45,9 @@ flowchart TD
 | Business Model | 業務概念・ルール・不変条件と、モデル全体の整合性を保証する |
 | Persistence Port | Serviceが依存する永続化の抽象 |
 | Persistence Adapter | 永続化の具体的な実装。Persistence Modelを内部に閉じる |
+| AppContext | アプリケーションの実行環境・設定・状態の管理、設定の永続化 |
 | `ariadne.yaml` | 業務定義の単一の正本 |
+| `configure.yaml` | アプリケーション設定の正本 |
 
 <!-- prettier-ignore-end -->
 

@@ -18,8 +18,8 @@ Frontendは、Business Modelが表現する業務概念に基づく表示・操�
 | 構成要素 | 責務 |
 | --- | --- |
 | `App` | アプリケーションの起点 |
-| `Shell` | Feature選択、Feature間の離脱調整、通知状態などのアプリケーション全体の制御 |
-| `AriadneShell` | アプリケーション共通の表示構造 |
+| `Shell` | 起動時の初期化制御、Feature選択、Feature間の離脱調整、通知要求の中継などのアプリケーション全体の制御 |
+| `AriadneShell` | アプリケーション共通の表示構造、通知内容と表示状態の管理 |
 
 <!-- prettier-ignore-end -->
 
@@ -50,16 +50,33 @@ Entry・ListTable・Viewは同じ階層に位置し、画面の用途に応じ�
 
 Pageは描画専用ではない。登録・更新ではPageが入力モデルから要求を準備し、ManagementがBackendへの書込みと成功後の画面更新を制御する。
 
+`AriadnePage`はコンテンツ領域を提供し、縦・横のスクロールは`AriadneForm`、`AriadneListTable`、`AriadneView`が担当する。
+
 ### ARIADNE共通構造部品と共通利用部品
 
 ARIADNE共通部品は、**Featureの構造階層に対応する共通構造部品**と、**階層に依存せず利用する共通利用部品**に分けて整理する。
 
 - **共通構造部品**：`AriadneShell`、`AriadneManagement`、`AriadnePage`、`AriadneForm`、`AriadneListTable`、`AriadneView`、`AriadneField`など。各階層の具体的な部品と組み合わせて、共通の表示構造を提供する。
-- **共通利用部品**：`AriadneSideNavigation`、`AriadneModal`、`AriadneToast`、`AriadneToggle`、`AriadnePrimaryNavigation`、`AriadneButton`など。Featureの構造階層そのものを表すものではなく、必要な場所から利用する。
+- **共通利用部品**：`AriadneSideNavigation`、`AriadneModal`、`AriadneToast`、`AriadneToggle`、`AriadnePrimaryNavigation`、`AriadneButton`、`AriadneWelcome`など。Featureの構造階層そのものを表すものではなく、必要な場所から利用する。
 
 Fieldには、`TextField`などの汎用Fieldと、`TaskStatusField`などのFeature固有Fieldがある。汎用Fieldで対応できる場合はそれを利用し、業務固有の入力・検証が必要な場合は固有Fieldを設ける。どちらもFeature側の入力・Validationに関する責務を担う。
 
-共通部品を一律に「制御を持たない部品」とはしない。`AriadneModal`はConfirm／Cancelや二重実行防止などModal内部の制御を担い、`AriadneForm`はSubmit確認UIと内部制御を担う。`AriadneToast`は表示時間を管理して終了を通知し、通知内容と表示状態はShellが管理する。`AriadnePage`はToggle等を配置する領域を提供するが、現在のモードや保存・キャンセルの判断はFeatureが管理する。
+`AriadneField`は、以下の4つの表示形態を持つ。
+
+<!-- prettier-ignore-start -->
+
+| Variant | 用途 |
+| --- | --- |
+| `reference` | 参照項目 |
+| `edit` | 入力項目 |
+| `cell-reference` | 表形式の参照項目 |
+| `cell-edit` | 表形式の入力項目 |
+
+<!-- prettier-ignore-end -->
+
+汎用FieldおよびFeature固有Fieldは、用途に応じてこれらの表示形態を利用する。
+
+共通部品を一律に「制御を持たない部品」とはしない。`AriadneModal`はConfirm／Cancelや二重実行防止などModal内部の制御を担い、`AriadneForm`はSubmit確認UIと内部制御を担う。`AriadneToast`は表示時間および表示終了の条件を管理し、終了を通知する。通知内容と表示状態は`AriadneShell`が管理する。`AriadnePage`はToggle等を配置する領域を提供するが、現在のモードや保存・キャンセルの判断はFeatureが管理する。
 
 共通部品と具体的な部品の境界は、見た目の類似性ではなく責務に基づいて定める。
 
@@ -102,11 +119,15 @@ Single ValidationではFieldがValidatorを呼び出して結果を保持する�
 
 ### Context
 
-ContextはFeature内の現在画面情報の正本となる。ManagementはContextを用いて画面遷移を制御し、同じ画面選択情報を重複して管理しない。
+ContextはFeature内の画面状態の正本となり、画面識別・表示対象などの画面情報（Screen）と、画面を成立させるStoreを管理する。
+
+ManagementがContextを生成し、Contextが画面に必要なStoreを生成・保持する。ManagementおよびPageはContextを通じてStoreのデータを参照する。
+
+Contextは、現在の画面状態（active）と遷移先の準備状態（prepared）を分離して管理する。ScreenとStoreは一体の状態として扱い、準備が成功した場合のみ現在の画面状態を置き換える。準備中および準備失敗時は、現在の画面状態を変更しない。
 
 ### Store
 
-StoreはBackendからのデータ取得と取得結果の保持を担う。Prototypeの非同期Factoryによる生成方式を継続し、Storeをリアクティブ化して取得データの変更をFrontend Domain Modelに反映できるようにする。
+Storeは業務概念を単位として構成し、Backendからのデータ取得と取得結果の保持を担う。Prototypeの非同期Factoryによる生成方式を継続し、Storeをリアクティブ化して取得データの変更をFrontend Domain Modelに反映できるようにする。
 
 ただし、**すべての画面にStoreを必須とはしない**。Backend取得データを前提としない新規作成画面などでは、画面の性質に応じてStoreの要否を判断する。
 
@@ -123,8 +144,8 @@ Shellが取得する情報であり、データの共有や更新管理を必要
 | 入力中の現在値 | Field |
 | 単項目Validity | Field |
 | 相関Validity | Entry／RowEntry |
-| 通知内容・表示状態 | Shell |
-| Toastの表示時間 | AriadneToast |
+| 通知内容・表示状態 | AriadneShell |
+| Toastの表示時間・表示終了条件 | AriadneToast |
 
 <!-- prettier-ignore-end -->
 
@@ -134,12 +155,10 @@ Frontend Domain Modelは取得データを業務概念として表現し、入�
 
 ### Backend取得から初期表示まで
 
-1. Backend呼出しの具体的なWails Binding処理を専用TSに分離する。
-2. StoreがBackendから取得したデータを保持する。
-3. Frontend Domain ModelがWails生成モデルからFrontend側の業務モデルへの変換を担う。
+1. StoreがWails Bindingを直接呼び出し、Backendからデータを取得する。
+2. Frontend Domain ModelがWails生成モデルからFrontend側の業務モデルへの変換を担う。
+3. Storeが変換後のFrontend Domain Modelを保持する。
 4. PageやEntryはFrontend側の業務モデルに基づいて表示・操作する。
-
-Shellが取得する情報については、設計上の合意に基づき、例外として専用のBinding TSを設けず、Wails Bindingを直接呼び出すことを認める。
 
 ### 登録・更新
 
@@ -152,7 +171,9 @@ Shellが取得する情報については、設計上の合意に基づき、例
 
 ## 6. Navigation & Lifecycle
 
-画面遷移では、Prototypeで成立した **`prepare → commit`** を継続する。遷移先データの準備に成功した場合のみ画面切替を確定し、失敗時は現在画面と状態を維持する。
+Feature遷移はShellが制御し、Feature内のPage遷移はManagementが制御する。
+
+Page遷移では、Prototypeで成立した **`prepare → commit`** を継続する。初期Pageへの遷移と通常のPage遷移は、共通の遷移処理を利用する。遷移先データの準備に成功した場合のみ画面切替を確定し、失敗時は現在画面と状態を維持する。
 
 離脱確認にはCallback方式を継続する。各画面が必要に応じて離脱可否を判断し、Shell・Management・Pageがそれぞれの責務に従って、離脱確認、遷移先準備、画面切替を連携させる。
 

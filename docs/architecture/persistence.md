@@ -4,23 +4,25 @@
 
 Persistenceは、ARIADNEが扱うデータの永続化を担う。
 
-- 永続化処理はPersistence Portを介して利用し、Application Serviceを具体的な保存方式に依存させない。
-- Persistence Adapterが保存データとの変換および読み書きを担当する。
+- Workspace領域の永続化処理はPersistence Portを介して利用し、Application Serviceを具体的な保存方式に依存させない。
+- Persistence AdapterがWorkspace領域の保存データとの変換および読み書きを担当する。
+- ユーザー領域のアプリケーション設定の永続化はAppContextが担当する。
 - Business ModelとPersistence Modelを分離し、業務上の整合性と保存形式の責務を区別する。
 - 永続化対象をWorkspace領域とユーザー領域に分け、それぞれのデータの役割と保存先を明確にする。
-- `ariadne.yaml`をアプリケーションが利用するデータの正本とする。
+- `ariadne.yaml`を設計データの正本とする。
 
 ## 2. Logical Structure
 
-永続化は、Application Service、Persistence Port、Persistence Adapterを通じて実行する。
+永続化の構造は、Workspace領域とユーザー領域で異なる。
 
 <!-- prettier-ignore-start -->
 
 | 要素 | 責務 |
 | --- | --- |
 | Application Service | 永続化操作の呼び出しと処理の調整 |
-| Persistence Port | 永続化に必要な操作の抽象化 |
-| Persistence Adapter | Portの実装、保存データの読み書きと変換 |
+| Persistence Port | Workspace領域の永続化に必要な操作の抽象化 |
+| Persistence Adapter | Portの実装、Workspace領域の保存データの読み書きと変換 |
+| AppContext | ユーザー領域のアプリケーション設定の読み書きと変換 |
 | Persistence Model | 永続化形式に合わせたデータ表現 |
 
 <!-- prettier-ignore-end -->
@@ -28,6 +30,12 @@ Persistenceは、ARIADNEが扱うデータの永続化を担う。
 Application ServiceはPersistence Portに依存し、Persistence Adapterの具体的な実装には依存しない。
 
 Persistence Adapterは、必要に応じてBusiness Modelを参照し、Business ModelとPersistence Modelの間の変換を担う。
+
+Persistence Adapterは、AppContextからWorkspaceパスを取得する。
+
+Persistence Adapterは、永続化対象の状態をインスタンスごとに保持しない。
+
+同一の永続化対象を扱うPersistence Adapter間では、ファイルの読み書きなどの共通処理を共有する。
 
 ### 永続化対象の区分
 
@@ -40,7 +48,7 @@ Persistence Adapterは、必要に応じてBusiness Modelを参照し、Business
 
 <!-- prettier-ignore-end -->
 
-ユーザー領域の設定情報については、ConfigureService／ConfigurePortを介して読み書きする。
+ユーザー領域の設定情報については、AppContextが読み書きする。
 
 両領域は保存する情報の性質が異なるため、永続化の責務を区別する。
 
@@ -64,9 +72,9 @@ Persistence Adapterは、必要に応じてBusiness Modelを参照し、Business
 
 ### ユーザー領域の読込・保存
 
-ユーザー領域の設定情報は、ConfigureService／ConfigurePortを介して読み書きする。
+AppContextがPersistence Modelとの変換および設定情報の読み書きを担当する。
 
-設定情報の永続化においても、処理の呼び出しと具体的なファイル操作の責務を分離する。
+設定情報の保存時は、永続化が成功した後にメモリ上の状態へ反映する。
 
 ## 4. Storage & File Management
 
@@ -83,7 +91,7 @@ Workspaceの設計データは、単一の`ariadne.yaml`を正本として管理
 
 アプリケーションの利用設定は、ユーザー領域の`configure.yaml`に保存する。
 
-設定情報には、Workspaceの利用に必要な情報や、デフォルトServiceなどの利用設定を含める。
+Workspaceパスは、Workspaceディレクトリの絶対パスとして保存する。
 
 ユーザー領域の設定は`ariadne.yaml`とは独立して管理し、`ariadne.yaml`には含めない。
 

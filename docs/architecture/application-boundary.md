@@ -36,7 +36,8 @@ Frontendからの呼び出しは、Wails Binding、Wails Boundaryを経由して
 | 要求データ | FrontendからBackendへ渡すデータはPublic Modelで表現する |
 | 応答データ | BackendからFrontendへ返すデータはPublic Modelで表現する |
 | 要求時の変換（Backend側） | Wails BoundaryがPublic ModelをApplication ServiceのIFに合わせた形式へ変換する。IFには`any`型も含まれるため、変換先を特定のモデルに限定しない |
-| 応答時の変換（Frontend側） | Frontend Domain Modelが生成時（`new`）にWails生成モデルからFrontend内部モデルへ変換する。型定義上は`nil`を許容するが、業務上は`nil`にならない値についても、この変換で扱う |
+| 応答時の変換（Frontend側） | Frontend Domain Modelが生成時（`new`）にWails生成モデルからFrontend内部モデルへ変換する |
+| 応答値の存在保証（Frontend側） | 型定義上は`null`を許容するが、正常時には値が存在すべき応答については、共通処理で値の存在を確認し、存在しない場合はエラーとする |
 
 <!-- prettier-ignore-end -->
 
@@ -45,6 +46,8 @@ Frontendからの呼び出しは、Wails Binding、Wails Boundaryを経由して
 Application Serviceは要求に応じた処理を実行し、結果を返す。Frontendは受け取った結果を利用し、画面の状態や表示を制御する。
 
 Wails Boundaryは、Backend内部のエラーをFrontendが解釈できる形式へ変換し、ログを出力する。Backend内部のエラー表現をそのまま公開することは前提としない。
+
+Wails Boundaryは、Application Serviceと同一のAppContextを参照する。
 
 Frontendは受け取ったエラーをToastで通知する。BackendはToastの表示を直接制御しない。
 

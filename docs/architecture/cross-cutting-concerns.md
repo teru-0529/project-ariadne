@@ -44,7 +44,7 @@
 
 アプリケーションの設定とWorkspaceの状態は、それぞれの責務を区別して扱う。
 
-- ユーザー領域の`configure.yaml`は、ConfigureService／ConfigurePortを介して利用する。
+- アプリケーションの実行環境・設定・状態は、Backend Architectureで定義したAppContextの管理方針に従う。
 - Workspaceのデータは、選択された`ariadne.yaml`を正本とする。
 - Workspace切替時および再読み込み時には、対象Workspaceに対応するデータと状態を扱う。
 - Workspace単位の外部変更検知は、Persistence Architectureで定義したHash管理の方針に従う。
@@ -64,7 +64,8 @@
 
 <!-- prettier-ignore-end -->
 
-- App VersionとSchema Versionは、アプリケーションのFooterに表示する。
+- App Versionは、アプリケーションのFooterに表示する。
+- App Version、Release Date、Schema Versionは、Footerから開くPopupに表示する。
 - Schema Versionは`ariadne.yaml`に記録する。
 - 両者の更新は、それぞれの変更対象に応じて判断する。
 - Schema VersionのMajor更新では、下位互換性を保証しないことを基本方針とする。
