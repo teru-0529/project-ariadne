@@ -1,7 +1,7 @@
 package appbase
 
 import (
-	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 
@@ -82,7 +82,7 @@ func (c *AppContext) LoadConfiguration() *string {
 // FUNCTION: Public Method
 func (c *AppContext) CreateConfiguration(workspacePath string) error {
 	if !isValidWorkspacePath(workspacePath) {
-		return errors.New("invalid workspace path")
+		return fmt.Errorf("%w: invalid workspace path", ErrUnexpectedError)
 	}
 
 	config := configuration{
@@ -91,15 +91,15 @@ func (c *AppContext) CreateConfiguration(workspacePath string) error {
 
 	data, err := yaml.Marshal(config)
 	if err != nil {
-		return err
+		return fmt.Errorf("%w: %w", ErrUnexpectedError, err)
 	}
 
 	if err := os.MkdirAll(c.userAreaPath, 0700); err != nil {
-		return err
+		return fmt.Errorf("%w: %w", ErrWriteFailure, err)
 	}
 
 	if err := os.WriteFile(filepath.Join(c.userAreaPath, "configure.yaml"), data, 0600); err != nil {
-		return err
+		return fmt.Errorf("%w: %w", ErrWriteFailure, err)
 	}
 
 	c.workspacePath = workspacePath
