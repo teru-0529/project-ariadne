@@ -28,7 +28,7 @@ func (c *Configure) GetApplicationInfo() *public.ApplicationInfo {
 }
 
 // FUNCTION: Public Method
-func (c *Configure) InitializeWorkspace() *public.WorkspaceInitializationResult {
+func (c *Configure) InitializeWorkspace() (*public.WorkspaceInitializationResult, error) {
 	return c.configureService.InitializeWorkspace()
 }
 

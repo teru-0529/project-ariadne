@@ -41,23 +41,23 @@ func (s *ConfigureService) GetApplicationInfo() *public.ApplicationInfo {
 }
 
 // FUNCTION: Public Method
-func (s *ConfigureService) InitializeWorkspace() *public.WorkspaceInitializationResult {
+func (s *ConfigureService) InitializeWorkspace() (*public.WorkspaceInitializationResult, error) {
 	if !s.appContext.HasConfiguration() {
 		return &public.WorkspaceInitializationResult{
 			Status: public.NotConfigured,
-		}
+		}, nil
 	}
 
 	if message := s.appContext.LoadConfiguration(); message != nil {
 		return &public.WorkspaceInitializationResult{
 			Status:  public.InvalidConfiguration,
 			Message: *message,
-		}
+		}, nil
 	}
 
 	return &public.WorkspaceInitializationResult{
 		Status: public.Ready,
-	}
+	}, nil
 }
 
 // FUNCTION: Public Method

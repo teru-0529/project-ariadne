@@ -65,9 +65,14 @@ func TestInitializeWorkspace(t *testing.T) {
 		configureService := factory.CreateConfigureService(appContext)
 
 		// STEP: Act
-		actual := configureService.InitializeWorkspace()
+		actual, err := configureService.InitializeWorkspace()
 
 		// STEP: Assert
+		// NOTE: Error
+		if err != nil {
+			t.Fatal(err)
+		}
+
 		// NOTE: Initialization result
 		if actual == nil {
 			t.Fatal("WorkspaceInitializationResult must not be nil")
@@ -92,9 +97,14 @@ func TestInitializeWorkspace(t *testing.T) {
 		configureService := factory.CreateConfigureService(appContext)
 
 		// STEP: Act
-		actual := configureService.InitializeWorkspace()
+		actual, err := configureService.InitializeWorkspace()
 
 		// STEP: Assert
+		// NOTE: Error
+		if err != nil {
+			t.Fatal(err)
+		}
+
 		// NOTE: Initialization result
 		if actual == nil {
 			t.Fatal("WorkspaceInitializationResult must not be nil")
@@ -123,9 +133,14 @@ func TestInitializeWorkspace(t *testing.T) {
 		configureService := factory.CreateConfigureService(appContext)
 
 		// STEP: Act
-		actual := configureService.InitializeWorkspace()
+		actual, err := configureService.InitializeWorkspace()
 
 		// STEP: Assert
+		// NOTE: Error
+		if err != nil {
+			t.Fatal(err)
+		}
+
 		// NOTE: Initialization result
 		if actual == nil {
 			t.Fatal("WorkspaceInitializationResult must not be nil")
@@ -155,9 +170,14 @@ func TestInitializeWorkspace(t *testing.T) {
 		configureService := factory.CreateConfigureService(appContext)
 
 		// STEP: Act
-		actual := configureService.InitializeWorkspace()
+		actual, err := configureService.InitializeWorkspace()
 
 		// STEP: Assert
+		// NOTE: Error
+		if err != nil {
+			t.Fatal(err)
+		}
+
 		// NOTE: Initialization result
 		if actual == nil {
 			t.Fatal("WorkspaceInitializationResult must not be nil")
@@ -188,9 +208,14 @@ func TestInitializeWorkspace(t *testing.T) {
 		configureService := factory.CreateConfigureService(appContext)
 
 		// STEP: Act
-		actual := configureService.InitializeWorkspace()
+		actual, err := configureService.InitializeWorkspace()
 
 		// STEP: Assert
+		// NOTE: Error
+		if err != nil {
+			t.Fatal(err)
+		}
+
 		// NOTE: Initialization result
 		if actual == nil {
 			t.Fatal("WorkspaceInitializationResult must not be nil")
@@ -221,9 +246,14 @@ func TestInitializeWorkspace(t *testing.T) {
 		configureService := factory.CreateConfigureService(appContext)
 
 		// STEP: Act
-		actual := configureService.InitializeWorkspace()
+		actual, err := configureService.InitializeWorkspace()
 
 		// STEP: Assert
+		// NOTE: Error
+		if err != nil {
+			t.Fatal(err)
+		}
+
 		// NOTE: Initialization result
 		if actual == nil {
 			t.Fatal("WorkspaceInitializationResult must not be nil")
