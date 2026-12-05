@@ -676,7 +676,12 @@ services: []
 		if !errors.Is(err, appbase.ErrUnexpectedError) {
 			t.Errorf("Error: got %v, want %v", err, appbase.ErrUnexpectedError)
 		}
-		// TODO: Verify that the original file operation error is preserved in the error chain.
+
+		// NOTE: Verify that the original file operation error is preserved in the error chain.
+		var pathError *os.PathError
+		if !errors.As(err, &pathError) {
+			t.Error("Error chain must contain *os.PathError")
+		}
 
 		// NOTE: Initialization result
 		if actual != nil {

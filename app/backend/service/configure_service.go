@@ -2,6 +2,7 @@ package service
 
 import (
 	"errors"
+	"fmt"
 	"strconv"
 	"time"
 
@@ -55,38 +56,45 @@ func (s *ConfigureService) InitializeWorkspace() (*public.WorkspaceInitializatio
 		}, nil
 	}
 
-	return &public.WorkspaceInitializationResult{
-		Status: public.Ready,
-	}, nil
+	return s.validateWorkspace()
 }
 
 // FUNCTION: Public Method
 func (s *ConfigureService) InitializeWorkspaceWithSetup(request public.WorkspaceSetupRequest) (*public.WorkspaceInitializationResult, error) {
-	var workspacePath string
+	workspacePath := request.Path
 
 	switch request.Mode {
 	case public.New:
-		// TODO: Use the requested workspace path and create a new workspace.
-		workspacePath = `C:\workspace\ariadne-data`
-	case public.Existing:
-		// TODO: Support existing workspace setup.
-		return nil, errors.New("Existing mode is not implemented")
-	default:
-		return nil, errors.New("invalid workspace setup mode")
-	}
+		if err := s.workspaceRepository.CreateAriadne(workspacePath); err != nil {
+			if errors.Is(err, appbase.ErrWriteFailure) {
+				// FUTURE: Log the error.
+				return &public.WorkspaceInitializationResult{
+					Status:  public.InvalidConfiguration,
+					Message: "ariadne.yamlを作成できません。",
+				}, nil
+			}
 
-	// TODO: Load and validate the workspace.
+			if errors.Is(err, appbase.ErrUnexpectedError) {
+				return nil, err
+			}
+
+			return nil, fmt.Errorf("%w: %w", appbase.ErrUnexpectedError, err)
+		}
+	case public.Existing:
+		// NOTE: Use the existing ariadne.yaml without creating a new one.
+	default:
+		return nil, fmt.Errorf("%w: invalid workspace setup mode: %s", appbase.ErrUnexpectedError, request.Mode)
+	}
 
 	if err := s.appContext.CreateConfiguration(workspacePath); err != nil {
-		return &public.WorkspaceInitializationResult{
-			Status:  public.InvalidConfiguration,
-			Message: "configure.yamlが保存できません。",
-		}, nil
+		if errors.Is(err, appbase.ErrUnexpectedError) {
+			return nil, err
+		}
+
+		return nil, fmt.Errorf("%w: %w", appbase.ErrUnexpectedError, err)
 	}
 
-	return &public.WorkspaceInitializationResult{
-		Status: public.Ready,
-	}, nil
+	return s.validateWorkspace()
 }
 
 // FUNCTION: Public Method
@@ -94,4 +102,40 @@ func (s *ConfigureService) GetWorkspaceConfiguration() *public.WorkspaceConfigur
 	return &public.WorkspaceConfiguration{
 		WorkspacePath: s.appContext.GetWorkspacePath(),
 	}
+}
+
+// FUNCTION: Private Method
+func (s *ConfigureService) validateWorkspace() (*public.WorkspaceInitializationResult, error) {
+	err := s.workspaceRepository.ValidateAriadne()
+	if err == nil {
+		return &public.WorkspaceInitializationResult{
+			Status: public.Ready,
+		}, nil
+	}
+
+	var message string
+	var unsupportedSchemaVersionError *appbase.UnsupportedSchemaVersionError
+
+	// NOTE: Errors converted to initialization results are logged here.
+	// Propagated errors are logged at the application boundary.
+	switch {
+	case errors.Is(err, appbase.ErrFileNotFound):
+		message = "ariadne.yamlが存在しません。"
+	case errors.Is(err, appbase.ErrReadFailure):
+		message = "ariadne.yamlを読み込めません。"
+	case errors.Is(err, appbase.ErrInvalidData):
+		message = "ariadne.yamlのデータ内容が不正です。"
+	case errors.As(err, &unsupportedSchemaVersionError):
+		message = "ariadne.yamlのSchema Versionに対応していません。"
+	case errors.Is(err, appbase.ErrUnexpectedError):
+		return nil, err
+	default:
+		return nil, fmt.Errorf("%w: %w", appbase.ErrUnexpectedError, err)
+	}
+
+	// FUTURE: Log the error.
+	return &public.WorkspaceInitializationResult{
+		Status:  public.InvalidConfiguration,
+		Message: message,
+	}, nil
 }
