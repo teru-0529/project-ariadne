@@ -1,11 +1,15 @@
 package persistence
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+
 	"github.com/teru-0529/project-ariadne/app/backend/appbase"
 )
-
-// NOTE: Keep the schema version at 0 until the production release.
-const schemaVersion = 0
 
 // SECTION: Repository
 
@@ -24,4 +28,77 @@ func NewWorkspaceRepository(appContext *appbase.AppContext) *WorkspaceRepository
 // FUNCTION: Public Method
 func (r *WorkspaceRepository) GetSchemaVersion() int {
 	return schemaVersion
+}
+
+// SECTION: Package Functions
+
+// FUNCTION: Public Method
+// NOTE: The workspace path is passed explicitly because it has not yet been established in AppContext.
+func (r *WorkspaceRepository) CreateAriadne(workspacePath string) error {
+	source := newAriadne()
+
+	data, err := encodeAriadne(source)
+	if err != nil {
+		return err
+	}
+
+	path := filepath.Join(workspacePath, "ariadne.yaml")
+
+	if err := os.WriteFile(path, data, 0600); err != nil {
+		return fmt.Errorf("%w: %w", appbase.ErrWriteFailure, err)
+	}
+
+	return nil
+}
+
+// FUNCTION: Public Method
+func (r *WorkspaceRepository) ValidateAriadne() error {
+	path := filepath.Join(r.appContext.GetWorkspacePath(), "ariadne.yaml")
+
+	data, err := os.ReadFile(path)
+	if err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			return fmt.Errorf("%w: %w", appbase.ErrFileNotFound, err)
+		}
+
+		return fmt.Errorf("%w: %w", appbase.ErrReadFailure, err)
+	}
+
+	source, err := decodeAriadne(data)
+	if err != nil {
+		return err
+	}
+
+	if err := validateHeader(source); err != nil {
+		return err
+	}
+
+	if _, err := toElements(source.Elements); err != nil {
+		return err
+	}
+
+	if _, err := toServices(source.Services); err != nil {
+		return err
+	}
+
+	for i, item := range *source.Services {
+		if _, err := toDB(item.DB); err != nil {
+			return fmt.Errorf("services[%d]: %w", i, err)
+		}
+
+		if _, err := toAPI(item.API); err != nil {
+			return fmt.Errorf("services[%d]: %w", i, err)
+		}
+	}
+
+	// NOTE: Update the hash only after successful validation.
+	r.appContext.SetAriadneHash(calculateHash(data))
+
+	return nil
+}
+
+// FUNCTION: Private Function
+func calculateHash(data []byte) string {
+	hash := sha256.Sum256(data)
+	return hex.EncodeToString(hash[:])
 }

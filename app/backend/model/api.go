@@ -6,6 +6,6 @@ package model
 type API struct{}
 
 // FUNCTION: Constructor
-func NewAPI() (*API, error) {
-	return &API{}, nil
+func NewAPI() *API {
+	return &API{}
 }

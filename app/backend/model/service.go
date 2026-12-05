@@ -44,10 +44,10 @@ type Services struct {
 }
 
 // FUNCTION: Constructor
-func NewServices() (*Services, error) {
+func NewServices() *Services {
 	return &Services{
 		services: []*Service{},
-	}, nil
+	}
 }
 
 // FUNCTION: Public Method

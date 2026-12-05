@@ -6,6 +6,6 @@ package model
 type DB struct{}
 
 // FUNCTION: Constructor
-func NewDB() (*DB, error) {
-	return &DB{}, nil
+func NewDB() *DB {
+	return &DB{}
 }
