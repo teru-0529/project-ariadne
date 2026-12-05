@@ -333,7 +333,7 @@ services: []
 		}
 
 		// NOTE: Message
-		expectedMessage := "ariadne.yamlを読み込めません。"
+		expectedMessage := "ariadne.yamlのデータ内容が不正です。"
 		if actual.Message != expectedMessage {
 			t.Errorf("Message: got %q, want %q", actual.Message, expectedMessage)
 		}
@@ -370,7 +370,7 @@ services: []
 		}
 
 		// NOTE: Message
-		expectedMessage := "ariadne.yamlを読み込めません。"
+		expectedMessage := "ariadne.yamlのデータ内容が不正です。"
 		if actual.Message != expectedMessage {
 			t.Errorf("Message: got %q, want %q", actual.Message, expectedMessage)
 		}
@@ -408,7 +408,7 @@ services: []
 		}
 
 		// NOTE: Message
-		expectedMessage := "ariadne.yamlを読み込めません。"
+		expectedMessage := "ariadne.yamlのデータ内容が不正です。"
 		if actual.Message != expectedMessage {
 			t.Errorf("Message: got %q, want %q", actual.Message, expectedMessage)
 		}
