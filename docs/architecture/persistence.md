@@ -31,7 +31,9 @@ Application ServiceはPersistence Portに依存し、Persistence Adapterの具�
 
 Persistence Adapterは、必要に応じてBusiness Modelを参照し、Business ModelとPersistence Modelの間の変換を担う。
 
-Persistence Adapterは、AppContextからWorkspaceパスを取得する。
+Persistence Adapterは、原則としてAppContextからWorkspaceパスを取得する。
+
+Workspaceの新規作成など、Workspaceパスの確定前に実行する処理では、Application ServiceからWorkspaceパスを受け取る。
 
 Persistence Adapterは、永続化対象の状態をインスタンスごとに保持しない。
 
