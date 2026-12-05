@@ -2,6 +2,7 @@ package service
 
 import (
 	"errors"
+	"strconv"
 	"time"
 
 	"github.com/teru-0529/project-ariadne/app/backend/appbase"
@@ -34,29 +35,29 @@ func (s *ConfigureService) GetApplicationInfo() *public.ApplicationInfo {
 	return &public.ApplicationInfo{
 		AppVersion:    appVersion.AppVersion(),
 		ReleaseDate:   appVersion.ReleaseDate().Format(time.DateOnly),
-		SchemaVersion: schemaVersion,
+		SchemaVersion: strconv.Itoa(schemaVersion),
 		Environment:   s.appContext.GetEnvironment(),
 	}
 }
 
 // FUNCTION: Public Method
-func (s *ConfigureService) InitializeWorkspace() *public.WorkspaceInitializationResult {
+func (s *ConfigureService) InitializeWorkspace() (*public.WorkspaceInitializationResult, error) {
 	if !s.appContext.HasConfiguration() {
 		return &public.WorkspaceInitializationResult{
 			Status: public.NotConfigured,
-		}
+		}, nil
 	}
 
 	if message := s.appContext.LoadConfiguration(); message != nil {
 		return &public.WorkspaceInitializationResult{
 			Status:  public.InvalidConfiguration,
 			Message: *message,
-		}
+		}, nil
 	}
 
 	return &public.WorkspaceInitializationResult{
 		Status: public.Ready,
-	}
+	}, nil
 }
 
 // FUNCTION: Public Method
@@ -65,16 +66,16 @@ func (s *ConfigureService) InitializeWorkspaceWithSetup(request public.Workspace
 
 	switch request.Mode {
 	case public.New:
-		// FUTURE: Use the requested workspace path and create a new workspace.
+		// TODO: Use the requested workspace path and create a new workspace.
 		workspacePath = `C:\workspace\ariadne-data`
 	case public.Existing:
-		// FUTURE: Support existing workspace setup.
+		// TODO: Support existing workspace setup.
 		return nil, errors.New("Existing mode is not implemented")
 	default:
 		return nil, errors.New("invalid workspace setup mode")
 	}
 
-	// FUTURE: Load and validate the workspace.
+	// TODO: Load and validate the workspace.
 
 	if err := s.appContext.CreateConfiguration(workspacePath); err != nil {
 		return &public.WorkspaceInitializationResult{

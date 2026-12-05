@@ -3,6 +3,7 @@ package config
 import (
 	"os"
 	"path/filepath"
+	"strconv"
 	"testing"
 
 	"github.com/teru-0529/project-ariadne/app/backend/adapter/persistence"
@@ -20,7 +21,7 @@ func TestGetApplicationInfo(t *testing.T) {
 		configureService := factory.CreateConfigureService(appContext)
 
 		workspaceRepository := persistence.NewWorkspaceRepository(appContext)
-		schemaVersion := workspaceRepository.GetSchemaVersion()
+		schemaVersion := strconv.Itoa(workspaceRepository.GetSchemaVersion())
 
 		// STEP: Act
 		actual := configureService.GetApplicationInfo()
@@ -64,9 +65,14 @@ func TestInitializeWorkspace(t *testing.T) {
 		configureService := factory.CreateConfigureService(appContext)
 
 		// STEP: Act
-		actual := configureService.InitializeWorkspace()
+		actual, err := configureService.InitializeWorkspace()
 
 		// STEP: Assert
+		// NOTE: Error
+		if err != nil {
+			t.Fatal(err)
+		}
+
 		// NOTE: Initialization result
 		if actual == nil {
 			t.Fatal("WorkspaceInitializationResult must not be nil")
@@ -91,9 +97,14 @@ func TestInitializeWorkspace(t *testing.T) {
 		configureService := factory.CreateConfigureService(appContext)
 
 		// STEP: Act
-		actual := configureService.InitializeWorkspace()
+		actual, err := configureService.InitializeWorkspace()
 
 		// STEP: Assert
+		// NOTE: Error
+		if err != nil {
+			t.Fatal(err)
+		}
+
 		// NOTE: Initialization result
 		if actual == nil {
 			t.Fatal("WorkspaceInitializationResult must not be nil")
@@ -122,9 +133,14 @@ func TestInitializeWorkspace(t *testing.T) {
 		configureService := factory.CreateConfigureService(appContext)
 
 		// STEP: Act
-		actual := configureService.InitializeWorkspace()
+		actual, err := configureService.InitializeWorkspace()
 
 		// STEP: Assert
+		// NOTE: Error
+		if err != nil {
+			t.Fatal(err)
+		}
+
 		// NOTE: Initialization result
 		if actual == nil {
 			t.Fatal("WorkspaceInitializationResult must not be nil")
@@ -154,9 +170,14 @@ func TestInitializeWorkspace(t *testing.T) {
 		configureService := factory.CreateConfigureService(appContext)
 
 		// STEP: Act
-		actual := configureService.InitializeWorkspace()
+		actual, err := configureService.InitializeWorkspace()
 
 		// STEP: Assert
+		// NOTE: Error
+		if err != nil {
+			t.Fatal(err)
+		}
+
 		// NOTE: Initialization result
 		if actual == nil {
 			t.Fatal("WorkspaceInitializationResult must not be nil")
@@ -187,9 +208,14 @@ func TestInitializeWorkspace(t *testing.T) {
 		configureService := factory.CreateConfigureService(appContext)
 
 		// STEP: Act
-		actual := configureService.InitializeWorkspace()
+		actual, err := configureService.InitializeWorkspace()
 
 		// STEP: Assert
+		// NOTE: Error
+		if err != nil {
+			t.Fatal(err)
+		}
+
 		// NOTE: Initialization result
 		if actual == nil {
 			t.Fatal("WorkspaceInitializationResult must not be nil")
@@ -220,9 +246,14 @@ func TestInitializeWorkspace(t *testing.T) {
 		configureService := factory.CreateConfigureService(appContext)
 
 		// STEP: Act
-		actual := configureService.InitializeWorkspace()
+		actual, err := configureService.InitializeWorkspace()
 
 		// STEP: Assert
+		// NOTE: Error
+		if err != nil {
+			t.Fatal(err)
+		}
+
 		// NOTE: Initialization result
 		if actual == nil {
 			t.Fatal("WorkspaceInitializationResult must not be nil")
