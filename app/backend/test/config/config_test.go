@@ -3,6 +3,7 @@ package config
 import (
 	"os"
 	"path/filepath"
+	"strconv"
 	"testing"
 
 	"github.com/teru-0529/project-ariadne/app/backend/adapter/persistence"
@@ -20,7 +21,7 @@ func TestGetApplicationInfo(t *testing.T) {
 		configureService := factory.CreateConfigureService(appContext)
 
 		workspaceRepository := persistence.NewWorkspaceRepository(appContext)
-		schemaVersion := workspaceRepository.GetSchemaVersion()
+		schemaVersion := strconv.Itoa(workspaceRepository.GetSchemaVersion())
 
 		// STEP: Act
 		actual := configureService.GetApplicationInfo()

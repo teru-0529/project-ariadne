@@ -2,6 +2,7 @@ package service
 
 import (
 	"errors"
+	"strconv"
 	"time"
 
 	"github.com/teru-0529/project-ariadne/app/backend/appbase"
@@ -34,7 +35,7 @@ func (s *ConfigureService) GetApplicationInfo() *public.ApplicationInfo {
 	return &public.ApplicationInfo{
 		AppVersion:    appVersion.AppVersion(),
 		ReleaseDate:   appVersion.ReleaseDate().Format(time.DateOnly),
-		SchemaVersion: schemaVersion,
+		SchemaVersion: strconv.Itoa(schemaVersion),
 		Environment:   s.appContext.GetEnvironment(),
 	}
 }

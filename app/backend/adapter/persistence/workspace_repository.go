@@ -1,16 +1,11 @@
 package persistence
 
 import (
-	"fmt"
-
 	"github.com/teru-0529/project-ariadne/app/backend/appbase"
 )
 
-// NOTE: Keep the schema version at 0.9 until the production release.
-const (
-	schemaVersionMajor = 0
-	schemaVersionMinor = 9
-)
+// NOTE: Keep the schema version at 0 until the production release.
+const schemaVersion = 0
 
 // SECTION: Repository
 
@@ -27,6 +22,6 @@ func NewWorkspaceRepository(appContext *appbase.AppContext) *WorkspaceRepository
 }
 
 // FUNCTION: Public Method
-func (r *WorkspaceRepository) GetSchemaVersion() string {
-	return fmt.Sprintf("%d.%d", schemaVersionMajor, schemaVersionMinor)
+func (r *WorkspaceRepository) GetSchemaVersion() int {
+	return schemaVersion
 }
