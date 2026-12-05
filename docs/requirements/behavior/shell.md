@@ -33,6 +33,6 @@
 | --- | --- |
 | Precondition | なし |
 | User Action | アプリケーションを起動する。 |
-| Results | **Normal**<br>Condition：ユーザー領域が確定し、configure.yamlが正常に読み込まれている。<br>Succeeding Behavior：B001 |
+| Results | **Normal**<br>Condition：ユーザー領域およびWorkspaceが確定し、ariadne.yamlの妥当性が確認されている。<br>Succeeding Behavior：B001 |
 
 <!-- prettier-ignore-end -->
