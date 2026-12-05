@@ -65,16 +65,16 @@ func (s *ConfigureService) InitializeWorkspaceWithSetup(request public.Workspace
 
 	switch request.Mode {
 	case public.New:
-		// FUTURE: Use the requested workspace path and create a new workspace.
+		// TODO: Use the requested workspace path and create a new workspace.
 		workspacePath = `C:\workspace\ariadne-data`
 	case public.Existing:
-		// FUTURE: Support existing workspace setup.
+		// TODO: Support existing workspace setup.
 		return nil, errors.New("Existing mode is not implemented")
 	default:
 		return nil, errors.New("invalid workspace setup mode")
 	}
 
-	// FUTURE: Load and validate the workspace.
+	// TODO: Load and validate the workspace.
 
 	if err := s.appContext.CreateConfiguration(workspacePath); err != nil {
 		return &public.WorkspaceInitializationResult{
