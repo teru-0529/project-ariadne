@@ -85,7 +85,7 @@ Workspaceの設計データは、単一の`ariadne.yaml`を正本として管理
 - 既存Workspaceは、`ariadne.yaml`を指定して開く。
 - 新規Workspaceは、フォルダを指定して`ariadne.yaml`を作成する。
 - Workspaceの保存先はユーザーが指定した場所とし、その場所を`configure.yaml`で管理する。
-- Backendは外部変更検知のため、Workspace単位で`ariadne.yaml`のHashを保持する。
+- AppContextは外部変更検知のため、Workspace単位で`ariadne.yaml`のHashを保持する。
 
 ### ユーザー領域
 
@@ -109,11 +109,17 @@ DDL、OASなどの生成物は、`ariadne.yaml`から生成する。
 
 ### 外部変更の検知
 
-Workspaceの`ariadne.yaml`については、BackendがWorkspace単位でHashを保持する。
+`ariadne.yaml`のHashの算出・比較・更新はPersistence Adapterが担当し、AppContextに保持する。
 
-保存時にファイルのHashを再計算し、保持しているHashとの比較によって外部変更を検知する。
+読み込みおよび妥当性検証が成功した場合は、読み込んだデータのHashを算出し、AppContextに反映する。
+
+更新時はファイルのHashを再計算し、保持しているHashとの比較によって外部変更を検知する。
 
 外部変更が検知された場合は、保存を拒否する。
+
+更新による保存が成功した場合は、保存したデータのHashを算出し、AppContextに反映する。
+
+Application ServiceはHashの管理に関与しない。
 
 ### 保存結果とエラー
 
