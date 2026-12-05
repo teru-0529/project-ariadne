@@ -130,7 +130,31 @@ Application ServiceはHashの管理に関与しない。
 
 業務上の整合性はBusiness Modelが保証し、Persistenceは保存対象の読み書きと保存状態の管理を担う。
 
-## 6. Design Boundaries & Evolution
+## 6. Schema Version & Compatibility
+
+### Version管理
+
+App Versionはアプリケーションのバージョンを表し、Schema Versionは`ariadne.yaml`のデータ仕様を識別する。
+
+App VersionのMinorおよびPatchの更新では、永続化データの下位互換性を維持する。Majorの更新では、互換性の保証範囲を見直すことを許容する。
+
+Schema Versionは整数で管理する。
+
+正式リリース前は0とし、正式リリース時に1とする。正式リリース後は、データ構造または解釈の変更に伴い更新する。
+
+### 互換性の維持
+
+永続化データの互換性はPersistence Adapterの責務とする。
+
+- 読み込み時は、互換性保証範囲内のSchema Versionを許容する。
+- 保存時は、現行のSchema Versionの仕様に従う。
+- Business Modelは過去のSchema Versionを意識しない。
+
+### Migration
+
+互換性保証範囲外のデータについては、Migration Toolによる移行支援を検討する。
+
+## 7. Design Boundaries & Evolution
 
 本書は、Workspace領域およびユーザー領域の永続化構造、データ表現、保存方式、整合性に関する共通的な責務を定義する。
 
