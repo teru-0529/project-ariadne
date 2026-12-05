@@ -25,11 +25,13 @@
 
 | Status | 条件 | Message | 処理 |
 | --- | --- | --- | --- |
-| Ready | アプリケーション設定が正常に読み込まれた。 | 空文字 | Welcome画面を表示する。 |
+| Ready | Workspaceが確定し、ariadne.yamlの妥当性が確認された。 | 空文字 | Welcome画面を表示する。 |
 | NotConfigured | アプリケーション設定ファイルが存在しない。 | 空文字 | Workspaceの設定を行い、初期化後にWelcome画面を表示する。 |
-| InvalidConfiguration | アプリケーション設定が読み込めない、または設定値が不正である。 | 異常原因 | アプリケーション設定の復旧を行い、Welcome画面を表示する。 |
+| InvalidConfiguration | アプリケーション設定が読み込めない、設定値が不正である、またはariadne.yamlの生成・妥当性検証に失敗した。 | 異常原因 | アプリケーション設定の復旧を行い、Welcome画面を表示する。 |
 
 <!-- prettier-ignore-end -->
+
+予期しないエラーが発生した場合は、初期化結果ではなくerrorを返却する。
 
 ## 3. Workspace Setup
 
@@ -56,6 +58,11 @@ Workspaceの設定は、以下のSetup Modeに従って行う。
 | ARIADNE_DEV_USER_AREAが絶対パスではない | 環境変数ARIADNE_DEV_USER_AREAに絶対パスが設定されていません。 |
 | configure.yamlの読み込み・解析失敗 | configure.yamlが読み込めません。 |
 | WorkspacePathが未設定または絶対パスではない | WorkspacePathが不正です。 |
-| configure.yamlの保存失敗 | configure.yamlが保存できません。 |
+| ariadne.yamlの生成失敗 | ariadne.yamlを作成できません。 |
+| ariadne.yamlが存在しない | ariadne.yamlが存在しません。 |
+| ariadne.yamlの読み込み・解析失敗、構造不正 | ariadne.yamlを読み込めません。 |
+| Schema Versionが未対応 | ariadne.yamlのSchema Versionに対応していません。 |
+| Business Modelへの変換時の業務ルール違反 | ariadne.yamlのデータ内容が不正です。 |
+| 予期しないエラー | 予期しないエラーが発生しました。 |
 
 <!-- prettier-ignore-end -->
