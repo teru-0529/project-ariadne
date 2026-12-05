@@ -15,6 +15,7 @@ type AppContext struct {
 	environment   string
 	userAreaPath  string
 	workspacePath string
+	ariadneHash   string
 }
 
 // FUNCTION: Constructor
@@ -33,6 +34,16 @@ func NewAppContext() (*AppContext, error) {
 // FUNCTION: Getter
 func (c *AppContext) GetEnvironment() string {
 	return c.environment
+}
+
+// FUNCTION: Getter
+func (c *AppContext) GetAriadneHash() string {
+	return c.ariadneHash
+}
+
+// FUNCTION: Setter
+func (c *AppContext) SetAriadneHash(hash string) {
+	c.ariadneHash = hash
 }
 
 // FUNCTION: Public Method
