@@ -29,12 +29,22 @@ func (c *Configure) GetApplicationInfo() *public.ApplicationInfo {
 
 // FUNCTION: Public Method
 func (c *Configure) InitializeWorkspace() (*public.WorkspaceInitializationResult, error) {
-	return c.configureService.InitializeWorkspace()
+	result, err := c.configureService.InitializeWorkspace()
+	if err != nil {
+		// FUTURE: Log the error.
+		return nil, toPublicError(err)
+	}
+	return result, nil
 }
 
 // FUNCTION: Public Method
 func (c *Configure) InitializeWorkspaceWithSetup(request public.WorkspaceSetupRequest) (*public.WorkspaceInitializationResult, error) {
-	return c.configureService.InitializeWorkspaceWithSetup(request)
+	result, err := c.configureService.InitializeWorkspaceWithSetup(request)
+	if err != nil {
+		// FUTURE: Log the error.
+		return nil, toPublicError(err)
+	}
+	return result, nil
 }
 
 // FUNCTION: Public Method
