@@ -1,12 +1,14 @@
 package config
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"strconv"
 	"testing"
 
 	"github.com/teru-0529/project-ariadne/app/backend/adapter/persistence"
+	"github.com/teru-0529/project-ariadne/app/backend/appbase"
 	"github.com/teru-0529/project-ariadne/app/backend/factory"
 	"github.com/teru-0529/project-ariadne/app/backend/service/public"
 	"github.com/teru-0529/project-ariadne/app/backend/test/helper"
@@ -56,12 +58,13 @@ func TestInitializeWorkspace(t *testing.T) {
 	// TEST: Ready
 	t.Run("Ready", func(t *testing.T) {
 		// STEP: Arrange
-		appContext := helper.NewTestAppContextWithUserArea(t, t.TempDir())
-		workspacePath := t.TempDir()
-		if err := appContext.CreateConfiguration(workspacePath); err != nil {
-			t.Fatal(err)
-		}
-
+		ariadneYAML := `
+title: ARIADNE
+schemaVersion: 0
+elements: {}
+services: []
+`
+		appContext := helper.NewTestAppContext(t, ariadneYAML)
 		configureService := factory.CreateConfigureService(appContext)
 
 		// STEP: Act
@@ -129,7 +132,6 @@ func TestInitializeWorkspace(t *testing.T) {
 		if err := os.Mkdir(filepath.Join(userAreaPath, "configure.yaml"), 0700); err != nil {
 			t.Fatal(err)
 		}
-
 		configureService := factory.CreateConfigureService(appContext)
 
 		// STEP: Act
@@ -166,7 +168,6 @@ func TestInitializeWorkspace(t *testing.T) {
 		if err := os.WriteFile(filepath.Join(userAreaPath, "configure.yaml"), data, 0600); err != nil {
 			t.Fatal(err)
 		}
-
 		configureService := factory.CreateConfigureService(appContext)
 
 		// STEP: Act
@@ -204,7 +205,6 @@ func TestInitializeWorkspace(t *testing.T) {
 		if err := os.WriteFile(filepath.Join(userAreaPath, "configure.yaml"), data, 0600); err != nil {
 			t.Fatal(err)
 		}
-
 		configureService := factory.CreateConfigureService(appContext)
 
 		// STEP: Act
@@ -242,7 +242,6 @@ func TestInitializeWorkspace(t *testing.T) {
 		if err := os.WriteFile(filepath.Join(userAreaPath, "configure.yaml"), data, 0600); err != nil {
 			t.Fatal(err)
 		}
-
 		configureService := factory.CreateConfigureService(appContext)
 
 		// STEP: Act
@@ -270,6 +269,230 @@ func TestInitializeWorkspace(t *testing.T) {
 			t.Errorf("Message: got %q, want %q", actual.Message, expectedMessage)
 		}
 	})
+
+	// TEST: InvalidConfiguration (Ariadne Not Found)
+	t.Run("InvalidConfiguration_AriadneNotFound", func(t *testing.T) {
+		// STEP: Arrange
+		appContext := helper.NewTestAppContextWithUserArea(t, t.TempDir())
+		workspacePath := t.TempDir()
+		if err := appContext.CreateConfiguration(workspacePath); err != nil {
+			t.Fatal(err)
+		}
+		configureService := factory.CreateConfigureService(appContext)
+
+		// STEP: Act
+		actual, err := configureService.InitializeWorkspace()
+
+		// STEP: Assert
+		// NOTE: Error
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		// NOTE: Initialization result
+		if actual == nil {
+			t.Fatal("WorkspaceInitializationResult must not be nil")
+		}
+
+		// NOTE: Status
+		if actual.Status != public.InvalidConfiguration {
+			t.Errorf("Status: got %q, want %q", actual.Status, public.InvalidConfiguration)
+		}
+
+		// NOTE: Message
+		expectedMessage := "ariadne.yamlが存在しません。"
+		if actual.Message != expectedMessage {
+			t.Errorf("Message: got %q, want %q", actual.Message, expectedMessage)
+		}
+	})
+
+	// TEST: InvalidConfiguration (Ariadne Invalid YAML)
+	t.Run("InvalidConfiguration_AriadneInvalidYAML", func(t *testing.T) {
+		// STEP: Arrange
+		ariadneYAML := `title: [`
+		appContext := helper.NewTestAppContext(t, ariadneYAML)
+		configureService := factory.CreateConfigureService(appContext)
+
+		// STEP: Act
+		actual, err := configureService.InitializeWorkspace()
+
+		// STEP: Assert
+		// NOTE: Error
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		// NOTE: Initialization result
+		if actual == nil {
+			t.Fatal("WorkspaceInitializationResult must not be nil")
+		}
+
+		// NOTE: Status
+		if actual.Status != public.InvalidConfiguration {
+			t.Errorf("Status: got %q, want %q", actual.Status, public.InvalidConfiguration)
+		}
+
+		// NOTE: Message
+		expectedMessage := "ariadne.yamlを読み込めません。"
+		if actual.Message != expectedMessage {
+			t.Errorf("Message: got %q, want %q", actual.Message, expectedMessage)
+		}
+	})
+
+	// TEST: InvalidConfiguration (Ariadne Invalid Structure)
+	t.Run("InvalidConfiguration_AriadneInvalidStructure", func(t *testing.T) {
+		// STEP: Arrange
+		ariadneYAML := `
+title: ARIADNE
+schemaVersion: 0
+services: []
+`
+		appContext := helper.NewTestAppContext(t, ariadneYAML)
+		configureService := factory.CreateConfigureService(appContext)
+
+		// STEP: Act
+		actual, err := configureService.InitializeWorkspace()
+
+		// STEP: Assert
+		// NOTE: Error
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		// NOTE: Initialization result
+		if actual == nil {
+			t.Fatal("WorkspaceInitializationResult must not be nil")
+		}
+
+		// NOTE: Status
+		if actual.Status != public.InvalidConfiguration {
+			t.Errorf("Status: got %q, want %q", actual.Status, public.InvalidConfiguration)
+		}
+
+		// NOTE: Message
+		expectedMessage := "ariadne.yamlを読み込めません。"
+		if actual.Message != expectedMessage {
+			t.Errorf("Message: got %q, want %q", actual.Message, expectedMessage)
+		}
+	})
+
+	// TEST: InvalidConfiguration (Ariadne Invalid Title)
+	t.Run("InvalidConfiguration_AriadneInvalidTitle", func(t *testing.T) {
+		// STEP: Arrange
+		ariadneYAML := `
+title: INVALID
+schemaVersion: 0
+elements: {}
+services: []
+`
+		appContext := helper.NewTestAppContext(t, ariadneYAML)
+		configureService := factory.CreateConfigureService(appContext)
+
+		// STEP: Act
+		actual, err := configureService.InitializeWorkspace()
+
+		// STEP: Assert
+		// NOTE: Error
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		// NOTE: Initialization result
+		if actual == nil {
+			t.Fatal("WorkspaceInitializationResult must not be nil")
+		}
+
+		// NOTE: Status
+		if actual.Status != public.InvalidConfiguration {
+			t.Errorf("Status: got %q, want %q", actual.Status, public.InvalidConfiguration)
+		}
+
+		// NOTE: Message
+		expectedMessage := "ariadne.yamlを読み込めません。"
+		if actual.Message != expectedMessage {
+			t.Errorf("Message: got %q, want %q", actual.Message, expectedMessage)
+		}
+	})
+
+	// TEST: InvalidConfiguration (Ariadne Unsupported Schema Version)
+	t.Run("InvalidConfiguration_AriadneUnsupportedSchemaVersion", func(t *testing.T) {
+		// STEP: Arrange
+		ariadneYAML := `
+title: ARIADNE
+schemaVersion: 1
+elements: {}
+services: []
+`
+		appContext := helper.NewTestAppContext(t, ariadneYAML)
+		configureService := factory.CreateConfigureService(appContext)
+
+		// STEP: Act
+		actual, err := configureService.InitializeWorkspace()
+
+		// STEP: Assert
+		// NOTE: Error
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		// NOTE: Initialization result
+		if actual == nil {
+			t.Fatal("WorkspaceInitializationResult must not be nil")
+		}
+
+		// NOTE: Status
+		if actual.Status != public.InvalidConfiguration {
+			t.Errorf("Status: got %q, want %q", actual.Status, public.InvalidConfiguration)
+		}
+
+		// NOTE: Message
+		expectedMessage := "ariadne.yamlのSchema Versionに対応していません。"
+		if actual.Message != expectedMessage {
+			t.Errorf("Message: got %q, want %q", actual.Message, expectedMessage)
+		}
+	})
+
+	// TEST: InvalidConfiguration (Ariadne Invalid Data)
+	t.Run("InvalidConfiguration_AriadneInvalidData", func(t *testing.T) {
+		// STEP: Arrange
+		ariadneYAML := `
+title: ARIADNE
+schemaVersion: 0
+elements: {}
+services:
+  - id: Service01
+    name: Sample Service
+    db: {}
+    api: {}
+`
+		appContext := helper.NewTestAppContext(t, ariadneYAML)
+		configureService := factory.CreateConfigureService(appContext)
+
+		// STEP: Act
+		actual, err := configureService.InitializeWorkspace()
+
+		// STEP: Assert
+		// NOTE: Error
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		// NOTE: Initialization result
+		if actual == nil {
+			t.Fatal("WorkspaceInitializationResult must not be nil")
+		}
+
+		// NOTE: Status
+		if actual.Status != public.InvalidConfiguration {
+			t.Errorf("Status: got %q, want %q", actual.Status, public.InvalidConfiguration)
+		}
+
+		// NOTE: Message
+		expectedMessage := "ariadne.yamlのデータ内容が不正です。"
+		if actual.Message != expectedMessage {
+			t.Errorf("Message: got %q, want %q", actual.Message, expectedMessage)
+		}
+	})
 }
 
 // SECTION: Config Test
@@ -279,7 +502,6 @@ func TestInitializeWorkspaceWithSetup(t *testing.T) {
 		// STEP: Arrange
 		userAreaPath := filepath.Join(t.TempDir(), "user")
 		appContext := helper.NewTestAppContextWithUserArea(t, userAreaPath)
-
 		configureService := factory.CreateConfigureService(appContext)
 
 		request := public.WorkspaceSetupRequest{
@@ -320,12 +542,57 @@ func TestInitializeWorkspaceWithSetup(t *testing.T) {
 		if err := appContext.CreateConfiguration(workspacePath); err != nil {
 			t.Fatal(err)
 		}
-
 		configureService := factory.CreateConfigureService(appContext)
 
 		request := public.WorkspaceSetupRequest{
 			Mode: public.New,
 			Path: t.TempDir(),
+		}
+
+		// STEP: Act
+		actual, err := configureService.InitializeWorkspaceWithSetup(request)
+
+		// STEP: Assert
+		// NOTE: Error
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		// NOTE: Initialization result
+		if actual == nil {
+			t.Fatal("WorkspaceInitializationResult must not be nil")
+		}
+
+		// NOTE: Status
+		if actual.Status != public.Ready {
+			t.Errorf("Status: got %q, want %q", actual.Status, public.Ready)
+		}
+
+		// NOTE: Message
+		if actual.Message != "" {
+			t.Errorf("Message: got %q, want empty string", actual.Message)
+		}
+	})
+
+	// TEST: Ready (Existing)
+	t.Run("Ready_Existing", func(t *testing.T) {
+		// STEP: Arrange
+		appContext := helper.NewTestAppContextWithUserArea(t, t.TempDir())
+		workspacePath := t.TempDir()
+		ariadneYAML := `
+title: ARIADNE
+schemaVersion: 0
+elements: {}
+services: []
+`
+		if err := os.WriteFile(filepath.Join(workspacePath, "ariadne.yaml"), []byte(ariadneYAML), 0600); err != nil {
+			t.Fatal(err)
+		}
+		configureService := factory.CreateConfigureService(appContext)
+
+		request := public.WorkspaceSetupRequest{
+			Mode: public.Existing,
+			Path: workspacePath,
 		}
 
 		// STEP: Act
@@ -372,10 +639,8 @@ func TestInitializeWorkspaceWithSetup(t *testing.T) {
 		if err == nil {
 			t.Fatal("Error must not be nil")
 		}
-
-		expectedMessage := "invalid workspace setup mode"
-		if err.Error() != expectedMessage {
-			t.Errorf("Error: got %q, want %q", err.Error(), expectedMessage)
+		if !errors.Is(err, appbase.ErrUnexpectedError) {
+			t.Errorf("Error: got %v, want %v", err, appbase.ErrUnexpectedError)
 		}
 
 		// NOTE: Initialization result
@@ -384,8 +649,8 @@ func TestInitializeWorkspaceWithSetup(t *testing.T) {
 		}
 	})
 
-	// TEST: InvalidConfiguration (Save Failure)
-	t.Run("InvalidConfiguration_SaveFailure", func(t *testing.T) {
+	// TEST: Error (Configuration Save Failure)
+	t.Run("Error_ConfigurationSaveFailure", func(t *testing.T) {
 		// STEP: Arrange
 		userAreaPath := t.TempDir()
 		appContext := helper.NewTestAppContextWithUserArea(t, userAreaPath)
@@ -393,11 +658,82 @@ func TestInitializeWorkspaceWithSetup(t *testing.T) {
 		if err := os.Mkdir(filepath.Join(userAreaPath, "configure.yaml"), 0700); err != nil {
 			t.Fatal(err)
 		}
-
 		configureService := factory.CreateConfigureService(appContext)
 
 		request := public.WorkspaceSetupRequest{
 			Mode: public.New,
+			Path: t.TempDir(),
+		}
+
+		// STEP: Act
+		actual, err := configureService.InitializeWorkspaceWithSetup(request)
+
+		// STEP: Assert
+		// NOTE: Error
+		if err == nil {
+			t.Fatal("Error must not be nil")
+		}
+		if !errors.Is(err, appbase.ErrUnexpectedError) {
+			t.Errorf("Error: got %v, want %v", err, appbase.ErrUnexpectedError)
+		}
+		// TODO: Verify that the original file operation error is preserved in the error chain.
+
+		// NOTE: Initialization result
+		if actual != nil {
+			t.Errorf("WorkspaceInitializationResult must be nil")
+		}
+	})
+
+	// TEST: InvalidConfiguration (Ariadne Create Failure)
+	t.Run("InvalidConfiguration_AriadneCreateFailure", func(t *testing.T) {
+		// STEP: Arrange
+		appContext := helper.NewTestAppContextWithUserArea(t, t.TempDir())
+		workspacePath := t.TempDir()
+		// NOTE: Create a directory named ariadne.yaml to force a file creation failure.
+		if err := os.Mkdir(filepath.Join(workspacePath, "ariadne.yaml"), 0700); err != nil {
+			t.Fatal(err)
+		}
+		configureService := factory.CreateConfigureService(appContext)
+
+		request := public.WorkspaceSetupRequest{
+			Mode: public.New,
+			Path: workspacePath,
+		}
+
+		// STEP: Act
+		actual, err := configureService.InitializeWorkspaceWithSetup(request)
+
+		// STEP: Assert
+		// NOTE: Error
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		// NOTE: Initialization result
+		if actual == nil {
+			t.Fatal("WorkspaceInitializationResult must not be nil")
+		}
+
+		// NOTE: Status
+		if actual.Status != public.InvalidConfiguration {
+			t.Errorf("Status: got %q, want %q", actual.Status, public.InvalidConfiguration)
+		}
+
+		// NOTE: Message
+		expectedMessage := "ariadne.yamlを作成できません。"
+		if actual.Message != expectedMessage {
+			t.Errorf("Message: got %q, want %q", actual.Message, expectedMessage)
+		}
+	})
+
+	// TEST: InvalidConfiguration (Ariadne Not Found)
+	t.Run("InvalidConfiguration_AriadneNotFound", func(t *testing.T) {
+		// STEP: Arrange
+		appContext := helper.NewTestAppContextWithUserArea(t, t.TempDir())
+		configureService := factory.CreateConfigureService(appContext)
+
+		request := public.WorkspaceSetupRequest{
+			Mode: public.Existing,
 			Path: t.TempDir(),
 		}
 
@@ -421,7 +757,7 @@ func TestInitializeWorkspaceWithSetup(t *testing.T) {
 		}
 
 		// NOTE: Message
-		expectedMessage := "configure.yamlが保存できません。"
+		expectedMessage := "ariadne.yamlが存在しません。"
 		if actual.Message != expectedMessage {
 			t.Errorf("Message: got %q, want %q", actual.Message, expectedMessage)
 		}
@@ -435,8 +771,8 @@ func TestGetWorkspaceConfiguration(t *testing.T) {
 		// STEP: Arrange
 		ariadneYAML := `
 title: ARIADNE
-schemaVersion: "0.9"
-elements: []
+schemaVersion: 0
+elements: {}
 services: []
 `
 		appContext := helper.NewTestAppContext(t, ariadneYAML)
