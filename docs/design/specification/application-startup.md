@@ -58,11 +58,11 @@ Workspaceの設定は、以下のSetup Modeに従って行う。
 | ARIADNE_DEV_USER_AREAが絶対パスではない | 環境変数ARIADNE_DEV_USER_AREAに絶対パスが設定されていません。 |
 | configure.yamlの読み込み・解析失敗 | configure.yamlが読み込めません。 |
 | WorkspacePathが未設定または絶対パスではない | WorkspacePathが不正です。 |
-| ariadne.yamlの生成失敗 | ariadne.yamlを作成できません。 |
+| ariadne.yamlの書き込み失敗 | ariadne.yamlを作成できません。 |
 | ariadne.yamlが存在しない | ariadne.yamlが存在しません。 |
-| ariadne.yamlの読み込み・解析失敗、構造不正 | ariadne.yamlを読み込めません。 |
+| ariadne.yamlの読み込み失敗 | ariadne.yamlを読み込めません。 |
 | Schema Versionが未対応 | ariadne.yamlのSchema Versionに対応していません。 |
-| Business Modelへの変換時の業務ルール違反 | ariadne.yamlのデータ内容が不正です。 |
+| ariadne.yamlの解析失敗、構造不正、業務ルール違反 | ariadne.yamlのデータ内容が不正です。 |
 | 予期しないエラー | 予期しないエラーが発生しました。 |
 
 <!-- prettier-ignore-end -->
