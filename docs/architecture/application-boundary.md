@@ -49,7 +49,7 @@ Wails Boundaryは、Backend内部のエラーをFrontendが解釈できる形式
 
 Wails Boundaryは、Application Serviceと同一のAppContextを参照する。
 
-Frontendは受け取ったエラーをToastで通知する。BackendはToastの表示を直接制御しない。
+Frontendは受け取ったエラーを画面の状態や操作に応じて通知する。Backendは通知方法を決定しない。
 
 ## 5. Design Boundaries & Evolution
 

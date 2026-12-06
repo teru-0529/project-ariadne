@@ -85,7 +85,7 @@ Workspaceの設計データは、単一の`ariadne.yaml`を正本として管理
 - 既存Workspaceは、`ariadne.yaml`を指定して開く。
 - 新規Workspaceは、フォルダを指定して`ariadne.yaml`を作成する。
 - Workspaceの保存先はユーザーが指定した場所とし、その場所を`configure.yaml`で管理する。
-- Backendは外部変更検知のため、Workspace単位で`ariadne.yaml`のHashを保持する。
+- AppContextは外部変更検知のため、Workspace単位で`ariadne.yaml`のHashを保持する。
 
 ### ユーザー領域
 
@@ -109,11 +109,17 @@ DDL、OASなどの生成物は、`ariadne.yaml`から生成する。
 
 ### 外部変更の検知
 
-Workspaceの`ariadne.yaml`については、BackendがWorkspace単位でHashを保持する。
+`ariadne.yaml`のHashの算出・比較・更新はPersistence Adapterが担当し、AppContextに保持する。
 
-保存時にファイルのHashを再計算し、保持しているHashとの比較によって外部変更を検知する。
+読み込みおよび妥当性検証が成功した場合は、読み込んだデータのHashを算出し、AppContextに反映する。
+
+更新時はファイルのHashを再計算し、保持しているHashとの比較によって外部変更を検知する。
 
 外部変更が検知された場合は、保存を拒否する。
+
+更新による保存が成功した場合は、保存したデータのHashを算出し、AppContextに反映する。
+
+Application ServiceはHashの管理に関与しない。
 
 ### 保存結果とエラー
 
@@ -124,7 +130,31 @@ Workspaceの`ariadne.yaml`については、BackendがWorkspace単位でHashを�
 
 業務上の整合性はBusiness Modelが保証し、Persistenceは保存対象の読み書きと保存状態の管理を担う。
 
-## 6. Design Boundaries & Evolution
+## 6. Schema Version & Compatibility
+
+### Version管理
+
+App Versionはアプリケーションのバージョンを表し、Schema Versionは`ariadne.yaml`のデータ仕様を識別する。
+
+App VersionのMinorおよびPatchの更新では、永続化データの下位互換性を維持する。Majorの更新では、互換性の保証範囲を見直すことを許容する。
+
+Schema Versionは整数で管理する。
+
+正式リリース前は0とし、正式リリース時に1とする。正式リリース後は、データ構造または解釈の変更に伴い更新する。
+
+### 互換性の維持
+
+永続化データの互換性はPersistence Adapterの責務とする。
+
+- 読み込み時は、互換性保証範囲内のSchema Versionを許容する。
+- 保存時は、現行のSchema Versionの仕様に従う。
+- Business Modelは過去のSchema Versionを意識しない。
+
+### Migration
+
+互換性保証範囲外のデータについては、Migration Toolによる移行支援を検討する。
+
+## 7. Design Boundaries & Evolution
 
 本書は、Workspace領域およびユーザー領域の永続化構造、データ表現、保存方式、整合性に関する共通的な責務を定義する。
 

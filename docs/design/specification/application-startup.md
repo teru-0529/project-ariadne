@@ -25,24 +25,29 @@
 
 | Status | 条件 | Message | 処理 |
 | --- | --- | --- | --- |
-| Ready | アプリケーション設定が正常に読み込まれた。 | 空文字 | Welcome画面を表示する。 |
-| NotConfigured | アプリケーション設定ファイルが存在しない。 | 空文字 | Workspaceの設定を行い、初期化後にWelcome画面を表示する。 |
-| InvalidConfiguration | アプリケーション設定が読み込めない、または設定値が不正である。 | 異常原因 | アプリケーション設定の復旧を行い、Welcome画面を表示する。 |
+| Ready | Workspaceの初期化に成功した。 | 空文字 | Welcome画面を表示する。 |
+| SetupRequired | Workspaceの設定・復旧が必要である。 | 空文字または異常原因 | 起動時モーダルを表示する。 |
 
 <!-- prettier-ignore-end -->
+
+予期しないエラーが発生した場合は、初期化結果ではなくerrorを返却する。
 
 ## 3. Workspace Setup
 
-Workspaceの設定は、以下のSetup Modeに従って行う。
+Workspaceの設定は、以下のいずれかの操作によって行う。
 
 <!-- prettier-ignore-start -->
 
-| Setup Mode | 処理 |
+| 操作 | 処理 |
 | --- | --- |
-| New | 指定されたディレクトリにWorkspaceを生成する。 |
-| Existing | 指定された既存のWorkspaceを利用する。 |
+| 新規作成 | 選択されたフォルダに`ariadne.yaml`を新規作成し、Workspaceを初期化する。既存の`ariadne.yaml`は上書きしない。 |
+| 既存Workspaceの選択 | 選択された`ariadne.yaml`を読み込み、Workspaceを初期化する。 |
 
 <!-- prettier-ignore-end -->
+
+いずれの操作でも、対象のWorkspaceパスをアプリケーション設定に保存する。
+
+初期化結果は第2章の定義に従う。
 
 ## 4. Error Messages
 
@@ -54,8 +59,56 @@ Workspaceの設定は、以下のSetup Modeに従って行う。
 | LOCALAPPDATAが絶対パスではない | 環境変数LOCALAPPDATAに絶対パスが設定されていません。 |
 | ARIADNE_DEV_USER_AREAが未設定 | 環境変数ARIADNE_DEV_USER_AREAが設定されていません。 |
 | ARIADNE_DEV_USER_AREAが絶対パスではない | 環境変数ARIADNE_DEV_USER_AREAに絶対パスが設定されていません。 |
-| configure.yamlの読み込み・解析失敗 | configure.yamlが読み込めません。 |
-| WorkspacePathが未設定または絶対パスではない | WorkspacePathが不正です。 |
-| configure.yamlの保存失敗 | configure.yamlが保存できません。 |
+| ariadne.yamlの書き込み失敗 | 選択したフォルダにariadne.yamlを作成できません。 |
+| ariadne.yamlが既に存在する | ariadne.yamlが既に存在します。 |
+| ariadne.yamlが存在しない | ariadne.yamlが存在しません。 |
+| ariadne.yamlの読み込み失敗 | ariadne.yamlを読み込めません。 |
+| Schema Versionが未対応 | ariadne.yamlのSchema Versionに対応していません。 |
+| ariadne.yamlの解析失敗、構造不正、業務ルール違反 | ariadne.yamlのデータ内容が不正です。 |
+| 予期しないエラー | 予期しないエラーが発生しました。 |
+
+<!-- prettier-ignore-end -->
+
+configure.yamlが存在しない場合は正常な初期状態として扱い、SetupRequiredのMessageは空文字とする。
+
+## 5. Workspace Initialization Modal
+
+<!-- prettier-ignore-start -->
+
+| 表示項目 | SetupRequired | 予期しないエラー |
+| --- | --- | --- |
+| タイトル | Workspace Initialization | Workspace Initialization |
+| Message | 初期化結果のMessage（空文字の場合は非表示） | 非表示 |
+| 操作案内 | Workspaceを新規作成するか、既存のWorkspaceを選択してください。 | 予期しないエラーが発生しました。アプリケーションを終了し、原因を確認してください。 |
+| 新規作成ボタン | 表示 | 非表示 |
+| 既存Workspaceの選択ボタン | 表示 | 非表示 |
+| 終了ボタン | 表示 | 表示 |
+
+<!-- prettier-ignore-end -->
+
+モーダルは、閉じるボタン、Escキー、モーダル外のクリックでは閉じられない。
+
+<!-- prettier-ignore-start -->
+
+| 操作 | 処理 |
+| --- | --- |
+| 新規作成 | OS標準のフォルダ選択ダイアログを表示する。選択確定後、Workspaceの新規作成・初期化を行う。 |
+| 既存Workspaceの選択 | OS標準のファイル選択ダイアログを表示する。`ariadne.yaml`の選択確定後、Workspaceの読み込み・初期化を行う。 |
+| 終了 | アプリケーションを終了する。 |
+
+<!-- prettier-ignore-end -->
+
+- 選択をキャンセルした場合は、モーダルの表示内容を変更しない。
+- ダイアログの表示中および選択確定後の処理中は、モーダルのすべてのボタンを無効化する。
+
+### 初期化結果に応じた動作
+
+<!-- prettier-ignore-start -->
+
+| 初期化結果 | 処理 |
+| --- | --- |
+| Ready | モーダルを閉じ、Welcome画面を表示する。 |
+| SetupRequired | 同じモーダルのMessageを更新し、再操作を可能とする。 |
+| 予期しないエラー | Messageを非表示とし、操作案内を切り替え、終了のみを可能とする。 |
 
 <!-- prettier-ignore-end -->

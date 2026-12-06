@@ -8,7 +8,7 @@ Feature Areaのみを切り替え、その他の領域は共通して表示す�
 
 ## 2. Primary Navigation
 
-起動時の初期化処理中はPrimary Navigationを表示せず、Feature Areaは空の状態とする。
+起動時の初期化が正常完了するまではPrimary Navigationを表示せず、Feature Areaは空の状態とする。
 
 初期化処理の正常完了後、Primary Navigationを未選択の状態で表示し、Feature AreaにはWelcome画面を表示する。
 
@@ -22,7 +22,7 @@ Feature選択後、遷移先の初期画面を準備している間はFeature Ar
 
 ## 3. Version Information
 
-FooterにApp Versionを表示する。クリックするとPopupを開き、詳細情報を表示する。
+FooterにApp Versionを表示する。起動時の初期化が正常完了するまでは操作できない。正常完了後はクリックするとPopupを開き、詳細情報を表示する。
 
 詳細情報には、ビルド時に確定するApp VersionとRelease Date、YAMLの読み書きを担当するAdapterが保持するSchema Versionが含まれる。
 
@@ -36,7 +36,7 @@ FooterにCopyrightを表示する。
 
 ## 5. Notification
 
-通知はToastで表示する。
+通常操作時の通知はToastで表示する。
 
 - 成功通知は3秒後に自動で消去する。
 - エラー通知は自動で消去しない。

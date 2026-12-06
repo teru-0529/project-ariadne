@@ -6,19 +6,34 @@ Test Code欄のパスは `app/backend/test/` を起点とする。
 
 | Tested | Function ID | Test Pattern | Test Required | Reason | Test Method | Test Code |
 | :---: | --- | --- | --- | --- | --- | --- |
-| ☑ | F001 | Normal | Yes | | | `config/config_test.go` |
-| ☑ | F002 | Ready | Yes | | 正常なconfigure.yamlを作成 | `config/config_test.go` |
-| ☑ | F002 | NotConfigured（未作成） | Yes | | ユーザー領域を作成しない | `config/config_test.go` |
-| ☑ | F002 | NotConfigured（同名ディレクトリ） | Yes | | configure.yamlと同名のディレクトリを作成 | `config/config_test.go` |
-| ☑ | F002 | InvalidConfiguration（YAML形式不正） | Yes | | 不正なYAMLを作成 | `config/config_test.go` |
-| ☑ | F002 | InvalidConfiguration（Workspaceパス未設定） | Yes | | Workspaceパスに空文字を設定 | `config/config_test.go` |
-| ☑ | F002 | InvalidConfiguration（相対パス） | Yes | | Workspaceパスに相対パスを設定 | `config/config_test.go` |
-| ☐ | F002 | InvalidConfiguration（読み込み失敗） | No | ファイル読み込み失敗を意図的に発生させるための環境構築コストを考慮し、対象外とする。 | | |
-| ☑ | F003 | Ready（新規作成） | Yes | | ユーザー領域を作成せず、Setup ModeにNewを指定 | `config/config_test.go` |
-| ☑ | F003 | Ready（上書き） | Yes | | configure.yamlを作成し、Setup ModeにNewを指定 | `config/config_test.go` |
-| ☐ | F003 | Error（Existing未対応） | No | 暫定処理であり、Feature 2で正式な処理を実装するため。 | | |
-| ☑ | F003 | Error（Setup Mode不正） | Yes | | 不正なSetup Modeを指定 | `config/config_test.go` |
-| ☑ | F003 | InvalidConfiguration（保存失敗） | Yes | | configure.yamlと同名のディレクトリを作成し、Setup ModeにNewを指定 | `config/config_test.go` |
-| ☑ | F004 | Normal | Yes | | | `config/config_test.go` |
+| ☑ | F001 | Normal | Yes | |  | `config/config_test.go` |
+| ☑ | F002 | Ready | Yes |  |  | `config/config_test.go` |
+| ☑ | F002 | SetupRequired（configure.yaml不存在） | Yes |  |  | `config/config_test.go` |
+| ☑ | F002 | Error（configure.yaml読み込み失敗） | Yes |  | configure.yamlと同名のディレクトリを作成 | `config/config_test.go` |
+| ☑ | F002 | Error（configure.yaml形式不正） | Yes |  |  | `config/config_test.go` |
+| ☑ | F002 | Error（Workspaceパス未設定） | Yes |  |  | `config/config_test.go` |
+| ☑ | F002 | Error（相対パス） | Yes |  |  | `config/config_test.go` |
+| ☑ | F002 | SetupRequired（ariadne.yaml不存在） | Yes |  |  | `config/config_test.go` |
+| ☑ | F002 | SetupRequired（ariadne.yaml読み込み失敗） | Yes |  | ariadne.yamlと同名のディレクトリを作成 | `config/config_test.go` |
+| ☑ | F002 | SetupRequired（ariadne.yaml形式不正） | Yes |  |  | `config/config_test.go` |
+| ☑ | F002 | SetupRequired（ariadne.yaml構造不正） | Yes |  | 必須属性が欠落したYAMLを作成 | `config/config_test.go` |
+| ☑ | F002 | SetupRequired（データ内容不正） | Yes |  | ServiceのIDに不正な値を設定 | `config/config_test.go` |
+| ☑ | F002 | SetupRequired（Schema Version未対応） | Yes |  |  | `config/config_test.go` |
+| ☑ | F003 | Ready（新規設定） | Yes |  |  | `config/config_test.go` |
+| ☑ | F003 | Ready（設定上書き） | Yes |  |  | `config/config_test.go` |
+| ☑ | F003 | Error（Workspaceパス未設定） | Yes |  |  | `config/config_test.go` |
+| ☑ | F003 | Error（相対パス） | Yes |  |  | `config/config_test.go` |
+| — | F003 | Error（configure.yaml生成失敗） | No | YAML生成失敗を意図的に発生させることが困難なため。 |  |  |
+| ☑ | F003 | Error（ユーザー領域作成失敗） | Yes |  | ユーザー領域と同名のファイルを作成 | `config/config_test.go` |
+| ☑ | F003 | Error（configure.yaml保存失敗） | Yes |  | configure.yamlと同名のディレクトリを作成 | `config/config_test.go` |
+| ☑ | F003 | SetupRequired（ariadne.yaml既存） | Yes |  |  | `config/config_test.go` |
+| ☑ | F003 | SetupRequired（Workspace不存在） | Yes |  |  | `config/config_test.go` |
+| ☑ | F003 | SetupRequired（ariadne.yaml書き込み失敗） | Yes |  | ariadne.yamlと同名のディレクトリを作成 | `config/config_test.go` |
+| — | F003 | Error（ariadne.yaml生成失敗） | No | YAML生成失敗を意図的に発生させることが困難なため。 |  |  |
+| ☑ | F004 | Normal | Yes | |  | `config/config_test.go` |
+| ☑ | F005 | Ready | Yes |  |  | `config/config_test.go` |
+| ☑ | F005 | Error（ファイルパス未設定） | Yes |  |  | `config/config_test.go` |
+| ☑ | F005 | Error（相対パス） | Yes |  |  | `config/config_test.go` |
+| ☑ | F005 | Error（ファイル名不正） | Yes |  |  | `config/config_test.go` |
 
 <!-- prettier-ignore-end -->
