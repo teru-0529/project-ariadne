@@ -60,7 +60,7 @@
 | 区分 | 役割 | 形式 |
 | --- | --- | --- |
 | App Version | アプリケーションのリリースを識別する | `1.1.1`形式 |
-| Schema Version | `ariadne.yaml`のデータ構造のバージョンを識別する | `1.1`形式 |
+| Schema Version | `ariadne.yaml`のデータ構造のバージョンを識別する | 整数 |
 
 <!-- prettier-ignore-end -->
 
@@ -68,7 +68,6 @@
 - App Version、Release Date、Schema Versionは、Footerから開くPopupに表示する。
 - Schema Versionは`ariadne.yaml`に記録する。
 - 両者の更新は、それぞれの変更対象に応じて判断する。
-- Schema VersionのMajor更新では、下位互換性を保証しないことを基本方針とする。
 
 バージョン間の互換性や移行方法は、必要な設計段階で定める。
 
