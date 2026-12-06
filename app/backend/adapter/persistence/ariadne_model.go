@@ -8,7 +8,6 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-// NOTE: Keep the schema version at 0 until the production release.
 const ariadneTitle = "ARIADNE"
 const schemaVersion = 0
 

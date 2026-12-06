@@ -299,7 +299,7 @@ services: []
 		if err := appContext.CreateConfiguration(workspacePath); err != nil {
 			t.Fatal(err)
 		}
-		// NOTE: Create a directory named ariadne.yaml to force a file creation failure.
+		// NOTE: Create a directory named ariadne.yaml to force a file read failure.
 		if err := os.Mkdir(filepath.Join(workspacePath, "ariadne.yaml"), 0700); err != nil {
 			t.Fatal(err)
 		}
