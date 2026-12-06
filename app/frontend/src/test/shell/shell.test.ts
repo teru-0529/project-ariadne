@@ -67,7 +67,7 @@ describe("Version詳細情報を表示する", () => {
     expect(within(footer).getByText(expectedReleaseDate, { exact: true })).toBeVisible();
 
     // NOTE: Schema version
-    const expectedSchemaVersion = "1.0";
+    const expectedSchemaVersion = "0";
     expect(within(footer).getByText(expectedSchemaVersion, { exact: true })).toBeVisible();
   });
 });

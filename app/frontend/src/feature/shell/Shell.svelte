@@ -100,7 +100,7 @@
         const setupResult = requireValue(
           await InitializeWorkspaceWithSetup({
             Mode: WorkspaceSetupMode.New,
-            Path: "",
+            Path: "C:\\workspace\\project-ariadne\\ariadnedev\\workspace",
           }),
         );
 

@@ -36,6 +36,10 @@ func NewTestAppContext(t *testing.T, ariadneYAML string) *appbase.AppContext {
 		t.Fatal(err)
 	}
 
+	if err := appContext.LoadConfiguration(); err != nil {
+		t.Fatal(err)
+	}
+
 	if err := os.WriteFile(filepath.Join(workspacePath, "ariadne.yaml"), []byte(ariadneYAML), 0600); err != nil {
 		t.Fatal(err)
 	}

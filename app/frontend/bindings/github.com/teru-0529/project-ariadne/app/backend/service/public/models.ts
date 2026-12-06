@@ -51,27 +51,5 @@ export enum WorkspaceInitializationStatus {
     $zero = "",
 
     Ready = "Ready",
-    NotConfigured = "NotConfigured",
-    InvalidConfiguration = "InvalidConfiguration",
+    SetupRequired = "SetupRequired",
 };
-
-/**
- * TYPE:
- */
-export enum WorkspaceSetupMode {
-    /**
-     * The Go zero value for the underlying type of the enum.
-     */
-    $zero = "",
-
-    New = "New",
-    Existing = "Existing",
-};
-
-/**
- * TYPE:
- */
-export interface WorkspaceSetupRequest {
-    "Mode": WorkspaceSetupMode;
-    "Path": string;
-}
