@@ -6,9 +6,8 @@ package public
 type WorkspaceInitializationStatus string
 
 const (
-	Ready                WorkspaceInitializationStatus = "Ready"
-	NotConfigured        WorkspaceInitializationStatus = "NotConfigured"
-	InvalidConfiguration WorkspaceInitializationStatus = "InvalidConfiguration"
+	Ready         WorkspaceInitializationStatus = "Ready"
+	SetupRequired WorkspaceInitializationStatus = "SetupRequired"
 )
 
 // TYPE:

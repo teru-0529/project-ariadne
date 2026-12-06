@@ -38,8 +38,18 @@ func (c *Configure) InitializeWorkspace() (*public.WorkspaceInitializationResult
 }
 
 // FUNCTION: Public Method
-func (c *Configure) InitializeWorkspaceWithSetup(request public.WorkspaceSetupRequest) (*public.WorkspaceInitializationResult, error) {
-	result, err := c.configureService.InitializeWorkspaceWithSetup(request)
+func (c *Configure) CreateWorkspace(workspacePath string) (*public.WorkspaceInitializationResult, error) {
+	result, err := c.configureService.CreateWorkspace(workspacePath)
+	if err != nil {
+		// FUTURE: Log the error.
+		return nil, toPublicError(err)
+	}
+	return result, nil
+}
+
+// FUNCTION: Public Method
+func (c *Configure) OpenWorkspace(ariadneFilePath string) (*public.WorkspaceInitializationResult, error) {
+	result, err := c.configureService.OpenWorkspace(ariadneFilePath)
 	if err != nil {
 		// FUTURE: Log the error.
 		return nil, toPublicError(err)

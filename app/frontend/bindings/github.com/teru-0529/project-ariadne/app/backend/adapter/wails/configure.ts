@@ -17,6 +17,13 @@ import * as public$0 from "../../service/public/models.js";
 /**
  * FUNCTION: Public Method
  */
+export function CreateWorkspace(workspacePath: string): $CancellablePromise<public$0.WorkspaceInitializationResult | null> {
+    return $Call.ByID(3539133127, workspacePath);
+}
+
+/**
+ * FUNCTION: Public Method
+ */
 export function GetApplicationInfo(): $CancellablePromise<public$0.ApplicationInfo | null> {
     return $Call.ByID(1668120488);
 }
@@ -38,6 +45,6 @@ export function InitializeWorkspace(): $CancellablePromise<public$0.WorkspaceIni
 /**
  * FUNCTION: Public Method
  */
-export function InitializeWorkspaceWithSetup(request: public$0.WorkspaceSetupRequest): $CancellablePromise<public$0.WorkspaceInitializationResult | null> {
-    return $Call.ByID(3219162554, request);
+export function OpenWorkspace(ariadneFilePath: string): $CancellablePromise<public$0.WorkspaceInitializationResult | null> {
+    return $Call.ByID(3886487019, ariadneFilePath);
 }

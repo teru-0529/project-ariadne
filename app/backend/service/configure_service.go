@@ -45,13 +45,13 @@ func (s *ConfigureService) GetApplicationInfo() *public.ApplicationInfo {
 func (s *ConfigureService) InitializeWorkspace() (*public.WorkspaceInitializationResult, error) {
 	if !s.appContext.HasConfiguration() {
 		return &public.WorkspaceInitializationResult{
-			Status: public.NotConfigured,
+			Status: public.SetupRequired,
 		}, nil
 	}
 
 	if message := s.appContext.LoadConfiguration(); message != nil {
 		return &public.WorkspaceInitializationResult{
-			Status:  public.InvalidConfiguration,
+			Status:  public.SetupRequired,
 			Message: *message,
 		}, nil
 	}
@@ -60,41 +60,15 @@ func (s *ConfigureService) InitializeWorkspace() (*public.WorkspaceInitializatio
 }
 
 // FUNCTION: Public Method
-func (s *ConfigureService) InitializeWorkspaceWithSetup(request public.WorkspaceSetupRequest) (*public.WorkspaceInitializationResult, error) {
-	workspacePath := request.Path
+func (s *ConfigureService) CreateWorkspace(workspacePath string) (*public.WorkspaceInitializationResult, error) {
+	// TODO: Implement workspace creation.
+	return nil, nil
+}
 
-	switch request.Mode {
-	case public.New:
-		if err := s.workspaceRepository.CreateAriadne(workspacePath); err != nil {
-			if errors.Is(err, appbase.ErrWriteFailure) {
-				// FUTURE: Log the error.
-				return &public.WorkspaceInitializationResult{
-					Status:  public.InvalidConfiguration,
-					Message: "ariadne.yamlを作成できません。",
-				}, nil
-			}
-
-			if errors.Is(err, appbase.ErrUnexpectedError) {
-				return nil, err
-			}
-
-			return nil, fmt.Errorf("%w: %w", appbase.ErrUnexpectedError, err)
-		}
-	case public.Existing:
-		// NOTE: Use the existing ariadne.yaml without creating a new one.
-	default:
-		return nil, fmt.Errorf("%w: invalid workspace setup mode: %s", appbase.ErrUnexpectedError, request.Mode)
-	}
-
-	if err := s.appContext.CreateConfiguration(workspacePath); err != nil {
-		if errors.Is(err, appbase.ErrUnexpectedError) {
-			return nil, err
-		}
-
-		return nil, fmt.Errorf("%w: %w", appbase.ErrUnexpectedError, err)
-	}
-
-	return s.validateWorkspace()
+// FUNCTION: Public Method
+func (s *ConfigureService) OpenWorkspace(ariadneFilePath string) (*public.WorkspaceInitializationResult, error) {
+	// TODO: Implement opening an existing workspace.
+	return nil, nil
 }
 
 // FUNCTION: Public Method
@@ -135,7 +109,7 @@ func (s *ConfigureService) validateWorkspace() (*public.WorkspaceInitializationR
 
 	// FUTURE: Log the error.
 	return &public.WorkspaceInitializationResult{
-		Status:  public.InvalidConfiguration,
+		Status:  public.SetupRequired,
 		Message: message,
 	}, nil
 }
