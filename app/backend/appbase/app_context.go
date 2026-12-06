@@ -1,6 +1,7 @@
 package appbase
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -47,32 +48,22 @@ func (c *AppContext) SetAriadneHash(hash string) {
 }
 
 // FUNCTION: Public Method
-func (c *AppContext) HasConfiguration() bool {
-	info, err := os.Stat(filepath.Join(c.userAreaPath, "configure.yaml"))
-	if err != nil {
-		return false
-	}
-
-	return !info.IsDir()
-}
-
-// FUNCTION: Public Method
-func (c *AppContext) LoadConfiguration() *string {
+func (c *AppContext) LoadConfiguration() error {
 	data, err := os.ReadFile(filepath.Join(c.userAreaPath, "configure.yaml"))
 	if err != nil {
-		message := "configure.yamlが読み込めません。"
-		return &message
+		if errors.Is(err, os.ErrNotExist) {
+			return fmt.Errorf("%w: %w", ErrConfigurationNotFound, err)
+		}
+		return fmt.Errorf("%w: %w", ErrUnexpectedError, err)
 	}
 
 	var config configuration
 	if err := yaml.Unmarshal(data, &config); err != nil {
-		message := "configure.yamlが読み込めません。"
-		return &message
+		return fmt.Errorf("%w: %w", ErrUnexpectedError, err)
 	}
 
-	if !isValidWorkspacePath(config.WorkspacePath) {
-		message := "WorkspacePathが不正です。"
-		return &message
+	if err := validateWorkspacePath(config.WorkspacePath); err != nil {
+		return err
 	}
 
 	c.workspacePath = config.WorkspacePath
@@ -81,8 +72,8 @@ func (c *AppContext) LoadConfiguration() *string {
 
 // FUNCTION: Public Method
 func (c *AppContext) CreateConfiguration(workspacePath string) error {
-	if !isValidWorkspacePath(workspacePath) {
-		return fmt.Errorf("%w: invalid workspace path", ErrUnexpectedError)
+	if err := validateWorkspacePath(workspacePath); err != nil {
+		return err
 	}
 
 	config := configuration{
@@ -95,14 +86,13 @@ func (c *AppContext) CreateConfiguration(workspacePath string) error {
 	}
 
 	if err := os.MkdirAll(c.userAreaPath, 0700); err != nil {
-		return fmt.Errorf("%w: %w", ErrWriteFailure, err)
+		return fmt.Errorf("%w: %w", ErrUnexpectedError, err)
 	}
 
 	if err := os.WriteFile(filepath.Join(c.userAreaPath, "configure.yaml"), data, 0600); err != nil {
-		return fmt.Errorf("%w: %w", ErrWriteFailure, err)
+		return fmt.Errorf("%w: %w", ErrUnexpectedError, err)
 	}
 
-	c.workspacePath = workspacePath
 	return nil
 }
 
@@ -121,6 +111,10 @@ type configuration struct {
 // SECTION: Package Functions
 
 // FUNCTION: private Function
-func isValidWorkspacePath(path string) bool {
-	return path != "" && filepath.IsAbs(path)
+func validateWorkspacePath(path string) error {
+	if path == "" || !filepath.IsAbs(path) {
+		return fmt.Errorf("%w: invalid workspace path", ErrUnexpectedError)
+	}
+
+	return nil
 }

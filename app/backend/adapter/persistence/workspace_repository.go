@@ -30,37 +30,14 @@ func (r *WorkspaceRepository) GetSchemaVersion() int {
 	return schemaVersion
 }
 
-// SECTION: Package Functions
-
 // FUNCTION: Public Method
-// NOTE: The workspace path is passed explicitly because it has not yet been established in AppContext.
-func (r *WorkspaceRepository) CreateAriadne(workspacePath string) error {
-	source := newAriadne()
-
-	data, err := encodeAriadne(source)
-	if err != nil {
-		return err
-	}
-
-	path := filepath.Join(workspacePath, "ariadne.yaml")
-
-	if err := os.WriteFile(path, data, 0600); err != nil {
-		return fmt.Errorf("%w: %w", appbase.ErrWriteFailure, err)
-	}
-
-	return nil
-}
-
-// FUNCTION: Public Method
-func (r *WorkspaceRepository) ValidateAriadne() error {
+func (r *WorkspaceRepository) LoadAriadne() error {
 	path := filepath.Join(r.appContext.GetWorkspacePath(), "ariadne.yaml")
-
 	data, err := os.ReadFile(path)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
 			return fmt.Errorf("%w: %w", appbase.ErrFileNotFound, err)
 		}
-
 		return fmt.Errorf("%w: %w", appbase.ErrReadFailure, err)
 	}
 
@@ -72,20 +49,16 @@ func (r *WorkspaceRepository) ValidateAriadne() error {
 	if err := validateHeader(source); err != nil {
 		return err
 	}
-
 	if _, err := toElements(source.Elements); err != nil {
 		return err
 	}
-
 	if _, err := toServices(source.Services); err != nil {
 		return err
 	}
-
 	for i, item := range *source.Services {
 		if _, err := toDB(item.DB); err != nil {
 			return fmt.Errorf("services[%d]: %w", i, err)
 		}
-
 		if _, err := toAPI(item.API); err != nil {
 			return fmt.Errorf("services[%d]: %w", i, err)
 		}
@@ -93,6 +66,32 @@ func (r *WorkspaceRepository) ValidateAriadne() error {
 
 	// NOTE: Update the hash only after successful validation.
 	r.appContext.SetAriadneHash(calculateHash(data))
+
+	return nil
+}
+
+// FUNCTION: Public Method
+func (r *WorkspaceRepository) CreateAriadne() error {
+	source := newAriadne()
+	data, err := encodeAriadne(source)
+	if err != nil {
+		return err
+	}
+
+	path := filepath.Join(r.appContext.GetWorkspacePath(), "ariadne.yaml")
+	file, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+	if err != nil {
+		if errors.Is(err, os.ErrExist) {
+			return fmt.Errorf("%w: %w", appbase.ErrFileAlreadyExists, err)
+		}
+		return fmt.Errorf("%w: %w", appbase.ErrWriteFailure, err)
+	}
+	_, writeErr := file.Write(data)
+	closeErr := file.Close()
+
+	if err := errors.Join(writeErr, closeErr); err != nil {
+		return fmt.Errorf("%w: %w", appbase.ErrWriteFailure, err)
+	}
 
 	return nil
 }

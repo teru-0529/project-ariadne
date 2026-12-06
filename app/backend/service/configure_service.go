@@ -3,6 +3,7 @@ package service
 import (
 	"errors"
 	"fmt"
+	"path/filepath"
 	"strconv"
 	"time"
 
@@ -42,48 +43,76 @@ func (s *ConfigureService) GetApplicationInfo() *public.ApplicationInfo {
 }
 
 // FUNCTION: Public Method
-func (s *ConfigureService) InitializeWorkspace() (*public.WorkspaceInitializationResult, error) {
-	if !s.appContext.HasConfiguration() {
-		return &public.WorkspaceInitializationResult{
-			Status: public.SetupRequired,
-		}, nil
-	}
-
-	if message := s.appContext.LoadConfiguration(); message != nil {
-		return &public.WorkspaceInitializationResult{
-			Status:  public.SetupRequired,
-			Message: *message,
-		}, nil
-	}
-
-	return s.validateWorkspace()
-}
-
-// FUNCTION: Public Method
-func (s *ConfigureService) CreateWorkspace(workspacePath string) (*public.WorkspaceInitializationResult, error) {
-	// TODO: Implement workspace creation.
-	return nil, nil
-}
-
-// FUNCTION: Public Method
-func (s *ConfigureService) OpenWorkspace(ariadneFilePath string) (*public.WorkspaceInitializationResult, error) {
-	// TODO: Implement opening an existing workspace.
-	return nil, nil
-}
-
-// FUNCTION: Public Method
 func (s *ConfigureService) GetWorkspaceConfiguration() *public.WorkspaceConfiguration {
 	return &public.WorkspaceConfiguration{
 		WorkspacePath: s.appContext.GetWorkspacePath(),
 	}
 }
 
+// FUNCTION: Public Method
+func (s *ConfigureService) InitializeWorkspace() (*public.WorkspaceInitializationResult, error) {
+	err := s.appContext.LoadConfiguration()
+
+	if err == nil {
+		err = s.workspaceRepository.LoadAriadne()
+	}
+
+	return s.toInitializationResult(err)
+}
+
+// FUNCTION: Public Method
+func (s *ConfigureService) CreateWorkspace(workspacePath string) (*public.WorkspaceInitializationResult, error) {
+	err := s.appContext.CreateConfiguration(workspacePath)
+
+	if err == nil {
+		err = s.appContext.LoadConfiguration()
+	}
+
+	if err == nil {
+		err = s.workspaceRepository.CreateAriadne()
+	}
+
+	if err == nil {
+		err = s.workspaceRepository.LoadAriadne()
+	}
+
+	return s.toInitializationResult(err)
+}
+
+// FUNCTION: Public Method
+func (s *ConfigureService) OpenWorkspace(ariadneFilePath string) (*public.WorkspaceInitializationResult, error) {
+	var err error
+
+	if filepath.Base(ariadneFilePath) != "ariadne.yaml" {
+		err = fmt.Errorf("%w: invalid ariadne file name", appbase.ErrUnexpectedError)
+	}
+
+	if err == nil {
+		err = s.appContext.CreateConfiguration(filepath.Dir(ariadneFilePath))
+	}
+
+	if err == nil {
+		err = s.appContext.LoadConfiguration()
+	}
+
+	if err == nil {
+		err = s.workspaceRepository.LoadAriadne()
+	}
+
+	return s.toInitializationResult(err)
+}
+
 // FUNCTION: Private Method
-func (s *ConfigureService) validateWorkspace() (*public.WorkspaceInitializationResult, error) {
-	err := s.workspaceRepository.ValidateAriadne()
+func (s *ConfigureService) toInitializationResult(err error) (*public.WorkspaceInitializationResult, error) {
 	if err == nil {
 		return &public.WorkspaceInitializationResult{
 			Status: public.Ready,
+		}, nil
+	}
+
+	if errors.Is(err, appbase.ErrConfigurationNotFound) {
+		return &public.WorkspaceInitializationResult{
+			Status: public.SetupRequired,
 		}, nil
 	}
 
@@ -95,16 +124,18 @@ func (s *ConfigureService) validateWorkspace() (*public.WorkspaceInitializationR
 	switch {
 	case errors.Is(err, appbase.ErrFileNotFound):
 		message = "ariadne.yamlが存在しません。"
+	case errors.Is(err, appbase.ErrFileAlreadyExists):
+		message = "ariadne.yamlが既に存在します。"
+	case errors.Is(err, appbase.ErrWriteFailure):
+		message = "選択したフォルダにariadne.yamlを作成できません。"
 	case errors.Is(err, appbase.ErrReadFailure):
 		message = "ariadne.yamlを読み込めません。"
 	case errors.Is(err, appbase.ErrInvalidData):
 		message = "ariadne.yamlのデータ内容が不正です。"
 	case errors.As(err, &unsupportedSchemaVersionError):
 		message = "ariadne.yamlのSchema Versionに対応していません。"
-	case errors.Is(err, appbase.ErrUnexpectedError):
-		return nil, err
 	default:
-		return nil, fmt.Errorf("%w: %w", appbase.ErrUnexpectedError, err)
+		return nil, err
 	}
 
 	// FUTURE: Log the error.

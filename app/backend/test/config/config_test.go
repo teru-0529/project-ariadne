@@ -129,7 +129,7 @@ services: []
 		// STEP: Arrange
 		userAreaPath := t.TempDir()
 		appContext := helper.NewTestAppContextWithUserArea(t, userAreaPath)
-		// NOTE: Create a directory named configure.yaml to force a file creation failure.
+		// NOTE: Create a directory named configure.yaml to force a file read failure.
 		if err := os.Mkdir(filepath.Join(userAreaPath, "configure.yaml"), 0700); err != nil {
 			t.Fatal(err)
 		}
@@ -146,8 +146,11 @@ services: []
 		if !errors.Is(err, appbase.ErrUnexpectedError) {
 			t.Errorf("Error: got %v, want %v", err, appbase.ErrUnexpectedError)
 		}
-		// TODO: Verify the underlying error.
-
+		// NOTE: Verify that the original file operation error is preserved in the error chain.
+		var pathError *os.PathError
+		if !errors.As(err, &pathError) {
+			t.Error("Error chain must contain *os.PathError")
+		}
 		// NOTE: Initialization result
 		if actual != nil {
 			t.Errorf("WorkspaceInitializationResult must be nil")
@@ -176,7 +179,7 @@ services: []
 		if !errors.Is(err, appbase.ErrUnexpectedError) {
 			t.Errorf("Error: got %v, want %v", err, appbase.ErrUnexpectedError)
 		}
-		// TODO: Verify the underlying error.
+		// NOTE: The underlying YAML parsing error is not verified.
 
 		// NOTE: Initialization result
 		if actual != nil {
@@ -206,7 +209,11 @@ services: []
 		if !errors.Is(err, appbase.ErrUnexpectedError) {
 			t.Errorf("Error: got %v, want %v", err, appbase.ErrUnexpectedError)
 		}
-		// TODO: Verify the underlying error.
+		// NOTE: Verify the specific cause of the workspace path validation error.
+		expectedMessage := "unexpected error: invalid workspace path"
+		if err.Error() != expectedMessage {
+			t.Errorf("Error message: got %q, want %q", err.Error(), expectedMessage)
+		}
 
 		// NOTE: Initialization result
 		if actual != nil {
@@ -236,7 +243,11 @@ services: []
 		if !errors.Is(err, appbase.ErrUnexpectedError) {
 			t.Errorf("Error: got %v, want %v", err, appbase.ErrUnexpectedError)
 		}
-		// TODO: Verify the underlying error.
+		// NOTE: Verify the specific cause of the workspace path validation error.
+		expectedMessage := "unexpected error: invalid workspace path"
+		if err.Error() != expectedMessage {
+			t.Errorf("Error message: got %q, want %q", err.Error(), expectedMessage)
+		}
 
 		// NOTE: Initialization result
 		if actual != nil {
@@ -560,7 +571,11 @@ func TestCreateWorkspace(t *testing.T) {
 		if !errors.Is(err, appbase.ErrUnexpectedError) {
 			t.Errorf("Error: got %v, want %v", err, appbase.ErrUnexpectedError)
 		}
-		// TODO: Verify the underlying error.
+		// NOTE: Verify the specific cause of the workspace path validation error.
+		expectedMessage := "unexpected error: invalid workspace path"
+		if err.Error() != expectedMessage {
+			t.Errorf("Error message: got %q, want %q", err.Error(), expectedMessage)
+		}
 
 		// NOTE: Initialization result
 		if actual != nil {
@@ -585,7 +600,11 @@ func TestCreateWorkspace(t *testing.T) {
 		if !errors.Is(err, appbase.ErrUnexpectedError) {
 			t.Errorf("Error: got %v, want %v", err, appbase.ErrUnexpectedError)
 		}
-		// TODO: Verify the underlying error.
+		// NOTE: Verify the specific cause of the workspace path validation error.
+		expectedMessage := "unexpected error: invalid workspace path"
+		if err.Error() != expectedMessage {
+			t.Errorf("Error message: got %q, want %q", err.Error(), expectedMessage)
+		}
 
 		// NOTE: Initialization result
 		if actual != nil {
@@ -742,7 +761,6 @@ func TestCreateWorkspace(t *testing.T) {
 		appContext := helper.NewTestAppContextWithUserArea(t, t.TempDir())
 		workspacePath := t.TempDir()
 		// NOTE: Create a directory named ariadne.yaml to force a file creation failure.
-		// TODO: Verify that this causes ErrWriteFailure rather than ErrFileAlreadyExists.
 		if err := os.Mkdir(filepath.Join(workspacePath, "ariadne.yaml"), 0700); err != nil {
 			t.Fatal(err)
 		}
@@ -836,7 +854,11 @@ services: []
 		if !errors.Is(err, appbase.ErrUnexpectedError) {
 			t.Errorf("Error: got %v, want %v", err, appbase.ErrUnexpectedError)
 		}
-		// TODO: Verify the underlying error.
+		// NOTE: Verify the specific cause of the Ariadne file name validation error.
+		expectedMessage := "unexpected error: invalid ariadne file name"
+		if err.Error() != expectedMessage {
+			t.Errorf("Error message: got %q, want %q", err.Error(), expectedMessage)
+		}
 
 		// NOTE: Initialization result
 		if actual != nil {
@@ -861,7 +883,11 @@ services: []
 		if !errors.Is(err, appbase.ErrUnexpectedError) {
 			t.Errorf("Error: got %v, want %v", err, appbase.ErrUnexpectedError)
 		}
-		// TODO: Verify the underlying error.
+		// NOTE: Verify the specific cause of the workspace path validation error.
+		expectedMessage := "unexpected error: invalid workspace path"
+		if err.Error() != expectedMessage {
+			t.Errorf("Error message: got %q, want %q", err.Error(), expectedMessage)
+		}
 
 		// NOTE: Initialization result
 		if actual != nil {
@@ -888,7 +914,11 @@ services: []
 		if !errors.Is(err, appbase.ErrUnexpectedError) {
 			t.Errorf("Error: got %v, want %v", err, appbase.ErrUnexpectedError)
 		}
-		// TODO: Verify the underlying error.
+		// NOTE: Verify the specific cause of the Ariadne file name validation error.
+		expectedMessage := "unexpected error: invalid ariadne file name"
+		if err.Error() != expectedMessage {
+			t.Errorf("Error message: got %q, want %q", err.Error(), expectedMessage)
+		}
 
 		// NOTE: Initialization result
 		if actual != nil {

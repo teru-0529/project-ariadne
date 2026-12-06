@@ -8,11 +8,13 @@ import (
 // SECTION: Common Errors
 
 var (
-	ErrFileNotFound    = errors.New("file not found")
-	ErrReadFailure     = errors.New("read failure")
-	ErrWriteFailure    = errors.New("write failure")
-	ErrInvalidData     = errors.New("invalid data")
-	ErrUnexpectedError = errors.New("unexpected error")
+	ErrConfigurationNotFound = errors.New("configuration not found")
+	ErrFileNotFound          = errors.New("file not found")
+	ErrFileAlreadyExists     = errors.New("file already exists")
+	ErrReadFailure           = errors.New("read failure")
+	ErrWriteFailure          = errors.New("write failure")
+	ErrInvalidData           = errors.New("invalid data")
+	ErrUnexpectedError       = errors.New("unexpected error")
 )
 
 // SECTION: Unsupported Schema Version Error

@@ -8,9 +8,8 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-const ariadneTitle = "ARIADNE"
-
 // NOTE: Keep the schema version at 0 until the production release.
+const ariadneTitle = "ARIADNE"
 const schemaVersion = 0
 
 // SECTION: Ariadne
@@ -23,7 +22,7 @@ type ariadne struct {
 	Services      *[]service `yaml:"services"`
 }
 
-// FUNCTION: Private Function
+// FUNCTION: Constructor
 func newAriadne() *ariadne {
 	title := ariadneTitle
 	version := schemaVersion
