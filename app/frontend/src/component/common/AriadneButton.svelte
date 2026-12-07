@@ -1,0 +1,113 @@
+<!-- BLOCK: Script -->
+<script lang="ts">
+  import type { LucideIcon } from "@lucide/svelte";
+
+  // SECTION: Props
+  interface Props {
+    label: string;
+    variant?: "primary" | "secondary";
+    icon?: LucideIcon;
+    iconPosition?: "left" | "top";
+    disabled?: boolean;
+    type?: "button" | "submit";
+    onclick?: () => void;
+  }
+
+  let {
+    label,
+    variant = "primary",
+    icon: Icon,
+    iconPosition = "left",
+    disabled = false,
+    type = "button",
+    onclick,
+  }: Props = $props();
+</script>
+
+<!-- BLOCK: Markup -->
+<button
+  {type}
+  {disabled}
+  class:primary={variant === "primary"}
+  class:secondary={variant === "secondary"}
+  class:vertical={Icon !== undefined && iconPosition === "top"}
+  {onclick}
+>
+  {#if Icon}
+    <Icon size={iconPosition === "top" ? 24 : 16} />
+  {/if}
+  <span>{label}</span>
+</button>
+
+<!-- BLOCK: Style -->
+<style>
+  /* SECTION: Button Layout */
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: var(--spacing-4);
+
+    min-height: 28px;
+
+    padding: 0 var(--spacing-12);
+
+    border: 1px solid transparent;
+    border-radius: 4px;
+
+    font-size: var(--font-size-12);
+    font-weight: var(--font-weight-medium);
+    white-space: nowrap;
+
+    cursor: pointer;
+  }
+
+  /* SECTION: Vertical Layout */
+  button.vertical {
+    flex-direction: column;
+
+    gap: var(--spacing-4);
+
+    min-height: 72px;
+
+    padding: var(--spacing-8) var(--spacing-16);
+  }
+
+  /* SECTION: Primary Variant */
+  button.primary {
+    color: var(--color-background);
+    background: var(--color-accent);
+  }
+
+  button.primary:hover:not(:disabled) {
+    background: var(--color-accent-hover);
+  }
+
+  /* SECTION: Secondary Variant */
+  button.secondary {
+    color: var(--color-text);
+    background: var(--color-background);
+    border-color: var(--color-border);
+  }
+
+  button.secondary:hover:not(:disabled) {
+    background: var(--color-accent-light);
+    border-color: var(--color-accent);
+  }
+
+  /* SECTION: Focus State */
+  button:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+  }
+
+  /* SECTION: Disabled State */
+  button:disabled {
+    color: var(--color-disabled-text);
+    background: var(--color-disabled-background);
+    border-color: transparent;
+
+    cursor: not-allowed;
+  }
+</style>

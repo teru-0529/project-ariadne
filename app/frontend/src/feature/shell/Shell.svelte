@@ -4,21 +4,24 @@
   import { onMount } from "svelte";
 
   import {
+    CreateWorkspace,
     GetApplicationInfo,
     InitializeWorkspace,
-    InitializeWorkspaceWithSetup,
+    OpenWorkspace,
   } from "../../../bindings/github.com/teru-0529/project-ariadne/app/backend/adapter/wails/configure";
   import {
     type ApplicationInfo,
+    type WorkspaceInitializationResult,
     WorkspaceInitializationStatus,
-    WorkspaceSetupMode,
   } from "../../../bindings/github.com/teru-0529/project-ariadne/app/backend/service/public/models";
 
   import AriadneWelcome from "../../component/common/AriadneWelcome.svelte";
   import AriadneShell from "../../component/structure/AriadneShell.svelte";
+  import { handleError } from "../../lib/frontendError";
   import { Version } from "../../lib/model/version";
   import { requireValue } from "../../lib/requireValue";
   import ConfigManagement from "../config/ConfigManagement.svelte";
+  import WorkspaceInitializationModal from "./WorkspaceInitializationModal.svelte";
 
   // SECTION: Shell
   let ariadneShell: AriadneShell;
@@ -56,8 +59,15 @@
     return `© ${years} PROJECT ARIADNE`;
   });
 
+  // SECTION: Initialization
+
+  type InitializationStatus = "Starting" | "Configuring" | "Ready";
+
+  let initializationStatus: InitializationStatus = $state("Starting");
+  let initializationMessage = $state("");
+  let setupEnabled = $state(false);
+
   // SECTION: Lifecycle
-  let isInitialized = $state(false);
 
   onMount(() => {
     void initializeApplication();
@@ -67,14 +77,63 @@
   async function initializeApplication(): Promise<void> {
     try {
       await loadApplicationInfo();
-      await initializeWorkspace();
-
-      isInitialized = true;
-    } catch {
-      // FUTURE: Log the error when frontend logging is introduced.
-      // FUTURE: Show an error modal before terminating the application.
-      await Application.Quit();
+      const result = requireValue(await InitializeWorkspace());
+      handleInitializationResult(result);
+    } catch (error) {
+      await handleInitializationError(error);
     }
+  }
+
+  // FUNCTION: Create workspace
+  async function createWorkspace(path: string): Promise<void> {
+    try {
+      const result = requireValue(await CreateWorkspace(path));
+      handleInitializationResult(result);
+    } catch (error) {
+      await handleInitializationError(error);
+    }
+  }
+
+  // FUNCTION: Open workspace
+  async function openWorkspace(path: string): Promise<void> {
+    try {
+      const result = requireValue(await OpenWorkspace(path));
+      handleInitializationResult(result);
+    } catch (error) {
+      await handleInitializationError(error);
+    }
+  }
+
+  // FUNCTION: Handle initialization result
+  function handleInitializationResult(result: WorkspaceInitializationResult): void {
+    switch (result.Status) {
+      case WorkspaceInitializationStatus.Ready:
+        initializationStatus = "Ready";
+        return;
+
+      case WorkspaceInitializationStatus.SetupRequired:
+        initializationMessage = result.Message;
+        setupEnabled = true;
+        initializationStatus = "Configuring";
+        return;
+
+      default:
+        throw new Error("Invalid workspace initialization status.");
+    }
+  }
+
+  // FUNCTION: Handle initialization error
+  async function handleInitializationError(error: unknown): Promise<void> {
+    await handleError(error);
+
+    initializationMessage = "";
+    setupEnabled = false;
+    initializationStatus = "Configuring";
+  }
+
+  // FUNCTION: Exit application
+  async function exitApplication(): Promise<void> {
+    await Application.Quit();
   }
 
   // FUNCTION: Load application information
@@ -84,39 +143,6 @@
     } catch {
       // FUTURE: Log the error when frontend logging is introduced.
       applicationInfo = null;
-    }
-  }
-
-  // FUNCTION: Initialize workspace
-  async function initializeWorkspace(): Promise<void> {
-    const result = requireValue(await InitializeWorkspace());
-
-    switch (result.Status) {
-      case WorkspaceInitializationStatus.Ready:
-        return;
-
-      case WorkspaceInitializationStatus.NotConfigured: {
-        // FUTURE: Show the workspace setup modal.
-        const setupResult = requireValue(
-          await InitializeWorkspaceWithSetup({
-            Mode: WorkspaceSetupMode.New,
-            Path: "C:\\workspace\\project-ariadne\\ariadnedev\\workspace",
-          }),
-        );
-
-        if (setupResult.Status !== WorkspaceInitializationStatus.Ready) {
-          throw new Error(setupResult.Message || "Workspace setup failed.");
-        }
-
-        return;
-      }
-
-      case WorkspaceInitializationStatus.InvalidConfiguration:
-        // FUTURE: Show the workspace recovery modal.
-        throw new Error(result.Message);
-
-      default:
-        throw new Error("Invalid workspace initialization status.");
     }
   }
 
@@ -151,12 +177,13 @@
   {version}
   {copyright}
   {isDev}
-  showPrimaryNavigation={isInitialized}
+  showPrimaryNavigation={initializationStatus === "Ready"}
+  versionPopupEnabled={initializationStatus === "Ready"}
   {navigationItems}
   {currentFeature}
   onFeatureSelect={selectFeature}
 >
-  {#if !isInitialized}
+  {#if initializationStatus !== "Ready"}
     <!-- SECTION: Initializing -->
   {:else if currentFeature === "WELCOME"}
     <!-- SECTION: Welcome -->
@@ -170,3 +197,15 @@
     {currentFeature}
   {/if}
 </AriadneShell>
+
+<!-- SECTION: Workspace Initialization Modal -->
+{#if initializationStatus === "Configuring"}
+  <WorkspaceInitializationModal
+    message={initializationMessage}
+    {setupEnabled}
+    onCreate={createWorkspace}
+    onOpen={openWorkspace}
+    onExit={exitApplication}
+    onError={handleInitializationError}
+  />
+{/if}

@@ -1,14 +1,14 @@
 package public
 
-// SECTION: Public Error
+// SECTION: Backend Error
 
 // TYPE:
-type PublicError struct {
-	Processed bool
+type BackendError struct {
+	ErrorType string
 	Message   string
 }
 
 // FUNCTION: Public Method
-func (e *PublicError) Error() string {
+func (e *BackendError) Error() string {
 	return e.Message
 }

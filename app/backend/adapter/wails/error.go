@@ -7,10 +7,11 @@ import (
 // SECTION: Error Conversion
 
 // FUNCTION: Private Function
-func toPublicError(_ error) *public.PublicError {
+func handleError(_ error) *public.BackendError {
+	// FUTURE: Log the error.
 	// FUTURE: Convert errors based on their types.
-	return &public.PublicError{
-		Processed: true,
+	return &public.BackendError{
+		ErrorType: "Backend",
 		Message:   "予期しないエラーが発生しました。",
 	}
 }
