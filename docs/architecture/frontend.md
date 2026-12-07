@@ -88,7 +88,8 @@ Fieldには、`TextField`などの汎用Fieldと、`TaskStatusField`などのFea
 - 同じ意味には同じアイコンを使用する。
 - サイズ・色・線幅の統一性を維持する。
 - アイコンだけでは意味が伝わりにくい場合は、テキストを併記する。
-- 必要なアイコンを個別にimportする。
+- 必要なアイコンは`@lucide/svelte/icons/*`から直接importする。
+- 型情報の取得には`@lucide/svelte`からの`import type`を使用してよい。
 
 ## 3. Frontend Models & Validation
 
