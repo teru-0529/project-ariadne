@@ -80,6 +80,17 @@ Fieldには、`TextField`などの汎用Fieldと、`TaskStatusField`などのFea
 
 共通部品と具体的な部品の境界は、見た目の類似性ではなく責務に基づいて定める。
 
+### Icon Usage
+
+アイコンライブラリにはLucide（`@lucide/svelte`）を使用する。
+
+- アイコンは操作や状態の意味を伝えるために使用し、装飾目的では使用しない。
+- 同じ意味には同じアイコンを使用する。
+- サイズ・色・線幅の統一性を維持する。
+- アイコンだけでは意味が伝わりにくい場合は、テキストを併記する。
+- 必要なアイコンは`@lucide/svelte/icons/*`から直接importする。
+- 型情報の取得には`@lucide/svelte`からの`import type`を使用してよい。
+
 ## 3. Frontend Models & Validation
 
 ### Frontend Domain Model
