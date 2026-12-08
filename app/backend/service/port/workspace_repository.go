@@ -4,5 +4,7 @@ package port
 
 // TYPE:
 type WorkspaceRepository interface {
-	GetSchemaVersion() string
+	GetSchemaVersion() int
+	CreateAriadne() error
+	LoadAriadne() error
 }

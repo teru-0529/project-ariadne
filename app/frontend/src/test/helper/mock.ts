@@ -16,7 +16,7 @@ export function mockGetApplicationInfo(): void {
       Promise.resolve({
         AppVersion: "1.2.3",
         ReleaseDate: "2027-01-01",
-        SchemaVersion: "1.0",
+        SchemaVersion: "0",
         Environment: "Production",
       }) as ReturnType<typeof GetApplicationInfo>,
   );

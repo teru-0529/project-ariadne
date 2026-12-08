@@ -28,13 +28,30 @@ func (c *Configure) GetApplicationInfo() *public.ApplicationInfo {
 }
 
 // FUNCTION: Public Method
-func (c *Configure) InitializeWorkspace() *public.WorkspaceInitializationResult {
-	return c.configureService.InitializeWorkspace()
+func (c *Configure) InitializeWorkspace() (*public.WorkspaceInitializationResult, error) {
+	result, err := c.configureService.InitializeWorkspace()
+	if err != nil {
+		return nil, handleError(err)
+	}
+	return result, nil
 }
 
 // FUNCTION: Public Method
-func (c *Configure) InitializeWorkspaceWithSetup(request public.WorkspaceSetupRequest) (*public.WorkspaceInitializationResult, error) {
-	return c.configureService.InitializeWorkspaceWithSetup(request)
+func (c *Configure) CreateWorkspace(workspacePath string) (*public.WorkspaceInitializationResult, error) {
+	result, err := c.configureService.CreateWorkspace(workspacePath)
+	if err != nil {
+		return nil, handleError(err)
+	}
+	return result, nil
+}
+
+// FUNCTION: Public Method
+func (c *Configure) OpenWorkspace(ariadneFilePath string) (*public.WorkspaceInitializationResult, error) {
+	result, err := c.configureService.OpenWorkspace(ariadneFilePath)
+	if err != nil {
+		return nil, handleError(err)
+	}
+	return result, nil
 }
 
 // FUNCTION: Public Method

@@ -10,6 +10,11 @@
   --color-footer: #263b5e;
   --color-accent-light: #dce8fb;
   --color-text-inverse: #eef2f7;
+  --color-warning: #b45309;
+  --color-error: #b91c1c;
+  --color-accent-hover: #274c95;
+  --color-disabled-background: #e7ebf0;
+  --color-disabled-text: #9aa3b1;
 
   /* SECTION: Typography */
   --font-family: "Segoe UI", "Yu Gothic UI", sans-serif;

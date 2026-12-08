@@ -14,6 +14,7 @@
     copyright: string;
     isDev: boolean;
     showPrimaryNavigation: boolean;
+    versionPopupEnabled: boolean;
     navigationItems: readonly { id: string; label: string }[];
     currentFeature: string;
     onFeatureSelect: (id: string) => void;
@@ -25,6 +26,7 @@
     copyright,
     isDev,
     showPrimaryNavigation,
+    versionPopupEnabled,
     navigationItems,
     currentFeature,
     onFeatureSelect,
@@ -94,28 +96,32 @@
           <span class="dev-badge">DEV</span>
         {/if}
 
-        <AriadnePopup>
-          {#snippet trigger(togglePopup)}
-            <button type="button" class="version-badge" onclick={togglePopup}>v{version.appVersion}</button>
-          {/snippet}
+        {#if versionPopupEnabled}
+          <AriadnePopup>
+            {#snippet trigger(togglePopup)}
+              <button type="button" class="version-badge" onclick={togglePopup}>v{version.appVersion}</button>
+            {/snippet}
 
-          {#snippet content()}
-            <div class="version-information">
-              <h2>Version Information</h2>
+            {#snippet content()}
+              <div class="version-information">
+                <h2>Version Information</h2>
 
-              <dl>
-                <dt>App Version</dt>
-                <dd>{version.appVersion}</dd>
+                <dl>
+                  <dt>App Version</dt>
+                  <dd>{version.appVersion}</dd>
 
-                <dt>Release Date</dt>
-                <dd>{version.releaseDate}</dd>
+                  <dt>Release Date</dt>
+                  <dd>{version.releaseDate}</dd>
 
-                <dt>Schema Version</dt>
-                <dd>{version.schemaVersion}</dd>
-              </dl>
-            </div>
-          {/snippet}
-        </AriadnePopup>
+                  <dt>Schema Version</dt>
+                  <dd>{version.schemaVersion}</dd>
+                </dl>
+              </div>
+            {/snippet}
+          </AriadnePopup>
+        {:else}
+          <span class="version-badge">v{version.appVersion}</span>
+        {/if}
       </div>
     {/if}
   </footer>
@@ -273,6 +279,9 @@
   .version-badge {
     height: 16px;
 
+    display: inline-flex;
+    align-items: center;
+
     padding: 0 var(--spacing-8);
 
     color: var(--color-text-inverse);
@@ -282,15 +291,17 @@
 
     font-size: var(--font-size-10);
     font-weight: var(--font-weight-medium);
+  }
 
+  button.version-badge {
     cursor: pointer;
   }
 
-  .version-badge:hover {
+  button.version-badge:hover {
     background: rgb(255 255 255 / 20%);
   }
 
-  .version-badge:focus-visible {
+  button.version-badge:focus-visible {
     outline: 2px solid #4875c4;
     outline-offset: -1px;
   }
