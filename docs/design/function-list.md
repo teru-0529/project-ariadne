@@ -9,5 +9,6 @@
 | F003 | `CreateWorkspace` | Workspace新規作成 | 指定されたフォルダにWorkspaceを新規作成し、初期化を行う。初期化結果（Status・Message）を返却する。 | 予期しないエラー | B005 | Workspaceを新規作成する |
 | F004 | `GetWorkspaceConfiguration` | Workspace設定情報取得 | Workspaceパスを返却する。 | なし | B003 | Workspace情報を表示する |
 | F005 | `OpenWorkspace` | 既存Workspace選択 | 指定された`ariadne.yaml`を読み込み、Workspaceの初期化を行う。初期化結果（Status・Message）を返却する。 | 予期しないエラー | B006 | 既存Workspaceを選択する |
+| F006 | `Log` | ログ出力 | 指定されたLevel・MessageでFrontendのログを出力する。 | なし | | |
 
 <!-- prettier-ignore-end -->
