@@ -20,14 +20,17 @@ var assets embed.FS
 
 // SECTION: Application entry point
 
-// TODO: Separate the application lifecycle into run() int and return its exit code through os.Exit in main().
 func main() {
+	os.Exit(run())
+}
+
+// FUNCTION: private Function
+func run() int {
 	// STEP: Initialize application context
 	appContext, err := appbase.NewAppContext()
 	if err != nil {
 		showStartupError(err.Error())
-		// TODO: Return exit code 1 from run().
-		os.Exit(1)
+		return 1
 	}
 
 	// STEP: Initialize logging
@@ -38,7 +41,12 @@ func main() {
 
 	// STEP: Initialize application
 	app := application.New(application.Options{
-		// TODO: Configure Single Instance and log a warning on second instance launch.
+		SingleInstance: &application.SingleInstanceOptions{
+			UniqueID: "com.project-ariadne.ariadne",
+			OnSecondInstanceLaunch: func(_ application.SecondInstanceData) {
+				appbase.Warn(appContext, "Another application instance launch was detected.")
+			},
+		},
 		Name:        "ARIADNE",
 		Description: "Design Authoring Tool",
 		Services: []application.Service{
@@ -49,7 +57,9 @@ func main() {
 		},
 	})
 
-	// TODO: Log application startup and defer shutdown logging.
+	// STEP: Log application lifecycle
+	appbase.Info(appContext, "Application started.")
+	defer appbase.Info(appContext, "Application stopped.")
 
 	// STEP: Configure main window
 	app.Window.NewWithOptions(application.WebviewWindowOptions{
@@ -65,11 +75,10 @@ func main() {
 	// STEP: Run application
 	err = app.Run()
 	if err != nil {
-		// TODO: Log the error and return exit code 1 instead of calling log.Fatal.
-		log.Fatal(err)
+		appbase.Error(appContext, err)
+		return 1
 	}
-	// TODO: Return exit code 0 on successful completion.
-
+	return 0
 }
 
 // SECTION: Package Functions
