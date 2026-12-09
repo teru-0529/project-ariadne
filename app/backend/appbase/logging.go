@@ -24,16 +24,6 @@ func InitializeLogging(ctx *AppContext) {
 	}
 
 	removeExpiredLogs(logsPath)
-
-	// TODO: Remove after verification.
-	Info(ctx, "Logging test.")
-	Warn(ctx, "Logging test.")
-	Error(ctx, fmt.Errorf("First line.\r\nSecond line."))
-
-	FrontendLog(ctx, "INFO", "Frontend logging test.")
-	FrontendLog(ctx, "WARN", "Frontend logging test.")
-	FrontendLog(ctx, "ERROR", "Frontend logging test.")
-	FrontendLog(ctx, "DEBUG", "Frontend logging test.")
 }
 
 // FUNCTION: Public Function
