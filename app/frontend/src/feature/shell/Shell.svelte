@@ -141,7 +141,7 @@
     try {
       applicationInfo = await GetApplicationInfo();
     } catch {
-      // FUTURE: Log the error when frontend logging is introduced.
+      // TODO: Capture the error and log it as WARN.
       applicationInfo = null;
     }
   }

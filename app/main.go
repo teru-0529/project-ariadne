@@ -19,19 +19,26 @@ import (
 var assets embed.FS
 
 // SECTION: Application entry point
+
+// TODO: Separate the application lifecycle into run() int and return its exit code through os.Exit in main().
 func main() {
 	// STEP: Initialize application context
 	appContext, err := appbase.NewAppContext()
 	if err != nil {
 		showStartupError(err.Error())
+		// TODO: Return exit code 1 from run().
 		os.Exit(1)
 	}
+
+	// STEP: Initialize logging
+	appbase.InitializeLogging(appContext)
 
 	// STEP: Initialize dependencies
 	configure := factory.CreateConfigureBinding(appContext)
 
 	// STEP: Initialize application
 	app := application.New(application.Options{
+		// TODO: Configure Single Instance and log a warning on second instance launch.
 		Name:        "ARIADNE",
 		Description: "Design Authoring Tool",
 		Services: []application.Service{
@@ -41,6 +48,8 @@ func main() {
 			Handler: application.AssetFileServerFS(assets),
 		},
 	})
+
+	// TODO: Log application startup and defer shutdown logging.
 
 	// STEP: Configure main window
 	app.Window.NewWithOptions(application.WebviewWindowOptions{
@@ -56,8 +65,11 @@ func main() {
 	// STEP: Run application
 	err = app.Run()
 	if err != nil {
+		// TODO: Log the error and return exit code 1 instead of calling log.Fatal.
 		log.Fatal(err)
 	}
+	// TODO: Return exit code 0 on successful completion.
+
 }
 
 // SECTION: Package Functions

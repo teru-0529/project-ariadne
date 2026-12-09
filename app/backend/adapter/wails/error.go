@@ -6,9 +6,10 @@ import (
 
 // SECTION: Error Conversion
 
+// TODO: Add AppContext and name the error parameter.
 // FUNCTION: Private Function
 func handleError(_ error) *public.BackendError {
-	// FUTURE: Log the error.
+	// TODO: Log the original error before converting it to BackendError.
 	// FUTURE: Convert errors based on their types.
 	return &public.BackendError{
 		ErrorType: "Backend",

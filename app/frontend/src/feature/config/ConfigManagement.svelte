@@ -35,7 +35,7 @@
       await context.prepare(request);
       context.commit();
     } catch {
-      // FUTURE: Log the error.
+      // TODO: Handle the error using handleError and notify the returned message.
       onError("予期しないエラーが発生しました。");
     }
   }

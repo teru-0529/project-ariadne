@@ -58,3 +58,8 @@ func (c *Configure) OpenWorkspace(ariadneFilePath string) (*public.WorkspaceInit
 func (c *Configure) GetWorkspaceConfiguration() *public.WorkspaceConfiguration {
 	return c.configureService.GetWorkspaceConfiguration()
 }
+
+// FUNCTION: Public Method
+func (c *Configure) Log(level string, message string) {
+	c.configureService.Log(level, message)
+}

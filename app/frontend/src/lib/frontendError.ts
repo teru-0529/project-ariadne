@@ -45,7 +45,7 @@ export async function handleError(error: unknown): Promise<string> {
       return ((error as Error).cause as { Message: string }).Message;
 
     case "Other":
-      // FUTURE: Log the error.
+      // TODO: Log Error instances as ERROR and non-Error values as WARN.
       return "予期しないエラーが発生しました。";
   }
 }
