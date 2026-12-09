@@ -268,9 +268,6 @@
 
     display: inline-flex;
     align-items: center;
-
-    display: inline-flex;
-    align-items: center;
     gap: 4px;
 
     padding: 0 var(--spacing-8) 0 6px;
