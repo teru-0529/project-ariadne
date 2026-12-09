@@ -1,3 +1,5 @@
+import * as logging from "./logging";
+
 // SECTION: Frontend Error
 
 // TYPE:
@@ -45,7 +47,12 @@ export async function handleError(error: unknown): Promise<string> {
       return ((error as Error).cause as { Message: string }).Message;
 
     case "Other":
-      // FUTURE: Log the error.
+      if (error instanceof Error) {
+        await logging.error(error.message);
+      } else {
+        await logging.warn("Unexpected non-Error value received.");
+      }
+
       return "予期しないエラーが発生しました。";
   }
 }

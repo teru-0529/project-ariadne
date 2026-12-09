@@ -4,6 +4,7 @@
 
   import AriadneWelcome from "../../component/common/AriadneWelcome.svelte";
   import AriadneManagement from "../../component/structure/AriadneManagement.svelte";
+  import { handleError } from "../../lib/frontendError";
   import { ConfigContext, ConfigPageId, type ConfigScreen } from "./ConfigContext.svelte";
   import ConfigPage from "./ConfigPage.svelte";
 
@@ -34,9 +35,9 @@
     try {
       await context.prepare(request);
       context.commit();
-    } catch {
-      // FUTURE: Log the error.
-      onError("予期しないエラーが発生しました。");
+    } catch (error) {
+      const message = await handleError(error);
+      onError(message);
     }
   }
 </script>

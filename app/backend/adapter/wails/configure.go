@@ -31,7 +31,7 @@ func (c *Configure) GetApplicationInfo() *public.ApplicationInfo {
 func (c *Configure) InitializeWorkspace() (*public.WorkspaceInitializationResult, error) {
 	result, err := c.configureService.InitializeWorkspace()
 	if err != nil {
-		return nil, handleError(err)
+		return nil, handleError(c.appContext, err)
 	}
 	return result, nil
 }
@@ -40,7 +40,7 @@ func (c *Configure) InitializeWorkspace() (*public.WorkspaceInitializationResult
 func (c *Configure) CreateWorkspace(workspacePath string) (*public.WorkspaceInitializationResult, error) {
 	result, err := c.configureService.CreateWorkspace(workspacePath)
 	if err != nil {
-		return nil, handleError(err)
+		return nil, handleError(c.appContext, err)
 	}
 	return result, nil
 }
@@ -49,7 +49,7 @@ func (c *Configure) CreateWorkspace(workspacePath string) (*public.WorkspaceInit
 func (c *Configure) OpenWorkspace(ariadneFilePath string) (*public.WorkspaceInitializationResult, error) {
 	result, err := c.configureService.OpenWorkspace(ariadneFilePath)
 	if err != nil {
-		return nil, handleError(err)
+		return nil, handleError(c.appContext, err)
 	}
 	return result, nil
 }
@@ -57,4 +57,9 @@ func (c *Configure) OpenWorkspace(ariadneFilePath string) (*public.WorkspaceInit
 // FUNCTION: Public Method
 func (c *Configure) GetWorkspaceConfiguration() *public.WorkspaceConfiguration {
 	return c.configureService.GetWorkspaceConfiguration()
+}
+
+// FUNCTION: Public Method
+func (c *Configure) Log(level string, message string) {
+	c.configureService.Log(level, message)
 }

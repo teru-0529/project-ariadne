@@ -19,19 +19,34 @@ import (
 var assets embed.FS
 
 // SECTION: Application entry point
+
 func main() {
+	os.Exit(run())
+}
+
+// FUNCTION: private Function
+func run() int {
 	// STEP: Initialize application context
 	appContext, err := appbase.NewAppContext()
 	if err != nil {
 		showStartupError(err.Error())
-		os.Exit(1)
+		return 1
 	}
+
+	// STEP: Initialize logging
+	appbase.InitializeLogging(appContext)
 
 	// STEP: Initialize dependencies
 	configure := factory.CreateConfigureBinding(appContext)
 
 	// STEP: Initialize application
 	app := application.New(application.Options{
+		SingleInstance: &application.SingleInstanceOptions{
+			UniqueID: "com.project-ariadne.ariadne",
+			OnSecondInstanceLaunch: func(_ application.SecondInstanceData) {
+				appbase.Warn(appContext, "Another application instance launch was detected.")
+			},
+		},
 		Name:        "ARIADNE",
 		Description: "Design Authoring Tool",
 		Services: []application.Service{
@@ -41,6 +56,10 @@ func main() {
 			Handler: application.AssetFileServerFS(assets),
 		},
 	})
+
+	// STEP: Log application lifecycle
+	appbase.Info(appContext, "Application started.")
+	defer appbase.Info(appContext, "Application stopped.")
 
 	// STEP: Configure main window
 	app.Window.NewWithOptions(application.WebviewWindowOptions{
@@ -56,8 +75,10 @@ func main() {
 	// STEP: Run application
 	err = app.Run()
 	if err != nil {
-		log.Fatal(err)
+		appbase.Error(appContext, err)
+		return 1
 	}
+	return 0
 }
 
 // SECTION: Package Functions

@@ -57,6 +57,10 @@ func (s *ConfigureService) InitializeWorkspace() (*public.WorkspaceInitializatio
 		err = s.workspaceRepository.LoadAriadne()
 	}
 
+	if err == nil {
+		appbase.Info(s.appContext, "Workspace initialized: "+s.appContext.GetWorkspacePath())
+	}
+
 	return s.toInitializationResult(err)
 }
 
@@ -74,6 +78,10 @@ func (s *ConfigureService) CreateWorkspace(workspacePath string) (*public.Worksp
 
 	if err == nil {
 		err = s.workspaceRepository.LoadAriadne()
+	}
+
+	if err == nil {
+		appbase.Info(s.appContext, "Workspace created: "+s.appContext.GetWorkspacePath())
 	}
 
 	return s.toInitializationResult(err)
@@ -97,6 +105,10 @@ func (s *ConfigureService) OpenWorkspace(ariadneFilePath string) (*public.Worksp
 
 	if err == nil {
 		err = s.workspaceRepository.LoadAriadne()
+	}
+
+	if err == nil {
+		appbase.Info(s.appContext, "Workspace opened: "+s.appContext.GetWorkspacePath())
 	}
 
 	return s.toInitializationResult(err)
@@ -138,9 +150,14 @@ func (s *ConfigureService) toInitializationResult(err error) (*public.WorkspaceI
 		return nil, err
 	}
 
-	// FUTURE: Log the error.
+	appbase.Warn(s.appContext, err.Error())
 	return &public.WorkspaceInitializationResult{
 		Status:  public.SetupRequired,
 		Message: message,
 	}, nil
+}
+
+// FUNCTION: Public Method
+func (s *ConfigureService) Log(level string, message string) {
+	appbase.FrontendLog(s.appContext, level, message)
 }

@@ -18,6 +18,7 @@
   import AriadneWelcome from "../../component/common/AriadneWelcome.svelte";
   import AriadneShell from "../../component/structure/AriadneShell.svelte";
   import { handleError } from "../../lib/frontendError";
+  import * as logging from "../../lib/logging";
   import { Version } from "../../lib/model/version";
   import { requireValue } from "../../lib/requireValue";
   import ConfigManagement from "../config/ConfigManagement.svelte";
@@ -140,8 +141,13 @@
   async function loadApplicationInfo(): Promise<void> {
     try {
       applicationInfo = await GetApplicationInfo();
-    } catch {
-      // FUTURE: Log the error when frontend logging is introduced.
+    } catch (error) {
+      if (error instanceof Error) {
+        await logging.warn(error.message);
+      } else {
+        await logging.warn("Unexpected non-Error value received.");
+      }
+
       applicationInfo = null;
     }
   }

@@ -1,5 +1,6 @@
 <!-- BLOCK: Script -->
 <script lang="ts">
+  import { Wrench } from "@lucide/svelte";
   import type { Snippet } from "svelte";
 
   import type { Version } from "../../lib/model/version";
@@ -93,7 +94,10 @@
     {#if version !== null}
       <div class="version">
         {#if isDev}
-          <span class="dev-badge">DEV</span>
+          <span class="dev-badge">
+            <Wrench size={10} />
+            DEV
+          </span>
         {/if}
 
         {#if versionPopupEnabled}
@@ -264,8 +268,9 @@
 
     display: inline-flex;
     align-items: center;
+    gap: 4px;
 
-    padding: 0 var(--spacing-8);
+    padding: 0 var(--spacing-8) 0 6px;
 
     color: var(--color-footer);
     background: #fbbf24;
