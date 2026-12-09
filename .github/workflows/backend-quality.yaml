@@ -28,14 +28,14 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: "1.27.0"
+          go-version: "1.27.4"
           cache-dependency-path: app/go.sum
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "24.19.0"
+          node-version: "24.24.0"
       - name: Set up npm
-        run: npm install --global npm@11.17.0
+        run: npm install --global npm@11.21.3
       - name: Check tool versions
         run: |
           go version
@@ -86,14 +86,14 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: "1.27.0"
+          go-version: "1.27.4"
           cache-dependency-path: app/go.sum
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "24.19.0"
+          node-version: "24.24.0"
       - name: Set up npm
-        run: npm install --global npm@11.17.0
+        run: npm install --global npm@11.21.3
       - name: Check tool versions
         run: |
           go version
