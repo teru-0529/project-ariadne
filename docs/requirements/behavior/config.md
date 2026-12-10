@@ -14,27 +14,15 @@
 
 <!-- prettier-ignore-end -->
 
-## B007：Workspaceを切り替える
+## B007：Workspace設定を解除する
 
 <!-- prettier-ignore-start -->
 
 | 項目 | 内容 |
 | --- | --- |
 | Precondition | Config画面が表示されている。 |
-| User Action | 既存Workspaceの選択を実行し、OSダイアログで`ariadne.yaml`を選択する。 |
-| Results | **Normal**<br>・Config画面を維持する。<br>・Workspace情報を更新する。<br>・Success Toastを表示する。<br>**Error**<br>・Config画面を維持する。<br>・Workspace情報を維持する。<br>・Error Toastを表示する。 |
-
-<!-- prettier-ignore-end -->
-
-## B008：Workspaceを新規作成する
-
-<!-- prettier-ignore-start -->
-
-| 項目 | 内容 |
-| --- | --- |
-| Precondition | Config画面が表示されている。 |
-| User Action | 新規作成を選択し、OSダイアログでフォルダを選択する。 |
-| Results | **Normal**<br>・Config画面を維持する。<br>・Workspace情報を更新する。<br>・Success Toastを表示する。<br>**Error**<br>・Config画面を維持する。<br>・Workspace情報を維持する。<br>・Error Toastを表示する。 |
+| User Action | Workspace設定を解除し、確認モーダルで実行を確定する。 |
+| Results | **Normal**<br>・Welcome画面を表示する。<br>・Workspace初期設定モーダルを表示する。<br>**Error**<br>・Config画面を維持する。<br>・Workspace情報を維持する。<br>・Error Toastを表示する。 |
 
 <!-- prettier-ignore-end -->
 
