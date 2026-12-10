@@ -14,26 +14,26 @@
 
 <!-- prettier-ignore-end -->
 
-## B007：Workspace設定を解除する
+## B007：Workspaceをリセットする
 
 <!-- prettier-ignore-start -->
 
 | 項目 | 内容 |
 | --- | --- |
 | Precondition | Config画面が表示されている。 |
-| User Action | Workspace設定を解除し、確認モーダルで実行を確定する。 |
+| User Action | Workspaceをリセットし、確認モーダルで実行を確定する。 |
 | Results | **Normal**<br>・Welcome画面を表示する。<br>・Workspace初期設定モーダルを表示する。<br>**Error**<br>・Config画面を維持する。<br>・Workspace情報を維持する。<br>・Error Toastを表示する。 |
 
 <!-- prettier-ignore-end -->
 
-## B009：Workspaceをリセットする
+## B009：ARIADNEの設計データをリセットする
 
 <!-- prettier-ignore-start -->
 
 | 項目 | 内容 |
 | --- | --- |
 | Precondition | Config画面が表示されている。 |
-| User Action | リセットを選択し、確認モーダルでリセットを確定する。 |
+| User Action | ARIADNEの設計データをリセットし、確認モーダルで実行を確定する。 |
 | Results | **Normal**<br>・Config画面を維持する。<br>・Workspace情報を維持する。<br>・Success Toastを表示する。<br>**Error**<br>・Config画面を維持する。<br>・Workspace情報を維持する。<br>・Error Toastを表示する。 |
 
 <!-- prettier-ignore-end -->
