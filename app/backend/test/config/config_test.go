@@ -786,7 +786,7 @@ func TestCreateWorkspace(t *testing.T) {
 		}
 
 		// NOTE: Message
-		expectedMessage := "選択したフォルダにariadne.yamlを作成できません。"
+		expectedMessage := "ariadne.yamlが既に存在します。"
 		if actual.Message != expectedMessage {
 			t.Errorf("Message: got %q, want %q", actual.Message, expectedMessage)
 		}
