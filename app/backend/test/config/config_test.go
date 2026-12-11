@@ -675,9 +675,9 @@ func TestCreateWorkspace(t *testing.T) {
 		}
 
 		// NOTE: Verify that the original file operation error is preserved in the error chain.
-		var pathError *os.PathError
-		if !errors.As(err, &pathError) {
-			t.Error("Error chain must contain *os.PathError")
+		var linkError *os.LinkError
+		if !errors.As(err, &linkError) {
+			t.Error("Error chain must contain *os.LinkError")
 		}
 
 		// NOTE: Initialization result
