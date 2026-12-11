@@ -4,7 +4,7 @@ Test Code欄のパスは `app/backend/test/` を起点とする。
 
 <!-- prettier-ignore-start -->
 
-| Tested | Function ID | Test Pattern | Test Required | Reason | Test Method | Test Code |
+| Tested | Function ID | Result Pattern | Test Required | Reason | Test Method | Test Code |
 | :---: | --- | --- | --- | --- | --- | --- |
 | ☑ | F001 | Normal | Yes | |  | `config/config_test.go` |
 | ☑ | F002 | Normal | Yes |  |  | `config/config_test.go` |
