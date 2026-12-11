@@ -1,7 +1,6 @@
 package service
 
 import (
-	"errors"
 	"fmt"
 	"path/filepath"
 	"strconv"
@@ -122,29 +121,32 @@ func (s *ConfigureService) toInitializationResult(err error) (*public.WorkspaceI
 		}, nil
 	}
 
-	if errors.Is(err, appbase.ErrConfigurationNotFound) {
+	resolvedError := appbase.ResolveError(err)
+
+	if resolvedError == appbase.ErrConfigurationNotFound {
 		return &public.WorkspaceInitializationResult{
 			Status: public.SetupRequired,
 		}, nil
 	}
 
 	var message string
-	var unsupportedSchemaVersionError *appbase.UnsupportedSchemaVersionError
 
 	// NOTE: Errors converted to initialization results are logged here.
 	// Propagated errors are logged at the application boundary.
+	_, isUnsupportedSchemaVersion := resolvedError.(*appbase.UnsupportedSchemaVersionError)
+
 	switch {
-	case errors.Is(err, appbase.ErrFileNotFound):
+	case resolvedError == appbase.ErrFileNotFound:
 		message = "ariadne.yamlが存在しません。"
-	case errors.Is(err, appbase.ErrFileAlreadyExists):
+	case resolvedError == appbase.ErrFileAlreadyExists:
 		message = "ariadne.yamlが既に存在します。"
-	case errors.Is(err, appbase.ErrWriteFailure):
+	case resolvedError == appbase.ErrWriteFailure:
 		message = "選択したフォルダにariadne.yamlを作成できません。"
-	case errors.Is(err, appbase.ErrReadFailure):
+	case resolvedError == appbase.ErrReadFailure:
 		message = "ariadne.yamlを読み込めません。"
-	case errors.Is(err, appbase.ErrInvalidData):
+	case resolvedError == appbase.ErrInvalidData:
 		message = "ariadne.yamlのデータ内容が不正です。"
-	case errors.As(err, &unsupportedSchemaVersionError):
+	case isUnsupportedSchemaVersion:
 		message = "ariadne.yamlのSchema Versionに対応していません。"
 	default:
 		return nil, err
