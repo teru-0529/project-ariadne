@@ -17,6 +17,8 @@
 
 ## 2. Workspace Initialization
 
+WorkspaceパスはWorkspaceの初期化時に確定し、初期化完了後はアプリケーションの実行中に変更しない。
+
 アプリケーション起動時にアプリケーション設定を読み込む。
 
 初期化結果はStatusとMessage（文字列）で構成する。
@@ -45,7 +47,7 @@ Workspaceの設定は、以下のいずれかの操作によって行う。
 
 <!-- prettier-ignore-end -->
 
-いずれの操作でも、対象のWorkspaceパスをアプリケーション設定に保存する。
+いずれの操作でも、Workspaceの初期化に成功した後、対象のWorkspaceパスをアプリケーション設定に保存する。
 
 初期化結果は第2章の定義に従う。
 
@@ -59,7 +61,7 @@ Workspaceの設定は、以下のいずれかの操作によって行う。
 | LOCALAPPDATAが絶対パスではない | 環境変数LOCALAPPDATAに絶対パスが設定されていません。 |
 | ARIADNE_DEV_USER_AREAが未設定 | 環境変数ARIADNE_DEV_USER_AREAが設定されていません。 |
 | ARIADNE_DEV_USER_AREAが絶対パスではない | 環境変数ARIADNE_DEV_USER_AREAに絶対パスが設定されていません。 |
-| ariadne.yamlの書き込み失敗 | 選択したフォルダにariadne.yamlを作成できません。 |
+| ariadne.yamlの書き込み失敗 | ariadne.yamlを保存できません。 |
 | ariadne.yamlが既に存在する | ariadne.yamlが既に存在します。 |
 | ariadne.yamlが存在しない | ariadne.yamlが存在しません。 |
 | ariadne.yamlの読み込み失敗 | ariadne.yamlを読み込めません。 |

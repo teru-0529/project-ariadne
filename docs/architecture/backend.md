@@ -61,7 +61,7 @@ AppContextはアプリケーション起動時に単一のインスタンスを�
 
 <!-- prettier-ignore-end -->
 
-Configurationの更新は、永続化が成功した後にメモリ上の状態へ反映する。
+Workspaceパスは初期化時に確定し、初期化完了後は変更しない。
 
 ## 5. Data Representation
 
