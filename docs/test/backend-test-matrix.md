@@ -35,8 +35,7 @@ Test Code欄のパスは `app/backend/test/` を起点とする。
 | ☑ | F005 | Error（ファイルパス未設定） | Yes |  |  | `config/config_test.go` |
 | ☑ | F005 | Error（相対パス） | Yes |  |  | `config/config_test.go` |
 | ☑ | F005 | Error（ファイル名不正） | Yes |  |  | `config/config_test.go` |
-| — | F007 | Normal | No | 実機確認で検証するため。 |  |  |
-| — | F007 | Error | No | 実機確認で検証するため。 |  |  |
+| — | F007 | All | No | 実機確認で検証するため。 |  |  |
 | ☐ | F008 | Normal | Yes | | | `config/config_test.go` |
 | ☐ | F008 | Error（ariadne.yaml書き込み失敗） | Yes | | ariadne.yamlを同名のディレクトリに置き換える | `config/config_test.go` |
 | — | F008 | Error（ariadne.yaml生成失敗） | No | YAML生成失敗を意図的に発生させることが困難なため。 | | |
