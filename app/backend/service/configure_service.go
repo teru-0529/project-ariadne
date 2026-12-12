@@ -65,18 +65,14 @@ func (s *ConfigureService) InitializeWorkspace() error {
 
 // FUNCTION: Public Method
 func (s *ConfigureService) CreateWorkspace(workspacePath string) error {
-	err := s.appContext.CreateConfiguration(workspacePath)
-
-	if err == nil {
-		err = s.appContext.LoadConfiguration()
-	}
+	err := s.appContext.SetWorkspacePath(workspacePath)
 
 	if err == nil {
 		err = s.workspaceRepository.CreateAriadne()
 	}
 
 	if err == nil {
-		err = s.workspaceRepository.LoadAriadne()
+		err = s.appContext.SaveConfiguration()
 	}
 
 	if err == nil {
@@ -95,15 +91,15 @@ func (s *ConfigureService) OpenWorkspace(ariadneFilePath string) error {
 	}
 
 	if err == nil {
-		err = s.appContext.CreateConfiguration(filepath.Dir(ariadneFilePath))
-	}
-
-	if err == nil {
-		err = s.appContext.LoadConfiguration()
+		err = s.appContext.SetWorkspacePath(filepath.Dir(ariadneFilePath))
 	}
 
 	if err == nil {
 		err = s.workspaceRepository.LoadAriadne()
+	}
+
+	if err == nil {
+		err = s.appContext.SaveConfiguration()
 	}
 
 	if err == nil {

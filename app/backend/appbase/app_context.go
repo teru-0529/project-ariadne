@@ -62,22 +62,13 @@ func (c *AppContext) LoadConfiguration() error {
 		return fmt.Errorf("%w: %w", ErrUnexpectedError, err)
 	}
 
-	if err := validateWorkspacePath(config.WorkspacePath); err != nil {
-		return err
-	}
-
-	c.workspacePath = config.WorkspacePath
-	return nil
+	return c.SetWorkspacePath(config.WorkspacePath)
 }
 
 // FUNCTION: Public Method
-func (c *AppContext) CreateConfiguration(workspacePath string) error {
-	if err := validateWorkspacePath(workspacePath); err != nil {
-		return err
-	}
-
+func (c *AppContext) SaveConfiguration() error {
 	config := configuration{
-		WorkspacePath: workspacePath,
+		WorkspacePath: c.workspacePath,
 	}
 
 	data, err := yaml.Marshal(config)
@@ -99,6 +90,16 @@ func (c *AppContext) CreateConfiguration(workspacePath string) error {
 // FUNCTION: Public Method
 func (c *AppContext) GetWorkspacePath() string {
 	return c.workspacePath
+}
+
+// FUNCTION: Setter
+func (c *AppContext) SetWorkspacePath(path string) error {
+	if err := validateWorkspacePath(path); err != nil {
+		return err
+	}
+
+	c.workspacePath = path
+	return nil
 }
 
 // SECTION: Configuration

@@ -80,13 +80,24 @@ func (r *WorkspaceRepository) CreateAriadne() error {
 		return fmt.Errorf("%w: %w", appbase.ErrReadFailure, err)
 	}
 
+	return r.writeInitialAriadne(path)
+}
+
+// FUNCTION: Private Method
+func (r *WorkspaceRepository) writeInitialAriadne(path string) error {
 	source := newAriadne()
 	data, err := encodeAriadne(source)
 	if err != nil {
 		return err
 	}
 
-	return appbase.SafeWrite(path, data)
+	if err := appbase.SafeWrite(path, data); err != nil {
+		return err
+	}
+
+	r.appContext.SetAriadneHash(calculateHash(data))
+
+	return nil
 }
 
 // FUNCTION: Private Function
