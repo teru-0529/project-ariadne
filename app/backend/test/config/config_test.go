@@ -361,8 +361,8 @@ services:
 
 // SECTION: Config Test
 func TestCreateWorkspace(t *testing.T) {
-	// TEST: Ready (New Configuration)
-	t.Run("Ready_NewConfiguration", func(t *testing.T) {
+	// TEST: Normal (New Configuration)
+	t.Run("Normal_NewConfiguration", func(t *testing.T) {
 		// STEP: Arrange
 		userAreaPath := filepath.Join(t.TempDir(), "user")
 		appContext := helper.NewTestAppContextWithUserArea(t, userAreaPath)
@@ -371,32 +371,17 @@ func TestCreateWorkspace(t *testing.T) {
 		workspacePath := t.TempDir()
 
 		// STEP: Act
-		actual, err := configureService.CreateWorkspace(workspacePath)
+		err := configureService.CreateWorkspace(workspacePath)
 
 		// STEP: Assert
 		// NOTE: Error
 		if err != nil {
 			t.Fatal(err)
 		}
-
-		// NOTE: Initialization result
-		if actual == nil {
-			t.Fatal("WorkspaceInitializationResult must not be nil")
-		}
-
-		// NOTE: Status
-		if actual.Status != public.Ready {
-			t.Errorf("Status: got %q, want %q", actual.Status, public.Ready)
-		}
-
-		// NOTE: Message
-		if actual.Message != "" {
-			t.Errorf("Message: got %q, want empty string", actual.Message)
-		}
 	})
 
-	// TEST: Ready (Overwrite Configuration)
-	t.Run("Ready_OverwriteConfiguration", func(t *testing.T) {
+	// TEST: Normal (Overwrite Configuration)
+	t.Run("Normal_OverwriteConfiguration", func(t *testing.T) {
 		// STEP: Arrange
 		appContext := helper.NewTestAppContextWithUserArea(t, t.TempDir())
 		workspacePath := t.TempDir()
@@ -408,27 +393,12 @@ func TestCreateWorkspace(t *testing.T) {
 		newWorkspacePath := t.TempDir()
 
 		// STEP: Act
-		actual, err := configureService.CreateWorkspace(newWorkspacePath)
+		err := configureService.CreateWorkspace(newWorkspacePath)
 
 		// STEP: Assert
 		// NOTE: Error
 		if err != nil {
 			t.Fatal(err)
-		}
-
-		// NOTE: Initialization result
-		if actual == nil {
-			t.Fatal("WorkspaceInitializationResult must not be nil")
-		}
-
-		// NOTE: Status
-		if actual.Status != public.Ready {
-			t.Errorf("Status: got %q, want %q", actual.Status, public.Ready)
-		}
-
-		// NOTE: Message
-		if actual.Message != "" {
-			t.Errorf("Message: got %q, want empty string", actual.Message)
 		}
 	})
 
@@ -439,7 +409,7 @@ func TestCreateWorkspace(t *testing.T) {
 		configureService := factory.CreateConfigureService(appContext)
 
 		// STEP: Act
-		actual, err := configureService.CreateWorkspace("")
+		err := configureService.CreateWorkspace("")
 
 		// STEP: Assert
 		// NOTE: Error
@@ -453,11 +423,6 @@ func TestCreateWorkspace(t *testing.T) {
 		expectedMessage := "unexpected error: invalid workspace path"
 		if err.Error() != expectedMessage {
 			t.Errorf("Error message: got %q, want %q", err.Error(), expectedMessage)
-		}
-
-		// NOTE: Initialization result
-		if actual != nil {
-			t.Errorf("WorkspaceInitializationResult must be nil")
 		}
 	})
 
@@ -468,7 +433,7 @@ func TestCreateWorkspace(t *testing.T) {
 		configureService := factory.CreateConfigureService(appContext)
 
 		// STEP: Act
-		actual, err := configureService.CreateWorkspace("workspace")
+		err := configureService.CreateWorkspace("workspace")
 
 		// STEP: Assert
 		// NOTE: Error
@@ -482,11 +447,6 @@ func TestCreateWorkspace(t *testing.T) {
 		expectedMessage := "unexpected error: invalid workspace path"
 		if err.Error() != expectedMessage {
 			t.Errorf("Error message: got %q, want %q", err.Error(), expectedMessage)
-		}
-
-		// NOTE: Initialization result
-		if actual != nil {
-			t.Errorf("WorkspaceInitializationResult must be nil")
 		}
 	})
 
@@ -504,7 +464,7 @@ func TestCreateWorkspace(t *testing.T) {
 		workspacePath := t.TempDir()
 
 		// STEP: Act
-		actual, err := configureService.CreateWorkspace(workspacePath)
+		err := configureService.CreateWorkspace(workspacePath)
 
 		// STEP: Assert
 		// NOTE: Error
@@ -519,11 +479,6 @@ func TestCreateWorkspace(t *testing.T) {
 		var pathError *os.PathError
 		if !errors.As(err, &pathError) {
 			t.Error("Error chain must contain *os.PathError")
-		}
-
-		// NOTE: Initialization result
-		if actual != nil {
-			t.Errorf("WorkspaceInitializationResult must be nil")
 		}
 	})
 
@@ -541,7 +496,7 @@ func TestCreateWorkspace(t *testing.T) {
 		workspacePath := t.TempDir()
 
 		// STEP: Act
-		actual, err := configureService.CreateWorkspace(workspacePath)
+		err := configureService.CreateWorkspace(workspacePath)
 
 		// STEP: Assert
 		// NOTE: Error
@@ -557,15 +512,10 @@ func TestCreateWorkspace(t *testing.T) {
 		if !errors.As(err, &linkError) {
 			t.Error("Error chain must contain *os.LinkError")
 		}
-
-		// NOTE: Initialization result
-		if actual != nil {
-			t.Errorf("WorkspaceInitializationResult must be nil")
-		}
 	})
 
-	// TEST: SetupRequired (Ariadne Already Exists)
-	t.Run("SetupRequired_AriadneAlreadyExists", func(t *testing.T) {
+	// TEST: Error (Ariadne Already Exists)
+	t.Run("Error_AriadneAlreadyExists", func(t *testing.T) {
 		// STEP: Arrange
 		appContext := helper.NewTestAppContextWithUserArea(t, t.TempDir())
 		workspacePath := t.TempDir()
@@ -575,66 +525,40 @@ func TestCreateWorkspace(t *testing.T) {
 		configureService := factory.CreateConfigureService(appContext)
 
 		// STEP: Act
-		actual, err := configureService.CreateWorkspace(workspacePath)
+		err := configureService.CreateWorkspace(workspacePath)
 
 		// STEP: Assert
 		// NOTE: Error
-		if err != nil {
-			t.Fatal(err)
+		if err == nil {
+			t.Fatal("Error must not be nil")
 		}
-
-		// NOTE: Initialization result
-		if actual == nil {
-			t.Fatal("WorkspaceInitializationResult must not be nil")
-		}
-
-		// NOTE: Status
-		if actual.Status != public.SetupRequired {
-			t.Errorf("Status: got %q, want %q", actual.Status, public.SetupRequired)
-		}
-
-		// NOTE: Message
-		expectedMessage := "ariadne.yamlが既に存在します。"
-		if actual.Message != expectedMessage {
-			t.Errorf("Message: got %q, want %q", actual.Message, expectedMessage)
+		if !errors.Is(err, appbase.ErrFileAlreadyExists) {
+			t.Errorf("Error: got %v, want %v", err, appbase.ErrFileAlreadyExists)
 		}
 	})
 
-	// TEST: SetupRequired (Workspace Not Found)
-	t.Run("SetupRequired_WorkspaceNotFound", func(t *testing.T) {
+	// TEST: Error (Workspace Not Found)
+	t.Run("Error_WorkspaceNotFound", func(t *testing.T) {
 		// STEP: Arrange
 		appContext := helper.NewTestAppContextWithUserArea(t, t.TempDir())
 		workspacePath := filepath.Join(t.TempDir(), "workspace")
 		configureService := factory.CreateConfigureService(appContext)
 
 		// STEP: Act
-		actual, err := configureService.CreateWorkspace(workspacePath)
+		err := configureService.CreateWorkspace(workspacePath)
 
 		// STEP: Assert
 		// NOTE: Error
-		if err != nil {
-			t.Fatal(err)
+		if err == nil {
+			t.Fatal("Error must not be nil")
 		}
-
-		// NOTE: Initialization result
-		if actual == nil {
-			t.Fatal("WorkspaceInitializationResult must not be nil")
-		}
-
-		// NOTE: Status
-		if actual.Status != public.SetupRequired {
-			t.Errorf("Status: got %q, want %q", actual.Status, public.SetupRequired)
-		}
-
-		// NOTE: Message
-		expectedMessage := "選択したフォルダにariadne.yamlを作成できません。"
-		if actual.Message != expectedMessage {
-			t.Errorf("Message: got %q, want %q", actual.Message, expectedMessage)
+		if !errors.Is(err, appbase.ErrWriteFailure) {
+			t.Errorf("Error: got %v, want %v", err, appbase.ErrWriteFailure)
 		}
 	})
 
-	// TEST: SetupRequired (Ariadne Create Failure)
-	t.Run("SetupRequired_AriadneCreateFailure", func(t *testing.T) {
+	// TEST: Error (Ariadne Create Failure)
+	t.Run("Error_AriadneCreateFailure", func(t *testing.T) {
 		// STEP: Arrange
 		appContext := helper.NewTestAppContextWithUserArea(t, t.TempDir())
 		workspacePath := t.TempDir()
@@ -645,28 +569,15 @@ func TestCreateWorkspace(t *testing.T) {
 		configureService := factory.CreateConfigureService(appContext)
 
 		// STEP: Act
-		actual, err := configureService.CreateWorkspace(workspacePath)
+		err := configureService.CreateWorkspace(workspacePath)
 
 		// STEP: Assert
 		// NOTE: Error
-		if err != nil {
-			t.Fatal(err)
+		if err == nil {
+			t.Fatal("Error must not be nil")
 		}
-
-		// NOTE: Initialization result
-		if actual == nil {
-			t.Fatal("WorkspaceInitializationResult must not be nil")
-		}
-
-		// NOTE: Status
-		if actual.Status != public.SetupRequired {
-			t.Errorf("Status: got %q, want %q", actual.Status, public.SetupRequired)
-		}
-
-		// NOTE: Message
-		expectedMessage := "ariadne.yamlが既に存在します。"
-		if actual.Message != expectedMessage {
-			t.Errorf("Message: got %q, want %q", actual.Message, expectedMessage)
+		if !errors.Is(err, appbase.ErrFileAlreadyExists) {
+			t.Errorf("Error: got %v, want %v", err, appbase.ErrFileAlreadyExists)
 		}
 	})
 }
