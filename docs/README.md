@@ -1,7 +1,5 @@
 # Documentation
 
-PROJECT ARIADNEの開発ドキュメントは、次の4領域で管理する。
-
 ## Architecture
 
 システム全体と各構成要素の構造・責務を定義する。
@@ -16,18 +14,3 @@ PROJECT ARIADNEの開発ドキュメントは、次の4領域で管理する。
 ## Requirements
 
 - [Behavior List](requirements/behavior-list.md)
-
-## Design
-
-- [Function List](design/function-list.md)
-
-### Specification
-
-- [Application Shell](design/specification/application-shell.md)
-- [Application Startup](design/specification/application-startup.md)
-- [Config](design/specification/config.md)
-
-## Test
-
-- [Frontend Test Matrix](test/frontend-test-matrix.md)
-- [Backend Test Matrix](test/backend-test-matrix.md)
