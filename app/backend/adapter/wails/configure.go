@@ -29,32 +29,20 @@ func (c *Configure) GetApplicationInfo() *public.ApplicationInfo {
 
 // FUNCTION: Public Method
 func (c *Configure) InitializeWorkspace() (*public.WorkspaceInitializationResult, error) {
-	// TODO: Implement initialization result conversion.
-	_ = c.configureService.InitializeWorkspace()
-
-	return &public.WorkspaceInitializationResult{
-		Status: public.Ready,
-	}, nil
+	err := c.configureService.InitializeWorkspace()
+	return c.toInitializationResult(err)
 }
 
 // FUNCTION: Public Method
 func (c *Configure) CreateWorkspace(workspacePath string) (*public.WorkspaceInitializationResult, error) {
-	// TODO: Implement initialization result conversion.
-	_ = c.configureService.CreateWorkspace(workspacePath)
-
-	return &public.WorkspaceInitializationResult{
-		Status: public.Ready,
-	}, nil
+	err := c.configureService.CreateWorkspace(workspacePath)
+	return c.toInitializationResult(err)
 }
 
 // FUNCTION: Public Method
 func (c *Configure) OpenWorkspace(ariadneFilePath string) (*public.WorkspaceInitializationResult, error) {
-	// TODO: Implement initialization result conversion.
-	_ = c.configureService.OpenWorkspace(ariadneFilePath)
-
-	return &public.WorkspaceInitializationResult{
-		Status: public.Ready,
-	}, nil
+	err := c.configureService.OpenWorkspace(ariadneFilePath)
+	return c.toInitializationResult(err)
 }
 
 // FUNCTION: Public Method
@@ -65,4 +53,45 @@ func (c *Configure) GetWorkspaceConfiguration() *public.WorkspaceConfiguration {
 // FUNCTION: Public Method
 func (c *Configure) Log(level string, message string) {
 	c.configureService.Log(level, message)
+}
+
+// FUNCTION: Private Method
+func (c *Configure) toInitializationResult(err error) (*public.WorkspaceInitializationResult, error) {
+	// NOTE: Workspace initialization succeeded.
+	if err == nil {
+		return &public.WorkspaceInitializationResult{
+			Status: public.Ready,
+		}, nil
+	}
+
+	resolvedError := appbase.ResolveError(err)
+
+	// NOTE: Workspace configuration is not yet available.
+	if resolvedError == appbase.ErrConfigurationNotFound {
+		return &public.WorkspaceInitializationResult{
+			Status: public.SetupRequired,
+		}, nil
+	}
+
+	// NOTE: Recoverable errors require Workspace setup.
+	_, isUnsupportedSchemaVersion := resolvedError.(*appbase.UnsupportedSchemaVersionError)
+
+	switch {
+	case resolvedError == appbase.ErrFileNotFound,
+		resolvedError == appbase.ErrFileAlreadyExists,
+		resolvedError == appbase.ErrReadFailure,
+		resolvedError == appbase.ErrWriteFailure,
+		resolvedError == appbase.ErrInvalidData,
+		isUnsupportedSchemaVersion:
+
+		appbase.Warn(c.appContext, err.Error())
+
+		return &public.WorkspaceInitializationResult{
+			Status:  public.SetupRequired,
+			Message: toErrorMessage(err),
+		}, nil
+	}
+
+	// NOTE: Unexpected errors are returned as BackendError.
+	return nil, handleError(c.appContext, err)
 }
