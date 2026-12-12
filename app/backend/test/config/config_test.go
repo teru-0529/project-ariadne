@@ -10,7 +10,6 @@ import (
 	"github.com/teru-0529/project-ariadne/app/backend/adapter/persistence"
 	"github.com/teru-0529/project-ariadne/app/backend/appbase"
 	"github.com/teru-0529/project-ariadne/app/backend/factory"
-	"github.com/teru-0529/project-ariadne/app/backend/service/public"
 	"github.com/teru-0529/project-ariadne/app/backend/test/helper"
 )
 
@@ -584,8 +583,8 @@ func TestCreateWorkspace(t *testing.T) {
 
 // SECTION: Config Test
 func TestOpenWorkspace(t *testing.T) {
-	// TEST: Ready (Existing)
-	t.Run("Ready_Existing", func(t *testing.T) {
+	// TEST: Normal (Existing)
+	t.Run("Normal_Existing", func(t *testing.T) {
 		// STEP: Arrange
 		appContext := helper.NewTestAppContextWithUserArea(t, t.TempDir())
 		workspacePath := t.TempDir()
@@ -602,27 +601,12 @@ services: []
 		configureService := factory.CreateConfigureService(appContext)
 
 		// STEP: Act
-		actual, err := configureService.OpenWorkspace(ariadneFilePath)
+		err := configureService.OpenWorkspace(ariadneFilePath)
 
 		// STEP: Assert
 		// NOTE: Error
 		if err != nil {
 			t.Fatal(err)
-		}
-
-		// NOTE: Initialization result
-		if actual == nil {
-			t.Fatal("WorkspaceInitializationResult must not be nil")
-		}
-
-		// NOTE: Status
-		if actual.Status != public.Ready {
-			t.Errorf("Status: got %q, want %q", actual.Status, public.Ready)
-		}
-
-		// NOTE: Message
-		if actual.Message != "" {
-			t.Errorf("Message: got %q, want empty string", actual.Message)
 		}
 	})
 
@@ -633,7 +617,7 @@ services: []
 		configureService := factory.CreateConfigureService(appContext)
 
 		// STEP: Act
-		actual, err := configureService.OpenWorkspace("")
+		err := configureService.OpenWorkspace("")
 
 		// STEP: Assert
 		// NOTE: Error
@@ -648,11 +632,6 @@ services: []
 		if err.Error() != expectedMessage {
 			t.Errorf("Error message: got %q, want %q", err.Error(), expectedMessage)
 		}
-
-		// NOTE: Initialization result
-		if actual != nil {
-			t.Errorf("WorkspaceInitializationResult must be nil")
-		}
 	})
 
 	// TEST: Error (Relative Ariadne File Path)
@@ -662,7 +641,7 @@ services: []
 		configureService := factory.CreateConfigureService(appContext)
 
 		// STEP: Act
-		actual, err := configureService.OpenWorkspace("ariadne.yaml")
+		err := configureService.OpenWorkspace("ariadne.yaml")
 
 		// STEP: Assert
 		// NOTE: Error
@@ -677,11 +656,6 @@ services: []
 		if err.Error() != expectedMessage {
 			t.Errorf("Error message: got %q, want %q", err.Error(), expectedMessage)
 		}
-
-		// NOTE: Initialization result
-		if actual != nil {
-			t.Errorf("WorkspaceInitializationResult must be nil")
-		}
 	})
 
 	// TEST: Error (Invalid Ariadne File Name)
@@ -693,7 +667,7 @@ services: []
 		ariadneFilePath := filepath.Join(t.TempDir(), "invalid.yaml")
 
 		// STEP: Act
-		actual, err := configureService.OpenWorkspace(ariadneFilePath)
+		err := configureService.OpenWorkspace(ariadneFilePath)
 
 		// STEP: Assert
 		// NOTE: Error
@@ -707,11 +681,6 @@ services: []
 		expectedMessage := "unexpected error: invalid ariadne file name"
 		if err.Error() != expectedMessage {
 			t.Errorf("Error message: got %q, want %q", err.Error(), expectedMessage)
-		}
-
-		// NOTE: Initialization result
-		if actual != nil {
-			t.Errorf("WorkspaceInitializationResult must be nil")
 		}
 	})
 }

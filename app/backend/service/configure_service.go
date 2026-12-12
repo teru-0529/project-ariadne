@@ -87,7 +87,7 @@ func (s *ConfigureService) CreateWorkspace(workspacePath string) error {
 }
 
 // FUNCTION: Public Method
-func (s *ConfigureService) OpenWorkspace(ariadneFilePath string) (*public.WorkspaceInitializationResult, error) {
+func (s *ConfigureService) OpenWorkspace(ariadneFilePath string) error {
 	var err error
 
 	if filepath.Base(ariadneFilePath) != "ariadne.yaml" {
@@ -110,53 +110,7 @@ func (s *ConfigureService) OpenWorkspace(ariadneFilePath string) (*public.Worksp
 		appbase.Info(s.appContext, "Workspace opened: "+s.appContext.GetWorkspacePath())
 	}
 
-	return s.toInitializationResult(err)
-}
-
-// FUNCTION: Private Method
-func (s *ConfigureService) toInitializationResult(err error) (*public.WorkspaceInitializationResult, error) {
-	if err == nil {
-		return &public.WorkspaceInitializationResult{
-			Status: public.Ready,
-		}, nil
-	}
-
-	resolvedError := appbase.ResolveError(err)
-
-	if resolvedError == appbase.ErrConfigurationNotFound {
-		return &public.WorkspaceInitializationResult{
-			Status: public.SetupRequired,
-		}, nil
-	}
-
-	var message string
-
-	// NOTE: Errors converted to initialization results are logged here.
-	// Propagated errors are logged at the application boundary.
-	_, isUnsupportedSchemaVersion := resolvedError.(*appbase.UnsupportedSchemaVersionError)
-
-	switch {
-	case resolvedError == appbase.ErrFileNotFound:
-		message = "ariadne.yamlが存在しません。"
-	case resolvedError == appbase.ErrFileAlreadyExists:
-		message = "ariadne.yamlが既に存在します。"
-	case resolvedError == appbase.ErrWriteFailure:
-		message = "選択したフォルダにariadne.yamlを作成できません。"
-	case resolvedError == appbase.ErrReadFailure:
-		message = "ariadne.yamlを読み込めません。"
-	case resolvedError == appbase.ErrInvalidData:
-		message = "ariadne.yamlのデータ内容が不正です。"
-	case isUnsupportedSchemaVersion:
-		message = "ariadne.yamlのSchema Versionに対応していません。"
-	default:
-		return nil, err
-	}
-
-	appbase.Warn(s.appContext, err.Error())
-	return &public.WorkspaceInitializationResult{
-		Status:  public.SetupRequired,
-		Message: message,
-	}, nil
+	return err
 }
 
 // FUNCTION: Public Method

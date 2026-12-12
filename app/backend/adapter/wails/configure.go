@@ -49,11 +49,12 @@ func (c *Configure) CreateWorkspace(workspacePath string) (*public.WorkspaceInit
 
 // FUNCTION: Public Method
 func (c *Configure) OpenWorkspace(ariadneFilePath string) (*public.WorkspaceInitializationResult, error) {
-	result, err := c.configureService.OpenWorkspace(ariadneFilePath)
-	if err != nil {
-		return nil, handleError(c.appContext, err)
-	}
-	return result, nil
+	// TODO: Implement initialization result conversion.
+	_ = c.configureService.OpenWorkspace(ariadneFilePath)
+
+	return &public.WorkspaceInitializationResult{
+		Status: public.Ready,
+	}, nil
 }
 
 // FUNCTION: Public Method
