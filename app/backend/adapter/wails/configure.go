@@ -29,11 +29,12 @@ func (c *Configure) GetApplicationInfo() *public.ApplicationInfo {
 
 // FUNCTION: Public Method
 func (c *Configure) InitializeWorkspace() (*public.WorkspaceInitializationResult, error) {
-	result, err := c.configureService.InitializeWorkspace()
-	if err != nil {
-		return nil, handleError(c.appContext, err)
-	}
-	return result, nil
+	// TODO: Implement initialization result conversion.
+	_ = c.configureService.InitializeWorkspace()
+
+	return &public.WorkspaceInitializationResult{
+		Status: public.Ready,
+	}, nil
 }
 
 // FUNCTION: Public Method

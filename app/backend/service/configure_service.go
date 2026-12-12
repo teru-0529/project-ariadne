@@ -49,7 +49,7 @@ func (s *ConfigureService) GetWorkspaceConfiguration() *public.WorkspaceConfigur
 }
 
 // FUNCTION: Public Method
-func (s *ConfigureService) InitializeWorkspace() (*public.WorkspaceInitializationResult, error) {
+func (s *ConfigureService) InitializeWorkspace() error {
 	err := s.appContext.LoadConfiguration()
 
 	if err == nil {
@@ -60,7 +60,7 @@ func (s *ConfigureService) InitializeWorkspace() (*public.WorkspaceInitializatio
 		appbase.Info(s.appContext, "Workspace initialized: "+s.appContext.GetWorkspacePath())
 	}
 
-	return s.toInitializationResult(err)
+	return err
 }
 
 // FUNCTION: Public Method
