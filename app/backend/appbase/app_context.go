@@ -89,7 +89,7 @@ func (c *AppContext) CreateConfiguration(workspacePath string) error {
 		return fmt.Errorf("%w: %w", ErrUnexpectedError, err)
 	}
 
-	if err := os.WriteFile(filepath.Join(c.userAreaPath, "configure.yaml"), data, 0600); err != nil {
+	if err := SafeWrite(filepath.Join(c.userAreaPath, "configure.yaml"), data); err != nil {
 		return fmt.Errorf("%w: %w", ErrUnexpectedError, err)
 	}
 
