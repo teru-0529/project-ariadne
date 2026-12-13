@@ -10,5 +10,7 @@
 | B004 | Shell | アプリケーションを立ち上げる |
 | B005 | Shell | Workspaceを新規作成する |
 | B006 | Shell | 既存Workspaceを選択する |
+| B007 | Config | Workspaceをリセットする |
+| B009 | Config | ARIADNEの設計データをリセットする |
 
 <!-- prettier-ignore-end -->

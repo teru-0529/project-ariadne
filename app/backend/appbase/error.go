@@ -47,3 +47,37 @@ type ModelValidationError struct {
 func (e *ModelValidationError) Error() string {
 	return fmt.Sprintf("invalid model: %s.%s: %s", e.Model, e.Field, e.Detail)
 }
+
+// SECTION: Error Resolution
+
+// FUNCTION: Public Function
+func ResolveError(err error) error {
+	switch wrapped := err.(type) {
+	case interface{ Unwrap() []error }:
+		causes := wrapped.Unwrap()
+		if len(causes) == 0 {
+			return nil
+		}
+		err = causes[0]
+	case interface{ Unwrap() error }:
+		err = wrapped.Unwrap()
+	}
+
+	switch err {
+	case ErrConfigurationNotFound,
+		ErrFileNotFound,
+		ErrFileAlreadyExists,
+		ErrReadFailure,
+		ErrWriteFailure,
+		ErrInvalidData,
+		ErrUnexpectedError:
+		return err
+	}
+
+	switch err.(type) {
+	case *UnsupportedSchemaVersionError, *ModelValidationError:
+		return err
+	}
+
+	return nil
+}

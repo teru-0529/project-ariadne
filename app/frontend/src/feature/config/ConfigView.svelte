@@ -1,24 +1,133 @@
 <!-- BLOCK: Script -->
 <script lang="ts">
+  import FolderSync from "@lucide/svelte/icons/folder-sync";
+  import RotateCcw from "@lucide/svelte/icons/rotate-ccw";
+  import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
+
+  import AriadneButton from "../../component/common/AriadneButton.svelte";
+  import AriadneConfirmationModal from "../../component/common/AriadneConfirmationModal.svelte";
   import TextField from "../../component/field/TextField.svelte";
   import AriadneView from "../../component/structure/AriadneView.svelte";
 
   // SECTION: Props
   interface Props {
     workspacePath: string;
+    onResetAriadne: () => Promise<void>;
+    onResetWorkspace: () => Promise<void>;
   }
 
-  let { workspacePath }: Props = $props();
+  let { workspacePath, onResetAriadne, onResetWorkspace }: Props = $props();
+
+  // SECTION: Confirmation Messages
+  const workspaceResetMessage =
+    "Workspaceの設定を解除しますか？\nアプリケーションを再起動します。\nARIADNEの設計データは削除されません。";
+
+  // SECTION: State
+  let sectionContainer: HTMLDivElement;
+  let workspaceResetModal: AriadneConfirmationModal;
+  let ariadneResetModal: AriadneConfirmationModal;
+
+  // SECTION: Section Navigation
+
+  // FUNCTION: Focus Section
+  function focusSection(backward: boolean): void {
+    const sections = Array.from(sectionContainer.querySelectorAll<HTMLElement>(".config-section"));
+
+    if (sections.length === 0) return;
+
+    const currentIndex = sections.findIndex((section) => section.contains(document.activeElement));
+
+    const nextIndex =
+      currentIndex === -1
+        ? backward
+          ? sections.length - 1
+          : 0
+        : (currentIndex + (backward ? -1 : 1) + sections.length) % sections.length;
+
+    sections[nextIndex].querySelector<HTMLElement>("h3")?.focus();
+  }
+
+  // FUNCTION: Handle key down
+  function handleKeyDown(event: KeyboardEvent): void {
+    if (event.key !== "F6") return;
+
+    event.preventDefault();
+    focusSection(event.shiftKey);
+  }
+
+  // SECTION: Events
+
+  // FUNCTION: Confirm Reset Ariadne
+  async function confirmResetAriadne(): Promise<void> {
+    ariadneResetModal.close();
+    await onResetAriadne();
+  }
+
+  // FUNCTION: Confirm Reset Workspace
+  async function confirmResetWorkspace(): Promise<void> {
+    workspaceResetModal.close();
+    await onResetWorkspace();
+  }
 </script>
 
 <!-- BLOCK: Markup -->
+<svelte:window onkeydown={handleKeyDown} />
 <AriadneView>
-  <!-- SECTION: Workspace -->
-  <section class="config-section">
-    <h3>Workspace</h3>
+  <div bind:this={sectionContainer}>
+    <!-- SECTION: Workspace -->
+    <section class="config-section">
+      <h3 tabindex="-1">Workspace</h3>
 
-    <TextField variant="reference" label="Workspace Path" value={workspacePath} width={850} />
-  </section>
+      <TextField variant="reference" label="Workspace Path" value={workspacePath} />
+
+      <div class="config-action">
+        <p>
+          Workspaceの設定を解除し、アプリケーションを再起動します。<br />
+          ARIADNEの設計データは削除されません。
+        </p>
+        <AriadneButton
+          label="Workspaceの設定解除"
+          variant="secondary"
+          icon={FolderSync}
+          onclick={() => workspaceResetModal.open()}
+        />
+      </div>
+
+      <AriadneConfirmationModal bind:this={workspaceResetModal} icon={TriangleAlert} message={workspaceResetMessage}>
+        {#snippet action()}
+          <AriadneButton label="設定解除" variant="secondary" onclick={confirmResetWorkspace} />
+        {/snippet}
+      </AriadneConfirmationModal>
+    </section>
+
+    <!-- SECTION: Design Data -->
+    <section class="config-section">
+      <h3 tabindex="-1">Design Data</h3>
+
+      <div class="config-action">
+        <p>
+          ARIADNEの設計データを初期化します。<br />
+          現在の設計データは失われます。
+        </p>
+        <AriadneButton
+          label="設計データの初期化"
+          variant="danger"
+          icon={RotateCcw}
+          onclick={() => ariadneResetModal.open()}
+        />
+      </div>
+
+      <AriadneConfirmationModal
+        bind:this={ariadneResetModal}
+        icon={TriangleAlert}
+        message={`設計データを初期化しますか？\n現在の設計データは失われます。\n\n${workspacePath}\\ariadne.yaml`}
+      >
+        {#snippet action()}
+          <AriadneButton label="初期化" variant="danger" onclick={confirmResetAriadne} />
+        {/snippet}
+      </AriadneConfirmationModal>
+    </section>
+  </div>
 </AriadneView>
 
 <!-- BLOCK: Style -->
@@ -28,7 +137,8 @@
     display: flex;
     flex-direction: column;
 
-    gap: var(--spacing-16);
+    width: 850px;
+    gap: var(--spacing-8);
   }
 
   .config-section h3 {
@@ -40,5 +150,32 @@
 
     font-size: var(--font-size-16);
     font-weight: var(--font-weight-semibold);
+  }
+
+  .config-section h3:focus {
+    outline: none;
+    border-bottom-color: #305cba;
+    box-shadow: 0 1px 0 #305cba;
+  }
+
+  /* SECTION: Config Action */
+  .config-action {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: var(--spacing-16);
+  }
+
+  .config-action p {
+    margin: 0;
+
+    color: var(--color-text-muted);
+
+    font-size: var(--font-size-10);
+  }
+
+  .config-section + .config-section {
+    margin-top: var(--spacing-32);
   }
 </style>

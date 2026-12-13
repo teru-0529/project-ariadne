@@ -1,7 +1,6 @@
 package service
 
 import (
-	"errors"
 	"fmt"
 	"path/filepath"
 	"strconv"
@@ -50,7 +49,7 @@ func (s *ConfigureService) GetWorkspaceConfiguration() *public.WorkspaceConfigur
 }
 
 // FUNCTION: Public Method
-func (s *ConfigureService) InitializeWorkspace() (*public.WorkspaceInitializationResult, error) {
+func (s *ConfigureService) InitializeWorkspace() error {
 	err := s.appContext.LoadConfiguration()
 
 	if err == nil {
@@ -61,34 +60,30 @@ func (s *ConfigureService) InitializeWorkspace() (*public.WorkspaceInitializatio
 		appbase.Info(s.appContext, "Workspace initialized: "+s.appContext.GetWorkspacePath())
 	}
 
-	return s.toInitializationResult(err)
+	return err
 }
 
 // FUNCTION: Public Method
-func (s *ConfigureService) CreateWorkspace(workspacePath string) (*public.WorkspaceInitializationResult, error) {
-	err := s.appContext.CreateConfiguration(workspacePath)
-
-	if err == nil {
-		err = s.appContext.LoadConfiguration()
-	}
+func (s *ConfigureService) CreateWorkspace(workspacePath string) error {
+	err := s.appContext.SetWorkspacePath(workspacePath)
 
 	if err == nil {
 		err = s.workspaceRepository.CreateAriadne()
 	}
 
 	if err == nil {
-		err = s.workspaceRepository.LoadAriadne()
+		err = s.appContext.SaveConfiguration()
 	}
 
 	if err == nil {
 		appbase.Info(s.appContext, "Workspace created: "+s.appContext.GetWorkspacePath())
 	}
 
-	return s.toInitializationResult(err)
+	return err
 }
 
 // FUNCTION: Public Method
-func (s *ConfigureService) OpenWorkspace(ariadneFilePath string) (*public.WorkspaceInitializationResult, error) {
+func (s *ConfigureService) OpenWorkspace(ariadneFilePath string) error {
 	var err error
 
 	if filepath.Base(ariadneFilePath) != "ariadne.yaml" {
@@ -96,11 +91,7 @@ func (s *ConfigureService) OpenWorkspace(ariadneFilePath string) (*public.Worksp
 	}
 
 	if err == nil {
-		err = s.appContext.CreateConfiguration(filepath.Dir(ariadneFilePath))
-	}
-
-	if err == nil {
-		err = s.appContext.LoadConfiguration()
+		err = s.appContext.SetWorkspacePath(filepath.Dir(ariadneFilePath))
 	}
 
 	if err == nil {
@@ -108,53 +99,36 @@ func (s *ConfigureService) OpenWorkspace(ariadneFilePath string) (*public.Worksp
 	}
 
 	if err == nil {
+		err = s.appContext.SaveConfiguration()
+	}
+
+	if err == nil {
 		appbase.Info(s.appContext, "Workspace opened: "+s.appContext.GetWorkspacePath())
 	}
 
-	return s.toInitializationResult(err)
+	return err
 }
 
-// FUNCTION: Private Method
-func (s *ConfigureService) toInitializationResult(err error) (*public.WorkspaceInitializationResult, error) {
+// FUNCTION: Public Method
+func (s *ConfigureService) ResetAriadne() error {
+	err := s.workspaceRepository.ResetAriadne()
+
 	if err == nil {
-		return &public.WorkspaceInitializationResult{
-			Status: public.Ready,
-		}, nil
+		appbase.Info(s.appContext, "Design data reset: "+s.appContext.GetWorkspacePath())
 	}
 
-	if errors.Is(err, appbase.ErrConfigurationNotFound) {
-		return &public.WorkspaceInitializationResult{
-			Status: public.SetupRequired,
-		}, nil
+	return err
+}
+
+// FUNCTION: Public Method
+func (s *ConfigureService) ResetWorkspace() error {
+	err := s.appContext.DeleteConfiguration()
+
+	if err == nil {
+		appbase.Info(s.appContext, "Workspace reset: "+s.appContext.GetWorkspacePath())
 	}
 
-	var message string
-	var unsupportedSchemaVersionError *appbase.UnsupportedSchemaVersionError
-
-	// NOTE: Errors converted to initialization results are logged here.
-	// Propagated errors are logged at the application boundary.
-	switch {
-	case errors.Is(err, appbase.ErrFileNotFound):
-		message = "ariadne.yamlが存在しません。"
-	case errors.Is(err, appbase.ErrFileAlreadyExists):
-		message = "ariadne.yamlが既に存在します。"
-	case errors.Is(err, appbase.ErrWriteFailure):
-		message = "選択したフォルダにariadne.yamlを作成できません。"
-	case errors.Is(err, appbase.ErrReadFailure):
-		message = "ariadne.yamlを読み込めません。"
-	case errors.Is(err, appbase.ErrInvalidData):
-		message = "ariadne.yamlのデータ内容が不正です。"
-	case errors.As(err, &unsupportedSchemaVersionError):
-		message = "ariadne.yamlのSchema Versionに対応していません。"
-	default:
-		return nil, err
-	}
-
-	appbase.Warn(s.appContext, err.Error())
-	return &public.WorkspaceInitializationResult{
-		Status:  public.SetupRequired,
-		Message: message,
-	}, nil
+	return err
 }
 
 // FUNCTION: Public Method

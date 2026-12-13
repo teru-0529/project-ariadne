@@ -45,7 +45,6 @@ Backendは以下の論理要素で構成する。
 
 Application ServiceおよびAdapterの生成と依存関係の組み立てはFactoryが担う。
 Application ServiceはFactoryに依存しない。
-Factoryはアプリケーションの起動処理およびテストから共通して利用する。
 
 ## 4. Application Context
 
@@ -61,7 +60,7 @@ AppContextはアプリケーション起動時に単一のインスタンスを�
 
 <!-- prettier-ignore-end -->
 
-Configurationの更新は、永続化が成功した後にメモリ上の状態へ反映する。
+Workspaceパスは初期化時に確定し、初期化完了後は変更しない。
 
 ## 5. Data Representation
 
@@ -81,11 +80,7 @@ Backend内部のデータ表現を、公開・保存用のデータ表現とし�
 
 データ表現の変換は、それぞれの境界を担当する要素が責任を持つ。具体的な型、変換処理、データ構造は個別設計で定義する。
 
-## 6. Test Structure
-
-BackendのテストコードはApplication Service単位で管理する。
-
-## 7. Design Boundaries & Evolution
+## 6. Design Boundaries & Evolution
 
 本書はBackend内部の共通構造と責務分担を記録する。具体的なディレクトリ構成、クラス、公開関数、個別の業務モデルや操作・検証ルールは、必要な設計の段階で確定する。
 

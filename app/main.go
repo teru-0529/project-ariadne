@@ -2,14 +2,17 @@ package main
 
 import (
 	"embed"
+	"fmt"
 	"log"
 	"os"
+	"strconv"
 	"syscall"
 	"unsafe"
 
 	"github.com/teru-0529/project-ariadne/app/backend/appbase"
 	"github.com/teru-0529/project-ariadne/app/backend/factory"
 	"github.com/wailsapp/wails/v3/pkg/application"
+	"golang.org/x/sys/windows"
 )
 
 // SECTION: Embedded frontend assets
@@ -21,6 +24,19 @@ var assets embed.FS
 // SECTION: Application entry point
 
 func main() {
+	pid, err := parseRestartPID(os.Args[1:])
+	if err != nil {
+		showStartupError(err.Error())
+		os.Exit(1)
+	}
+
+	if pid != 0 {
+		if err := waitForPreviousProcess(pid); err != nil {
+			showStartupError(err.Error())
+			os.Exit(1)
+		}
+	}
+
 	os.Exit(run())
 }
 
@@ -82,6 +98,46 @@ func run() int {
 }
 
 // SECTION: Package Functions
+
+// FUNCTION: private Function
+func parseRestartPID(args []string) (uint32, error) {
+	if len(args) == 0 {
+		return 0, nil
+	}
+
+	if len(args) != 2 || args[0] != "--restart-from" {
+		return 0, fmt.Errorf("invalid startup arguments")
+	}
+
+	pid, err := strconv.ParseUint(args[1], 10, 32)
+	if err != nil || pid == 0 {
+		return 0, fmt.Errorf("invalid restart process ID: %s", args[1])
+	}
+
+	return uint32(pid), nil
+}
+
+// FUNCTION: private Function
+func waitForPreviousProcess(pid uint32) error {
+	handle, err := windows.OpenProcess(windows.SYNCHRONIZE, false, pid)
+	if err != nil {
+		if err == windows.ERROR_INVALID_PARAMETER {
+			return nil
+		}
+		return fmt.Errorf("failed to open previous process: %w", err)
+	}
+	defer windows.CloseHandle(handle)
+
+	result, err := windows.WaitForSingleObject(handle, windows.INFINITE)
+	if err != nil {
+		return fmt.Errorf("failed to wait for previous process: %w", err)
+	}
+	if result != windows.WAIT_OBJECT_0 {
+		return fmt.Errorf("unexpected process wait result: %d", result)
+	}
+
+	return nil
+}
 
 // FUNCTION: private Function
 // NOTE: Use a native Windows dialog because Wails has not been initialized yet.

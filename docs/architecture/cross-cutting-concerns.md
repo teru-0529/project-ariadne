@@ -35,7 +35,7 @@
 
 - 保存、生成、画面更新など、連続して実行される処理の成功・失敗は、それぞれの責務に応じて扱う。
 - `ariadne.yaml`の保存成功と、DDL・OASなどの生成成功は別の結果として扱う。
-- 保存、再読み込み、Workspace切替を契機とする生成処理は非同期に実行する。
+- 保存、再読み込みを契機とする生成処理は非同期に実行する。
 - Frontendに通知する状態や結果は、利用者が操作の結果を判断できるようにする。
 
 具体的な実行制御、競合時の扱い、通知方法は、対象となるFeatureの設計で定める。
@@ -46,7 +46,7 @@
 
 - アプリケーションの実行環境・設定・状態は、Backend Architectureで定義したAppContextの管理方針に従う。
 - Workspaceのデータは、選択された`ariadne.yaml`を正本とする。
-- Workspace切替時および再読み込み時には、対象Workspaceに対応するデータと状態を扱う。
+- 再読み込み時には、現在のWorkspaceに対応するデータと状態を扱う。
 - Workspace単位の外部変更検知は、Persistence Architectureで定義したHash管理の方針に従う。
 
 設定の保存先や読み書きの具体的な構造はPersistence Architecture、画面の遷移や表示状態はFrontend Architectureおよび各Featureの設計で扱う。

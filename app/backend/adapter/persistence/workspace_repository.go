@@ -72,26 +72,37 @@ func (r *WorkspaceRepository) LoadAriadne() error {
 
 // FUNCTION: Public Method
 func (r *WorkspaceRepository) CreateAriadne() error {
+	path := filepath.Join(r.appContext.GetWorkspacePath(), "ariadne.yaml")
+
+	if _, err := os.Stat(path); err == nil {
+		return appbase.ErrFileAlreadyExists
+	} else if !errors.Is(err, os.ErrNotExist) {
+		return fmt.Errorf("%w: %w", appbase.ErrReadFailure, err)
+	}
+
+	return r.writeInitialAriadne(path)
+}
+
+// FUNCTION: Public Method
+func (r *WorkspaceRepository) ResetAriadne() error {
+	path := filepath.Join(r.appContext.GetWorkspacePath(), "ariadne.yaml")
+
+	return r.writeInitialAriadne(path)
+}
+
+// FUNCTION: Private Method
+func (r *WorkspaceRepository) writeInitialAriadne(path string) error {
 	source := newAriadne()
 	data, err := encodeAriadne(source)
 	if err != nil {
 		return err
 	}
 
-	path := filepath.Join(r.appContext.GetWorkspacePath(), "ariadne.yaml")
-	file, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
-	if err != nil {
-		if errors.Is(err, os.ErrExist) {
-			return fmt.Errorf("%w: %w", appbase.ErrFileAlreadyExists, err)
-		}
-		return fmt.Errorf("%w: %w", appbase.ErrWriteFailure, err)
+	if err := appbase.SafeWrite(path, data); err != nil {
+		return err
 	}
-	_, writeErr := file.Write(data)
-	closeErr := file.Close()
 
-	if err := errors.Join(writeErr, closeErr); err != nil {
-		return fmt.Errorf("%w: %w", appbase.ErrWriteFailure, err)
-	}
+	r.appContext.SetAriadneHash(calculateHash(data))
 
 	return nil
 }

@@ -5,7 +5,7 @@
   // SECTION: Props
   interface Props {
     label: string;
-    variant?: "primary" | "secondary";
+    variant?: "primary" | "secondary" | "danger";
     icon?: LucideIcon;
     iconPosition?: "left" | "top";
     disabled?: boolean;
@@ -30,6 +30,7 @@
   {disabled}
   class:primary={variant === "primary"}
   class:secondary={variant === "secondary"}
+  class:danger={variant === "danger"}
   class:vertical={Icon !== undefined && iconPosition === "top"}
   {onclick}
 >
@@ -56,8 +57,8 @@
     border: 1px solid transparent;
     border-radius: 4px;
 
-    font-size: var(--font-size-12);
-    font-weight: var(--font-weight-medium);
+    font-size: var(--font-size-11);
+    font-weight: var(--font-weight-normal);
     white-space: nowrap;
 
     cursor: pointer;
@@ -69,9 +70,9 @@
 
     gap: var(--spacing-4);
 
-    min-height: 72px;
+    min-height: 64px;
 
-    padding: var(--spacing-8) var(--spacing-16);
+    padding: var(--spacing-4) var(--spacing-16);
   }
 
   /* SECTION: Primary Variant */
@@ -94,6 +95,17 @@
   button.secondary:hover:not(:disabled) {
     background: var(--color-accent-light);
     border-color: var(--color-accent);
+  }
+
+  /* SECTION: Danger Variant */
+  button.danger {
+    color: var(--color-error);
+    background: var(--color-background);
+    border-color: var(--color-error);
+  }
+
+  button.danger:hover:not(:disabled) {
+    background: var(--color-error-light);
   }
 
   /* SECTION: Focus State */
