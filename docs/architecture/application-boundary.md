@@ -45,7 +45,7 @@ Frontendからの呼び出しは、Wails Binding、Wails Boundaryを経由して
 
 Application Serviceは要求に応じた処理を実行し、結果を返す。Frontendは受け取った結果を利用し、画面の状態や表示を制御する。
 
-Wails Boundaryは、Backend内部のエラーをFrontendが解釈できる形式へ変換し、ログを出力する。Backend内部のエラー表現をそのまま公開することは前提としない。
+Backendはエラーの意味を定義し、Wails Boundaryはその意味に基づいてユーザー向けの日本語メッセージへの変換およびログ出力を行う。Backend内部のエラー表現をそのまま公開することは前提としない。
 
 Wails Boundaryは、Application Serviceと同一のAppContextを参照する。
 
