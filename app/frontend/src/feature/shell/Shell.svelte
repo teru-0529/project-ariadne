@@ -38,6 +38,7 @@
   type Feature = "WELCOME" | (typeof navigationItems)[number]["id"];
 
   let currentFeature: Feature = $state("WELCOME");
+  let configManagement = $state<ConfigManagement | undefined>(undefined);
 
   // SECTION: Application Information
   let applicationInfo: ApplicationInfo | null = $state(null);
@@ -175,9 +176,20 @@
       currentFeature = item.id;
     }
   }
+
+  // FUNCTION: Handle key down
+  function handleKeyDown(event: KeyboardEvent): void {
+    if (event.key !== "F6") return;
+
+    if (configManagement === undefined) return;
+
+    event.preventDefault();
+    configManagement.focusSection(event.shiftKey);
+  }
 </script>
 
 <!-- BLOCK: Markup -->
+<svelte:window onkeydown={handleKeyDown} />
 <AriadneShell
   bind:this={ariadneShell}
   {version}
@@ -196,7 +208,7 @@
     <AriadneWelcome />
   {:else if currentFeature === "CONFIG"}
     <!-- SECTION: Config -->
-    <ConfigManagement onError={notifyError} />
+    <ConfigManagement bind:this={configManagement} onError={notifyError} />
   {:else}
     <!-- SECTION: Feature Content -->
     <!-- FUTURE: Render the selected feature content when each feature is implemented. -->

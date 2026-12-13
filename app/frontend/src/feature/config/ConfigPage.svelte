@@ -11,11 +11,21 @@
 
   let { context }: Props = $props();
 
+  // SECTION: State
+  let configView: ConfigView;
+
   // SECTION: Data
   const workspaceConfiguration = $derived(context.getData("workspaceConfiguration"));
+
+  // SECTION: Section Navigation
+
+  // FUNCTION: Focus Section
+  export function focusSection(backward: boolean): void {
+    configView.focusSection(backward);
+  }
 </script>
 
 <!-- BLOCK: Markup -->
 <AriadnePage title="Config">
-  <ConfigView workspacePath={workspaceConfiguration.workspacePath} />
+  <ConfigView bind:this={configView} workspacePath={workspaceConfiguration.workspacePath} />
 </AriadnePage>

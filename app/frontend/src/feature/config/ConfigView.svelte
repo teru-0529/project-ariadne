@@ -13,37 +13,62 @@
   }
 
   let { workspacePath }: Props = $props();
+
+  // SECTION: State
+  let sectionContainer: HTMLDivElement;
+
+  // SECTION: Section Navigation
+
+  // FUNCTION: Focus Section
+  export function focusSection(backward: boolean): void {
+    const sections = Array.from(sectionContainer.querySelectorAll<HTMLElement>(".config-section"));
+
+    if (sections.length === 0) return;
+
+    const currentIndex = sections.findIndex((section) => section.contains(document.activeElement));
+
+    const nextIndex =
+      currentIndex === -1
+        ? backward
+          ? sections.length - 1
+          : 0
+        : (currentIndex + (backward ? -1 : 1) + sections.length) % sections.length;
+
+    sections[nextIndex].querySelector<HTMLElement>("h3")?.focus();
+  }
 </script>
 
 <!-- BLOCK: Markup -->
 <AriadneView>
-  <!-- SECTION: Workspace -->
-  <section class="config-section">
-    <h3>Workspace</h3>
+  <div bind:this={sectionContainer}>
+    <!-- SECTION: Workspace -->
+    <section class="config-section">
+      <h3 tabindex="-1">Workspace</h3>
 
-    <TextField variant="reference" label="Workspace Path" value={workspacePath} />
+      <TextField variant="reference" label="Workspace Path" value={workspacePath} />
 
-    <div class="config-action">
-      <p>
-        Workspaceの設定を解除し、アプリケーションを再起動します。<br />
-        ARIADNEの設計データは削除されません。
-      </p>
-      <AriadneButton label="Workspaceの設定解除" variant="secondary" icon={FolderSync} />
-    </div>
-  </section>
+      <div class="config-action">
+        <p>
+          Workspaceの設定を解除し、アプリケーションを再起動します。<br />
+          ARIADNEの設計データは削除されません。
+        </p>
+        <AriadneButton label="Workspaceの設定解除" variant="secondary" icon={FolderSync} />
+      </div>
+    </section>
 
-  <!-- SECTION: Design Data -->
-  <section class="config-section">
-    <h3>Design Data</h3>
+    <!-- SECTION: Design Data -->
+    <section class="config-section">
+      <h3 tabindex="-1">Design Data</h3>
 
-    <div class="config-action">
-      <p>
-        ARIADNEの設計データを初期化します。<br />
-        現在の設計データは失われます。
-      </p>
-      <AriadneButton label="設計データの初期化" variant="danger" icon={RotateCcw} />
-    </div>
-  </section>
+      <div class="config-action">
+        <p>
+          ARIADNEの設計データを初期化します。<br />
+          現在の設計データは失われます。
+        </p>
+        <AriadneButton label="設計データの初期化" variant="danger" icon={RotateCcw} />
+      </div>
+    </section>
+  </div>
 </AriadneView>
 
 <!-- BLOCK: Style -->
@@ -66,6 +91,12 @@
 
     font-size: var(--font-size-16);
     font-weight: var(--font-weight-semibold);
+  }
+
+  .config-section h3:focus {
+    outline: none;
+    border-bottom-color: #305cba;
+    box-shadow: 0 1px 0 #305cba;
   }
 
   /* SECTION: Config Action */
