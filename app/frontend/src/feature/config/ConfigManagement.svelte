@@ -15,9 +15,6 @@
 
   let { onError }: Props = $props();
 
-  // SECTION: State
-  let configPage = $state<ConfigPage | undefined>(undefined);
-
   // SECTION: Context
   const context = new ConfigContext();
   const screen = $derived(context.getScreen());
@@ -43,13 +40,6 @@
       onError(message);
     }
   }
-
-  // SECTION: Section Navigation
-
-  // FUNCTION: Focus Section
-  export function focusSection(backward: boolean): void {
-    configPage?.focusSection(backward);
-  }
 </script>
 
 <!-- BLOCK: Markup -->
@@ -59,6 +49,6 @@
   {:else if screen.page === ConfigPageId.Welcome}
     <AriadneWelcome />
   {:else if screen.page === ConfigPageId.Config}
-    <ConfigPage bind:this={configPage} {context} />
+    <ConfigPage {context} />
   {/if}
 </AriadneManagement>

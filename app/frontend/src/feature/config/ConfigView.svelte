@@ -20,7 +20,7 @@
   // SECTION: Section Navigation
 
   // FUNCTION: Focus Section
-  export function focusSection(backward: boolean): void {
+  function focusSection(backward: boolean): void {
     const sections = Array.from(sectionContainer.querySelectorAll<HTMLElement>(".config-section"));
 
     if (sections.length === 0) return;
@@ -36,9 +36,18 @@
 
     sections[nextIndex].querySelector<HTMLElement>("h3")?.focus();
   }
+
+  // FUNCTION: Handle key down
+  function handleKeyDown(event: KeyboardEvent): void {
+    if (event.key !== "F6") return;
+
+    event.preventDefault();
+    focusSection(event.shiftKey);
+  }
 </script>
 
 <!-- BLOCK: Markup -->
+<svelte:window onkeydown={handleKeyDown} />
 <AriadneView>
   <div bind:this={sectionContainer}>
     <!-- SECTION: Workspace -->
