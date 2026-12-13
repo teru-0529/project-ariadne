@@ -74,9 +74,11 @@ Persistence Adapterは、永続化対象の状態をインスタンスごとに�
 
 AppContextがPersistence Modelとの変換および設定情報の読み書きを担当する。
 
-設定情報の保存時は、永続化が成功した後にメモリ上の状態へ反映する。
+Workspaceの設定時は、Workspaceの初期化に成功した後に設定情報を保存する。
 
 ## 4. Storage & File Management
+
+`ariadne.yaml`および`configure.yaml`の保存には、共通のSafe Write処理を使用する。
 
 ### Workspace領域
 
