@@ -1,9 +1,16 @@
 package wails
 
 import (
+	"fmt"
+	"os"
+	"os/exec"
+	"strconv"
+	"syscall"
+
 	"github.com/teru-0529/project-ariadne/app/backend/appbase"
 	"github.com/teru-0529/project-ariadne/app/backend/service"
 	"github.com/teru-0529/project-ariadne/app/backend/service/public"
+	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
 // SECTION: Wails Boundary
@@ -61,7 +68,40 @@ func (c *Configure) ResetAriadne() error {
 
 // FUNCTION: Public Method
 func (c *Configure) ResetWorkspace() error {
-	// TODO: Implement Reset Workspace in I11.
+	err := c.configureService.ResetWorkspace()
+	if err != nil {
+		return handleError(c.appContext, err)
+	}
+
+	executable, err := os.Executable()
+	if err != nil {
+		c.handleRestartError(err)
+		return nil
+	}
+
+	pid := os.Getpid()
+
+	cmd := exec.Command(executable, "--restart-from", strconv.Itoa(pid))
+
+	if err := cmd.Start(); err != nil {
+		c.handleRestartError(err)
+		return nil
+	}
+
+	// NOTE: Grant foreground permission to the restarted process.
+	allowSetForegroundWindow := syscall.NewLazyDLL("user32.dll").
+		NewProc("AllowSetForegroundWindow")
+
+	result, _, callErr := allowSetForegroundWindow.Call(
+		uintptr(cmd.Process.Pid),
+	)
+
+	if result == 0 {
+		appbase.Warn(c.appContext, fmt.Sprintf("AllowSetForegroundWindow failed: %v", callErr))
+	}
+
+	application.Get().Quit()
+
 	return nil
 }
 
@@ -109,4 +149,16 @@ func (c *Configure) toInitializationResult(err error) (*public.WorkspaceInitiali
 
 	// NOTE: Unexpected errors are returned as BackendError.
 	return nil, handleError(c.appContext, err)
+}
+
+// FUNCTION: Private Method
+func (c *Configure) handleRestartError(err error) {
+	appbase.Warn(c.appContext, fmt.Sprintf("Application restart failed: %v", err))
+
+	application.Get().Dialog.Error().
+		SetTitle("ARIADNE").
+		SetMessage("アプリケーションを再起動できませんでした。").
+		Show()
+
+	application.Get().Quit()
 }

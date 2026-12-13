@@ -121,6 +121,17 @@ func (s *ConfigureService) ResetAriadne() error {
 }
 
 // FUNCTION: Public Method
+func (s *ConfigureService) ResetWorkspace() error {
+	err := s.appContext.DeleteConfiguration()
+
+	if err == nil {
+		appbase.Info(s.appContext, "Workspace reset: "+s.appContext.GetWorkspacePath())
+	}
+
+	return err
+}
+
+// FUNCTION: Public Method
 func (s *ConfigureService) Log(level string, message string) {
 	appbase.FrontendLog(s.appContext, level, message)
 }

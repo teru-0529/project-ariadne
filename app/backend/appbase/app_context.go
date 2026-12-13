@@ -88,6 +88,17 @@ func (c *AppContext) SaveConfiguration() error {
 }
 
 // FUNCTION: Public Method
+func (c *AppContext) DeleteConfiguration() error {
+	path := filepath.Join(c.userAreaPath, "configure.yaml")
+
+	if err := os.Remove(path); err != nil {
+		return fmt.Errorf("%w: %w", ErrUnexpectedError, err)
+	}
+
+	return nil
+}
+
+// FUNCTION: Public Method
 func (c *AppContext) GetWorkspacePath() string {
 	return c.workspacePath
 }

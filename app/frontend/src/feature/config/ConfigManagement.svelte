@@ -60,9 +60,6 @@
   async function executeResetWorkspace(): Promise<void> {
     try {
       await resetWorkspace();
-
-      // TODO: Remove this alert when application restart is implemented in I11.
-      alert("Reset Workspace completed.");
     } catch (error) {
       const message = await handleError(error);
       onError(message);
