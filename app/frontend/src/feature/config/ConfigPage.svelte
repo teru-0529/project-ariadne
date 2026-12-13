@@ -5,12 +5,13 @@
   import ConfigView from "./ConfigView.svelte";
 
   // SECTION: Props
-  interface Props {
+  type Props = {
     context: ConfigContext;
     onResetAriadne: () => Promise<void>;
-  }
+    onResetWorkspace: () => Promise<void>;
+  };
 
-  let { context, onResetAriadne }: Props = $props();
+  let { context, onResetAriadne, onResetWorkspace }: Props = $props();
 
   // SECTION: Data
   const workspaceConfiguration = $derived(context.getData("workspaceConfiguration"));
@@ -18,5 +19,5 @@
 
 <!-- BLOCK: Markup -->
 <AriadnePage title="Config">
-  <ConfigView workspacePath={workspaceConfiguration.workspacePath} {onResetAriadne} />
+  <ConfigView workspacePath={workspaceConfiguration.workspacePath} {onResetAriadne} {onResetWorkspace} />
 </AriadnePage>

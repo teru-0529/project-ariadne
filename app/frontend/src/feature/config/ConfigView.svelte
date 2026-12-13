@@ -13,9 +13,10 @@
   interface Props {
     workspacePath: string;
     onResetAriadne: () => Promise<void>;
+    onResetWorkspace: () => Promise<void>;
   }
 
-  let { workspacePath, onResetAriadne }: Props = $props();
+  let { workspacePath, onResetAriadne, onResetWorkspace }: Props = $props();
 
   // SECTION: Confirmation Messages
   const workspaceResetMessage =
@@ -61,6 +62,12 @@
     ariadneResetModal.close();
     await onResetAriadne();
   }
+
+  // FUNCTION: Confirm Reset Workspace
+  async function confirmResetWorkspace(): Promise<void> {
+    workspaceResetModal.close();
+    await onResetWorkspace();
+  }
 </script>
 
 <!-- BLOCK: Markup -->
@@ -88,7 +95,7 @@
 
       <AriadneConfirmationModal bind:this={workspaceResetModal} icon={TriangleAlert} message={workspaceResetMessage}>
         {#snippet action()}
-          <AriadneButton label="設定解除" variant="secondary" />
+          <AriadneButton label="設定解除" variant="secondary" onclick={confirmResetWorkspace} />
         {/snippet}
       </AriadneConfirmationModal>
     </section>

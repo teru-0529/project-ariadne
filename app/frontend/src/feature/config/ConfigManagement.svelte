@@ -5,7 +5,7 @@
   import AriadneWelcome from "../../component/common/AriadneWelcome.svelte";
   import AriadneManagement from "../../component/structure/AriadneManagement.svelte";
   import { handleError } from "../../lib/frontendError";
-  import { resetAriadne } from "./ConfigBindings";
+  import { resetAriadne, resetWorkspace } from "./ConfigBindings";
   import { ConfigContext, ConfigPageId, type ConfigScreen } from "./ConfigContext.svelte";
   import ConfigPage from "./ConfigPage.svelte";
 
@@ -55,6 +55,19 @@
       onError(message);
     }
   }
+
+  // FUNCTION: Reset Workspace
+  async function executeResetWorkspace(): Promise<void> {
+    try {
+      await resetWorkspace();
+
+      // TODO: Remove this alert when application restart is implemented in I11.
+      alert("Reset Workspace completed.");
+    } catch (error) {
+      const message = await handleError(error);
+      onError(message);
+    }
+  }
 </script>
 
 <!-- BLOCK: Markup -->
@@ -64,6 +77,6 @@
   {:else if screen.page === ConfigPageId.Welcome}
     <AriadneWelcome />
   {:else if screen.page === ConfigPageId.Config}
-    <ConfigPage {context} onResetAriadne={executeResetAriadne} />
+    <ConfigPage {context} onResetAriadne={executeResetAriadne} onResetWorkspace={executeResetWorkspace} />
   {/if}
 </AriadneManagement>
