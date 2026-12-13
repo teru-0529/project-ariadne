@@ -13,15 +13,14 @@
   interface Props {
     variant: FieldVariant;
     label: string;
-    width: number;
     children: Snippet;
   }
 
-  let { variant, label, width, children }: Props = $props();
+  let { variant, label, children }: Props = $props();
 </script>
 
 <!-- BLOCK: Markup -->
-<div class="field" class:reference={variant === "reference"} style:width="{width}px">
+<div class="field" class:reference={variant === "reference"}>
   <!-- SECTION: Label -->
   <div class="field-label">
     {label}
@@ -32,12 +31,6 @@
   <!-- SECTION: Value -->
   <div class="field-value">
     {@render children()}
-  </div>
-
-  <!-- SECTION: Error -->
-  <!-- NOTE: Reserve space to maintain the same height in reference and edit modes. -->
-  <div class="field-error">
-    <!-- FUTURE: Display the error message. -->
   </div>
 </div>
 
@@ -50,6 +43,9 @@
 
     flex-shrink: 0;
     box-sizing: border-box;
+
+    width: 100%;
+    min-width: 0;
   }
 
   /* SECTION: Label */
@@ -74,12 +70,5 @@
   .reference .field-value {
     background: var(--color-field-reference);
     border-radius: 4px;
-  }
-
-  /* SECTION: Error */
-  .field-error {
-    height: 16px;
-
-    flex-shrink: 0;
   }
 </style>

@@ -8,17 +8,16 @@
     variant: FieldVariant;
     label: string;
     value: string;
-    width: number;
     lines?: number;
   }
 
-  let { variant, label, value, width, lines = 1 }: Props = $props();
+  let { variant, label, value, lines = 1 }: Props = $props();
 
   // FUTURE: Add input handling and validation.
 </script>
 
 <!-- BLOCK: Markup -->
-<AriadneField {variant} {label} {width}>
+<AriadneField {variant} {label}>
   {#if variant === "reference"}
     <div class="text-value" style:--lines={lines}>
       {value}

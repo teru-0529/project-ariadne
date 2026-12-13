@@ -1,5 +1,9 @@
 <!-- BLOCK: Script -->
 <script lang="ts">
+  import FolderSync from "@lucide/svelte/icons/folder-sync";
+  import RotateCcw from "@lucide/svelte/icons/rotate-ccw";
+
+  import AriadneButton from "../../component/common/AriadneButton.svelte";
   import TextField from "../../component/field/TextField.svelte";
   import AriadneView from "../../component/structure/AriadneView.svelte";
 
@@ -17,7 +21,28 @@
   <section class="config-section">
     <h3>Workspace</h3>
 
-    <TextField variant="reference" label="Workspace Path" value={workspacePath} width={850} />
+    <TextField variant="reference" label="Workspace Path" value={workspacePath} />
+
+    <div class="config-action">
+      <p>
+        Workspaceの設定を解除し、アプリケーションを再起動します。<br />
+        ARIADNEの設計データは削除されません。
+      </p>
+      <AriadneButton label="Workspaceの設定解除" variant="secondary" icon={FolderSync} />
+    </div>
+  </section>
+
+  <!-- SECTION: Design Data -->
+  <section class="config-section">
+    <h3>Design Data</h3>
+
+    <div class="config-action">
+      <p>
+        ARIADNEの設計データを初期化します。<br />
+        現在の設計データは失われます。
+      </p>
+      <AriadneButton label="設計データの初期化" variant="danger" icon={RotateCcw} />
+    </div>
   </section>
 </AriadneView>
 
@@ -28,7 +53,8 @@
     display: flex;
     flex-direction: column;
 
-    gap: var(--spacing-16);
+    width: 850px;
+    gap: var(--spacing-8);
   }
 
   .config-section h3 {
@@ -40,5 +66,26 @@
 
     font-size: var(--font-size-16);
     font-weight: var(--font-weight-semibold);
+  }
+
+  /* SECTION: Config Action */
+  .config-action {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: var(--spacing-16);
+  }
+
+  .config-action p {
+    margin: 0;
+
+    color: var(--color-text-muted);
+
+    font-size: var(--font-size-10);
+  }
+
+  .config-section + .config-section {
+    margin-top: var(--spacing-32);
   }
 </style>

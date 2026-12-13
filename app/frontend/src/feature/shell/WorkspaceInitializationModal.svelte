@@ -227,7 +227,7 @@
   /* SECTION: Content */
   .modal-content {
     display: grid;
-    grid-template-rows: 18px 36px 72px;
+    grid-template-rows: 18px 36px 64px;
 
     gap: var(--spacing-12);
 
@@ -240,6 +240,8 @@
 
   .setup-guidance {
     padding-left: var(--spacing-8);
+
+    font-size: var(--font-size-10);
   }
 
   /* SECTION: Warning Message */
@@ -254,7 +256,7 @@
   /* SECTION: Workspace Actions */
   .workspace-actions {
     display: grid;
-    grid-template-columns: repeat(2, 160px);
+    grid-template-columns: repeat(2, 144px);
     justify-content: center;
 
     gap: var(--spacing-12);
@@ -273,6 +275,8 @@
 
   .error-guidance p {
     color: var(--color-text);
+
+    font-size: var(--font-size-10);
   }
 
   /* SECTION: Footer */
