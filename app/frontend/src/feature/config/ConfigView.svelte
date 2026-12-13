@@ -12,9 +12,10 @@
   // SECTION: Props
   interface Props {
     workspacePath: string;
+    onResetAriadne: () => Promise<void>;
   }
 
-  let { workspacePath }: Props = $props();
+  let { workspacePath, onResetAriadne }: Props = $props();
 
   // SECTION: Confirmation Messages
   const workspaceResetMessage =
@@ -51,6 +52,14 @@
 
     event.preventDefault();
     focusSection(event.shiftKey);
+  }
+
+  // SECTION: Events
+
+  // FUNCTION: Confirm Reset Ariadne
+  async function confirmResetAriadne(): Promise<void> {
+    ariadneResetModal.close();
+    await onResetAriadne();
   }
 </script>
 
@@ -107,7 +116,7 @@
         message={`設計データを初期化しますか？\n現在の設計データは失われます。\n\n${workspacePath}\\ariadne.yaml`}
       >
         {#snippet action()}
-          <AriadneButton label="初期化" variant="danger" />
+          <AriadneButton label="初期化" variant="danger" onclick={confirmResetAriadne} />
         {/snippet}
       </AriadneConfirmationModal>
     </section>

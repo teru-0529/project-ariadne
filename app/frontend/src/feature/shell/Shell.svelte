@@ -160,10 +160,9 @@
   }
 
   // FUNCTION: Notify success
-  // FUTURE: Enable when success notifications are required.
-  // function notifySuccess(message: string): void {
-  //   ariadneShell.notifySuccess(message);
-  // }
+  function notifySuccess(message: string): void {
+    ariadneShell.notifySuccess(message);
+  }
 
   // SECTION: Events
 
@@ -196,7 +195,7 @@
     <AriadneWelcome />
   {:else if currentFeature === "CONFIG"}
     <!-- SECTION: Config -->
-    <ConfigManagement onError={notifyError} />
+    <ConfigManagement onSuccess={notifySuccess} onError={notifyError} />
   {:else}
     <!-- SECTION: Feature Content -->
     <!-- FUTURE: Render the selected feature content when each feature is implemented. -->

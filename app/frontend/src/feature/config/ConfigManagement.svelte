@@ -5,15 +5,17 @@
   import AriadneWelcome from "../../component/common/AriadneWelcome.svelte";
   import AriadneManagement from "../../component/structure/AriadneManagement.svelte";
   import { handleError } from "../../lib/frontendError";
+  import { resetAriadne } from "./ConfigBindings";
   import { ConfigContext, ConfigPageId, type ConfigScreen } from "./ConfigContext.svelte";
   import ConfigPage from "./ConfigPage.svelte";
 
   // SECTION: Props
   type Props = {
+    onSuccess: (message: string) => void;
     onError: (message: string) => void;
   };
 
-  let { onError }: Props = $props();
+  let { onSuccess, onError }: Props = $props();
 
   // SECTION: Context
   const context = new ConfigContext();
@@ -40,6 +42,19 @@
       onError(message);
     }
   }
+
+  // SECTION: Operations
+
+  // FUNCTION: Reset Ariadne
+  async function executeResetAriadne(): Promise<void> {
+    try {
+      await resetAriadne();
+      onSuccess("設計データを初期化しました。");
+    } catch (error) {
+      const message = await handleError(error);
+      onError(message);
+    }
+  }
 </script>
 
 <!-- BLOCK: Markup -->
@@ -49,6 +64,6 @@
   {:else if screen.page === ConfigPageId.Welcome}
     <AriadneWelcome />
   {:else if screen.page === ConfigPageId.Config}
-    <ConfigPage {context} />
+    <ConfigPage {context} onResetAriadne={executeResetAriadne} />
   {/if}
 </AriadneManagement>

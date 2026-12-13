@@ -7,9 +7,10 @@
   // SECTION: Props
   interface Props {
     context: ConfigContext;
+    onResetAriadne: () => Promise<void>;
   }
 
-  let { context }: Props = $props();
+  let { context, onResetAriadne }: Props = $props();
 
   // SECTION: Data
   const workspaceConfiguration = $derived(context.getData("workspaceConfiguration"));
@@ -17,5 +18,5 @@
 
 <!-- BLOCK: Markup -->
 <AriadnePage title="Config">
-  <ConfigView workspacePath={workspaceConfiguration.workspacePath} />
+  <ConfigView workspacePath={workspaceConfiguration.workspacePath} {onResetAriadne} />
 </AriadnePage>
