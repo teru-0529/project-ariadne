@@ -83,6 +83,13 @@ func (r *WorkspaceRepository) CreateAriadne() error {
 	return r.writeInitialAriadne(path)
 }
 
+// FUNCTION: Public Method
+func (r *WorkspaceRepository) ResetAriadne() error {
+	path := filepath.Join(r.appContext.GetWorkspacePath(), "ariadne.yaml")
+
+	return r.writeInitialAriadne(path)
+}
+
 // FUNCTION: Private Method
 func (r *WorkspaceRepository) writeInitialAriadne(path string) error {
 	source := newAriadne()

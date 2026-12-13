@@ -110,6 +110,17 @@ func (s *ConfigureService) OpenWorkspace(ariadneFilePath string) error {
 }
 
 // FUNCTION: Public Method
+func (s *ConfigureService) ResetAriadne() error {
+	err := s.workspaceRepository.ResetAriadne()
+
+	if err == nil {
+		appbase.Info(s.appContext, "Design data reset: "+s.appContext.GetWorkspacePath())
+	}
+
+	return err
+}
+
+// FUNCTION: Public Method
 func (s *ConfigureService) Log(level string, message string) {
 	appbase.FrontendLog(s.appContext, level, message)
 }

@@ -1,4 +1,12 @@
 title: ARIADNE
 schemaVersion: 0
 elements: {}
-services: []
+services:
+  - id: received-order
+    name: 受注管理
+    db: {}
+    api: {}
+  - id: task
+    name: タスク管理
+    db: {}
+    api: {}

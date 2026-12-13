@@ -28,6 +28,11 @@ func (c *Configure) GetApplicationInfo() *public.ApplicationInfo {
 }
 
 // FUNCTION: Public Method
+func (c *Configure) GetWorkspaceConfiguration() *public.WorkspaceConfiguration {
+	return c.configureService.GetWorkspaceConfiguration()
+}
+
+// FUNCTION: Public Method
 func (c *Configure) InitializeWorkspace() (*public.WorkspaceInitializationResult, error) {
 	err := c.configureService.InitializeWorkspace()
 	return c.toInitializationResult(err)
@@ -46,13 +51,11 @@ func (c *Configure) OpenWorkspace(ariadneFilePath string) (*public.WorkspaceInit
 }
 
 // FUNCTION: Public Method
-func (c *Configure) GetWorkspaceConfiguration() *public.WorkspaceConfiguration {
-	return c.configureService.GetWorkspaceConfiguration()
-}
-
-// FUNCTION: Public Method
 func (c *Configure) ResetAriadne() error {
-	// TODO: Implement Reset Ariadne in I10.
+	err := c.configureService.ResetAriadne()
+	if err != nil {
+		return handleError(c.appContext, err)
+	}
 	return nil
 }
 
