@@ -51,6 +51,18 @@ func (c *Configure) GetWorkspaceConfiguration() *public.WorkspaceConfiguration {
 }
 
 // FUNCTION: Public Method
+func (c *Configure) ResetAriadne() error {
+	// TODO: Implement Reset Ariadne in I10.
+	return nil
+}
+
+// FUNCTION: Public Method
+func (c *Configure) ResetWorkspace() error {
+	// TODO: Implement Reset Workspace in I11.
+	return nil
+}
+
+// FUNCTION: Public Method
 func (c *Configure) Log(level string, message string) {
 	c.configureService.Log(level, message)
 }

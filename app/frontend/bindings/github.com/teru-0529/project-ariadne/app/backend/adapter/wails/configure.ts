@@ -55,3 +55,17 @@ export function Log(level: string, message: string): $CancellablePromise<void> {
 export function OpenWorkspace(ariadneFilePath: string): $CancellablePromise<public$0.WorkspaceInitializationResult | null> {
     return $Call.ByID(3886487019, ariadneFilePath);
 }
+
+/**
+ * FUNCTION: Public Method
+ */
+export function ResetAriadne(): $CancellablePromise<void> {
+    return $Call.ByID(1111664721);
+}
+
+/**
+ * FUNCTION: Public Method
+ */
+export function ResetWorkspace(): $CancellablePromise<void> {
+    return $Call.ByID(2899226102);
+}
