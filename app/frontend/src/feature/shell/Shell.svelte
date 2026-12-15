@@ -43,11 +43,6 @@
 
   let currentFeature: Feature = $state("WELCOME");
 
-  // SECTION: Application Information
-  let isDev = $derived(applicationInfo.isDev());
-  let version = $derived(applicationInfo.getVersion());
-  let copyright = $derived(applicationInfo.getCopyright());
-
   // SECTION: Initialization
 
   type InitializationStatus = "Starting" | "Configuring" | "Ready";
@@ -151,9 +146,7 @@
 <!-- BLOCK: Markup -->
 <AriadneShell
   bind:this={ariadneShell}
-  {version}
-  {copyright}
-  {isDev}
+  {applicationInfo}
   showPrimaryNavigation={initializationStatus === "Ready"}
   versionPopupEnabled={initializationStatus === "Ready"}
   {navigationItems}

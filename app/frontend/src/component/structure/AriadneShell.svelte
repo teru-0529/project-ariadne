@@ -3,7 +3,7 @@
   import { Wrench } from "@lucide/svelte";
   import type { Snippet } from "svelte";
 
-  import type { Version } from "../../lib/model/applicationInfo";
+  import type { ApplicationInfo } from "../../lib/model/applicationInfo";
   import AriadnePopup from "../common/AriadnePopup.svelte";
   import AriadnePrimaryNavigation from "../common/AriadnePrimaryNavigation.svelte";
   import AriadneToast, { type ToastType } from "../common/AriadneToast.svelte";
@@ -11,9 +11,7 @@
   // SECTION: Props
   interface Props {
     children: Snippet;
-    version: Version | null;
-    copyright: string;
-    isDev: boolean;
+    applicationInfo: ApplicationInfo;
     showPrimaryNavigation: boolean;
     versionPopupEnabled: boolean;
     navigationItems: readonly { id: string; label: string }[];
@@ -23,15 +21,18 @@
 
   let {
     children,
-    version,
-    copyright,
-    isDev,
+    applicationInfo,
     showPrimaryNavigation,
     versionPopupEnabled,
     navigationItems,
     currentFeature,
     onFeatureSelect,
   }: Props = $props();
+
+  // SECTION: Application Information
+  let isDev = $derived(applicationInfo.isDev());
+  let version = $derived(applicationInfo.getVersion());
+  let copyright = $derived(applicationInfo.getCopyright());
 
   // SECTION: Notification
   type ToastState = {
@@ -91,43 +92,41 @@
   <footer>
     <div class="copyright">{copyright}</div>
 
-    {#if version !== null}
-      <div class="version">
-        {#if isDev}
-          <span class="dev-badge">
-            <Wrench size={10} />
-            DEV
-          </span>
-        {/if}
+    <div class="version">
+      {#if isDev}
+        <span class="dev-badge">
+          <Wrench size={10} />
+          DEV
+        </span>
+      {/if}
 
-        {#if versionPopupEnabled}
-          <AriadnePopup>
-            {#snippet trigger(togglePopup)}
-              <button type="button" class="version-badge" onclick={togglePopup}>v{version.appVersion}</button>
-            {/snippet}
+      {#if versionPopupEnabled}
+        <AriadnePopup>
+          {#snippet trigger(togglePopup)}
+            <button type="button" class="version-badge" onclick={togglePopup}>v{version.appVersion}</button>
+          {/snippet}
 
-            {#snippet content()}
-              <div class="version-information">
-                <h2>Version Information</h2>
+          {#snippet content()}
+            <div class="version-information">
+              <h2>Version Information</h2>
 
-                <dl>
-                  <dt>App Version</dt>
-                  <dd>{version.appVersion}</dd>
+              <dl>
+                <dt>App Version</dt>
+                <dd>{version.appVersion}</dd>
 
-                  <dt>Release Date</dt>
-                  <dd>{version.releaseDate}</dd>
+                <dt>Release Date</dt>
+                <dd>{version.releaseDate}</dd>
 
-                  <dt>Schema Version</dt>
-                  <dd>{version.schemaVersion}</dd>
-                </dl>
-              </div>
-            {/snippet}
-          </AriadnePopup>
-        {:else}
-          <span class="version-badge">v{version.appVersion}</span>
-        {/if}
-      </div>
-    {/if}
+                <dt>Schema Version</dt>
+                <dd>{version.schemaVersion}</dd>
+              </dl>
+            </div>
+          {/snippet}
+        </AriadnePopup>
+      {:else}
+        <span class="version-badge">v{version.appVersion}</span>
+      {/if}
+    </div>
   </footer>
 
   <!-- SECTION: Notification -->
