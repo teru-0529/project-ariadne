@@ -16,7 +16,6 @@
   import AriadneWelcome from "../../component/common/AriadneWelcome.svelte";
   import AriadneShell from "../../component/structure/AriadneShell.svelte";
   import { handleError } from "../../lib/frontendError";
-  import * as logging from "../../lib/logging";
   import type { ApplicationInfo } from "../../lib/model/applicationInfo";
   import { requireValue } from "../../lib/requireValue";
   import { ApplicationInfoStore } from "../../lib/store/applicationInfoStore";
@@ -71,6 +70,13 @@
   async function initializeApplication(): Promise<void> {
     try {
       await loadApplicationInfo();
+    } catch (error) {
+      await handleError(error);
+      await exitApplication();
+      return;
+    }
+
+    try {
       const result = requireValue(await InitializeWorkspace());
       handleInitializationResult(result);
     } catch (error) {
@@ -132,18 +138,8 @@
 
   // FUNCTION: Load application information
   async function loadApplicationInfo(): Promise<void> {
-    try {
-      const store = await ApplicationInfoStore.create();
-      applicationInfo = store.getData();
-    } catch (error) {
-      if (error instanceof Error) {
-        await logging.warn(error.message);
-      } else {
-        await logging.warn("Unexpected non-Error value received.");
-      }
-
-      applicationInfo = null;
-    }
+    const store = await ApplicationInfoStore.create();
+    applicationInfo = store.getData();
   }
 
   // SECTION: Notification
