@@ -10,7 +10,6 @@
     OpenWorkspace,
   } from "../../../bindings/github.com/teru-0529/project-ariadne/app/backend/adapter/wails/configure";
   import {
-    type ApplicationInfo,
     type WorkspaceInitializationResult,
     WorkspaceInitializationStatus,
   } from "../../../bindings/github.com/teru-0529/project-ariadne/app/backend/service/public/models";
@@ -19,7 +18,7 @@
   import AriadneShell from "../../component/structure/AriadneShell.svelte";
   import { handleError } from "../../lib/frontendError";
   import * as logging from "../../lib/logging";
-  import { Version } from "../../lib/model/version";
+  import { ApplicationInfo } from "../../lib/model/applicationInfo";
   import { requireValue } from "../../lib/requireValue";
   import ConfigManagement from "../config/ConfigManagement.svelte";
   import WorkspaceInitializationModal from "./WorkspaceInitializationModal.svelte";
@@ -43,21 +42,15 @@
   let applicationInfo: ApplicationInfo | null = $state(null);
 
   let isDev = $derived.by(() => {
-    return applicationInfo?.Environment === "Dev";
+    return applicationInfo?.isDev() ?? false;
   });
 
   let version = $derived.by(() => {
-    if (applicationInfo === null) {
-      return null;
-    }
-    return new Version(applicationInfo.AppVersion, applicationInfo.ReleaseDate, applicationInfo.SchemaVersion);
+    return applicationInfo?.getVersion() ?? null;
   });
 
   let copyright = $derived.by(() => {
-    const startYear = "2026";
-    const releaseYear = applicationInfo?.ReleaseDate.slice(0, 4) ?? startYear;
-    const years = releaseYear === startYear ? startYear : `${startYear}-${releaseYear}`;
-    return `© ${years} PROJECT ARIADNE`;
+    return applicationInfo?.getCopyright() ?? "© 2026 PROJECT ARIADNE";
   });
 
   // SECTION: Initialization
@@ -140,7 +133,13 @@
   // FUNCTION: Load application information
   async function loadApplicationInfo(): Promise<void> {
     try {
-      applicationInfo = await GetApplicationInfo();
+      const result = requireValue(await GetApplicationInfo());
+      applicationInfo = new ApplicationInfo(
+        result.AppVersion,
+        result.ReleaseDate,
+        result.SchemaVersion,
+        result.Environment,
+      );
     } catch (error) {
       if (error instanceof Error) {
         await logging.warn(error.message);

@@ -3,7 +3,7 @@
   import { Wrench } from "@lucide/svelte";
   import type { Snippet } from "svelte";
 
-  import type { Version } from "../../lib/model/version";
+  import type { Version } from "../../lib/model/applicationInfo";
   import AriadnePopup from "../common/AriadnePopup.svelte";
   import AriadnePrimaryNavigation from "../common/AriadnePrimaryNavigation.svelte";
   import AriadneToast, { type ToastType } from "../common/AriadneToast.svelte";
