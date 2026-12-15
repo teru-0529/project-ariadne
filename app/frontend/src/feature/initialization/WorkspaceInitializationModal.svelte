@@ -20,15 +20,60 @@
 
   let { message, setupEnabled, onCreate, onOpen, onExit, onError }: Props = $props();
 
-  // SECTION: State
-  let isOperationEnabled = $state(true);
-
-  // SECTION: Lifecycle
+  // SECTION: Modal
   let dialog: HTMLDialogElement;
+  let isOperationEnabled = $state(true);
 
   onMount(() => {
     dialog.showModal();
   });
+
+  // FUNCTION: Create workspace
+  async function handleCreate(): Promise<void> {
+    isOperationEnabled = false;
+
+    try {
+      const path = await selectWorkspaceDirectory();
+
+      if (path !== "") {
+        await onCreate(path);
+      }
+    } catch (error) {
+      await onError(error);
+    } finally {
+      isOperationEnabled = true;
+    }
+  }
+
+  // FUNCTION: Open workspace
+  async function handleOpen(): Promise<void> {
+    isOperationEnabled = false;
+
+    try {
+      const path = await selectWorkspaceFile();
+
+      if (path !== "") {
+        await onOpen(path);
+      }
+    } catch (error) {
+      await onError(error);
+    } finally {
+      isOperationEnabled = true;
+    }
+  }
+
+  // FUNCTION: Exit application
+  async function handleExit(): Promise<void> {
+    isOperationEnabled = false;
+
+    try {
+      await onExit();
+    } catch (error) {
+      await onError(error);
+    } finally {
+      isOperationEnabled = true;
+    }
+  }
 
   // SECTION: OS Dialog
 
@@ -76,55 +121,6 @@
         },
       ],
     });
-  }
-
-  // SECTION: Events
-
-  // FUNCTION: Create workspace
-  async function handleCreate(): Promise<void> {
-    isOperationEnabled = false;
-
-    try {
-      const path = await selectWorkspaceDirectory();
-
-      if (path !== "") {
-        await onCreate(path);
-      }
-    } catch (error) {
-      await onError(error);
-    } finally {
-      isOperationEnabled = true;
-    }
-  }
-
-  // FUNCTION: Open workspace
-  async function handleOpen(): Promise<void> {
-    isOperationEnabled = false;
-
-    try {
-      const path = await selectWorkspaceFile();
-
-      if (path !== "") {
-        await onOpen(path);
-      }
-    } catch (error) {
-      await onError(error);
-    } finally {
-      isOperationEnabled = true;
-    }
-  }
-
-  // FUNCTION: Exit application
-  async function handleExit(): Promise<void> {
-    isOperationEnabled = false;
-
-    try {
-      await onExit();
-    } catch (error) {
-      await onError(error);
-    } finally {
-      isOperationEnabled = true;
-    }
   }
 </script>
 

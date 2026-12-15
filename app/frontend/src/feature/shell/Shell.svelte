@@ -1,25 +1,9 @@
 <!-- BLOCK: Script -->
 <script lang="ts">
-  import { Application } from "@wailsio/runtime";
-  import { onMount } from "svelte";
-
-  import {
-    CreateWorkspace,
-    InitializeWorkspace,
-    OpenWorkspace,
-  } from "../../../bindings/github.com/teru-0529/project-ariadne/app/backend/adapter/wails/configure";
-  import {
-    type WorkspaceInitializationResult,
-    WorkspaceInitializationStatus,
-  } from "../../../bindings/github.com/teru-0529/project-ariadne/app/backend/service/public/models";
-
-  import AriadneWelcome from "../../component/common/AriadneWelcome.svelte";
   import AriadneShell from "../../component/structure/AriadneShell.svelte";
-  import { handleError } from "../../lib/frontendError";
   import type { ApplicationInfo } from "../../lib/model/applicationInfo";
-  import { requireValue } from "../../lib/requireValue";
   import ConfigManagement from "../config/ConfigManagement.svelte";
-  import WorkspaceInitializationModal from "./WorkspaceInitializationModal.svelte";
+  import InitializationManagement from "../initialization/InitializationManagement.svelte";
 
   // SECTION: Props
   interface Props {
@@ -28,8 +12,13 @@
 
   let { applicationInfo }: Props = $props();
 
-  // SECTION: Shell
-  let ariadneShell: AriadneShell;
+  // SECTION: Initialization
+  let isReady = $state(false);
+
+  // FUNCTION: Handle initialization completion
+  function handleReady(): void {
+    isReady = true;
+  }
 
   // SECTION: Feature
   const navigationItems = [
@@ -39,87 +28,22 @@
     { id: "CONFIG", label: "Config" },
   ] as const;
 
-  type Feature = "WELCOME" | (typeof navigationItems)[number]["id"];
+  // TYPE:
+  type Feature = "INITIALIZATION" | (typeof navigationItems)[number]["id"];
 
-  let currentFeature: Feature = $state("WELCOME");
+  let currentFeature: Feature = $state("INITIALIZATION");
 
-  // SECTION: Initialization
+  // FUNCTION: Select feature
+  function selectFeature(id: string): void {
+    const item = navigationItems.find((item) => item.id === id);
 
-  type InitializationStatus = "Starting" | "Configuring" | "Ready";
-
-  let initializationStatus: InitializationStatus = $state("Starting");
-  let initializationMessage = $state("");
-  let setupEnabled = $state(false);
-
-  // SECTION: Lifecycle
-
-  onMount(() => {
-    void initializeApplication();
-  });
-
-  // FUNCTION: Initialize application
-  async function initializeApplication(): Promise<void> {
-    try {
-      const result = requireValue(await InitializeWorkspace());
-      handleInitializationResult(result);
-    } catch (error) {
-      await handleInitializationError(error);
+    if (item !== undefined) {
+      currentFeature = item.id;
     }
-  }
-
-  // FUNCTION: Create workspace
-  async function createWorkspace(path: string): Promise<void> {
-    try {
-      const result = requireValue(await CreateWorkspace(path));
-      handleInitializationResult(result);
-    } catch (error) {
-      await handleInitializationError(error);
-    }
-  }
-
-  // FUNCTION: Open workspace
-  async function openWorkspace(path: string): Promise<void> {
-    try {
-      const result = requireValue(await OpenWorkspace(path));
-      handleInitializationResult(result);
-    } catch (error) {
-      await handleInitializationError(error);
-    }
-  }
-
-  // FUNCTION: Handle initialization result
-  function handleInitializationResult(result: WorkspaceInitializationResult): void {
-    switch (result.Status) {
-      case WorkspaceInitializationStatus.Ready:
-        initializationStatus = "Ready";
-        return;
-
-      case WorkspaceInitializationStatus.SetupRequired:
-        initializationMessage = result.Message;
-        setupEnabled = true;
-        initializationStatus = "Configuring";
-        return;
-
-      default:
-        throw new Error("Invalid workspace initialization status.");
-    }
-  }
-
-  // FUNCTION: Handle initialization error
-  async function handleInitializationError(error: unknown): Promise<void> {
-    await handleError(error);
-
-    initializationMessage = "";
-    setupEnabled = false;
-    initializationStatus = "Configuring";
-  }
-
-  // FUNCTION: Exit application
-  async function exitApplication(): Promise<void> {
-    await Application.Quit();
   }
 
   // SECTION: Notification
+  let ariadneShell: AriadneShell;
 
   // FUNCTION: Notify error
   function notifyError(message: string): void {
@@ -130,33 +54,20 @@
   function notifySuccess(message: string): void {
     ariadneShell.notifySuccess(message);
   }
-
-  // SECTION: Events
-
-  // FUNCTION: Select feature
-  function selectFeature(id: string): void {
-    const item = navigationItems.find((item) => item.id === id);
-
-    if (item !== undefined) {
-      currentFeature = item.id;
-    }
-  }
 </script>
 
 <!-- BLOCK: Markup -->
 <AriadneShell
   bind:this={ariadneShell}
   {applicationInfo}
-  isReady={initializationStatus === "Ready"}
+  {isReady}
   {navigationItems}
   {currentFeature}
   onFeatureSelect={selectFeature}
 >
-  {#if initializationStatus !== "Ready"}
-    <!-- SECTION: Initializing -->
-  {:else if currentFeature === "WELCOME"}
-    <!-- SECTION: Welcome -->
-    <AriadneWelcome />
+  {#if currentFeature === "INITIALIZATION"}
+    <!-- SECTION: Initialization -->
+    <InitializationManagement onReady={handleReady} />
   {:else if currentFeature === "CONFIG"}
     <!-- SECTION: Config -->
     <ConfigManagement onSuccess={notifySuccess} onError={notifyError} />
@@ -166,15 +77,3 @@
     {currentFeature}
   {/if}
 </AriadneShell>
-
-<!-- SECTION: Workspace Initialization Modal -->
-{#if initializationStatus === "Configuring"}
-  <WorkspaceInitializationModal
-    message={initializationMessage}
-    {setupEnabled}
-    onCreate={createWorkspace}
-    onOpen={openWorkspace}
-    onExit={exitApplication}
-    onError={handleInitializationError}
-  />
-{/if}

@@ -17,11 +17,9 @@
 
   let { onSuccess, onError }: Props = $props();
 
-  // SECTION: Context
+  // SECTION: Navigation
   const context = new ConfigContext();
   const screen = $derived(context.getScreen());
-
-  // SECTION: Lifecycle
   let isInitialized = $state(false);
 
   onMount(() => {
@@ -29,8 +27,6 @@
       isInitialized = true;
     });
   });
-
-  // SECTION: Navigation
 
   // FUNCTION: Navigate
   async function navigate(request: ConfigScreen): Promise<void> {
