@@ -17,11 +17,16 @@ Frontendは、Business Modelが表現する業務概念に基づく表示・操�
 
 | 構成要素 | 責務 |
 | --- | --- |
-| `App` | アプリケーションの起点 |
-| `Shell` | 起動時の初期化制御、Feature選択、Feature間の離脱調整、通知要求の中継などのアプリケーション全体の制御 |
-| `AriadneShell` | アプリケーション共通の表示構造、通知内容と表示状態の管理 |
+| Frontend Entry Point | アプリケーション固有情報の取得、Appの生成 |
+| `App` | アプリケーションのルートコンポーネント |
+| `Shell` | Feature選択、Feature間の離脱調整、初期化完了状態の管理、通知要求の中継などのアプリケーション全体の制御 |
+| `AriadneShell` | アプリケーション共通の表示構造、アプリケーション固有情報の表示、通知内容と表示状態の管理 |
 
 <!-- prettier-ignore-end -->
+
+Workspace初期化は独立したInitialization Featureが担う。Initialization Featureは起動時のFeatureとして扱い、Primary Navigationの選択肢には含めない。
+
+ShellはInitialization Featureから初期化完了の通知を受け、アプリケーション共通UIの利用可能状態をAriadneShellに伝える。
 
 ### Management / Page / Entry・ListTable・View / Field
 
@@ -95,9 +100,11 @@ Fieldには、`TextField`などの汎用Fieldと、`TaskStatusField`などのFea
 
 ### Frontend Domain Model
 
-Frontend Domain Modelは、Backendから取得した情報をFrontend側の業務概念として表す。Wails生成モデルとFrontend内部の業務モデルを分離し、Wails生成モデルからの変換はFrontend Domain Model側に閉じ込める。
+Frontend Domain Modelは、Backendから取得した情報をFrontend側の業務概念として表す。
 
-Frontend Domain ModelはStoreが保持する取得データの変更に追従する。具体的な型、生成方法、リアクティブな連携方法は各Featureの設計で実施する。
+Frontend Domain ModelはWails生成モデルに依存せず、Wails生成モデルからの変換はStoreが担う。
+
+Frontend Domain Modelは取得時点のデータを表現し、業務概念に基づく情報の導出や判定を担う。
 
 命名規則は`<業務概念>`とし、`Task`、`Element`、`Table`など、業務概念そのものを名前とする。`Model`接尾辞は付けない。
 
@@ -138,11 +145,13 @@ Contextは、現在の画面状態（active）と遷移先の準備状態（prep
 
 ### Store
 
-Storeは業務概念を単位として構成し、Backendからのデータ取得と取得結果の保持を担う。Prototypeの非同期Factoryによる生成方式を継続し、Storeをリアクティブ化して取得データの変更をFrontend Domain Modelに反映できるようにする。
+Storeは業務概念を単位として構成し、Backendからのデータ取得、Frontend Domain Modelへの変換、取得結果の保持を担う。
+
+Storeは非同期Factoryによって生成し、取得時点のデータを保持する。
+
+Feature内では、ContextがNavigationによって必要なStoreを生成し、ScreenとStoreを一体として切り替える。
 
 ただし、**すべての画面にStoreを必須とはしない**。Backend取得データを前提としない新規作成画面などでは、画面の性質に応じてStoreの要否を判断する。
-
-Shellが取得する情報であり、データの共有や更新管理を必要としない特殊なケースでは、設計上の合意に基づき、例外としてStoreを介さずに取得・保持することを認める。
 
 ### 状態の所有者
 
@@ -167,18 +176,19 @@ Frontend Domain Modelは取得データを業務概念として表現し、入�
 ### Backend取得から初期表示まで
 
 1. StoreがWails Bindingを直接呼び出し、Backendからデータを取得する。
-2. Frontend Domain ModelがWails生成モデルからFrontend側の業務モデルへの変換を担う。
+2. StoreがWails生成モデルからFrontend Domain Modelへの変換を行う。
 3. Storeが変換後のFrontend Domain Modelを保持する。
-4. PageやEntryはFrontend側の業務モデルに基づいて表示・操作する。
+4. PageやEntryはFrontend Domain Modelに基づいて表示・操作する。
 
-### 登録・更新
+### Backend操作
 
-1. Pageが入力モデルを参照し、登録・更新要求を準備する。
-2. Managementが要求を受け取り、Backendへの書込みを実行する。
-3. Backend呼出しは専用のBinding TSを経由する。
-4. Managementが結果に応じて画面更新を制御する。
+Backendへの処理要求は、専用のBindingsを経由して実行する。
 
-画面固有の入力内容の組み立てと、Feature内の書込み実行・画面更新を分離する。
+BindingsはBackend公開関数の呼び出しと、必要に応じた処理結果のFrontend独自の型への変換を担う。
+
+Managementは処理結果に応じた状態変更や画面更新を制御する。
+
+登録・更新においては、Pageが入力モデルを参照して要求を準備し、Managementが実行を制御する。
 
 ## 6. Navigation & Lifecycle
 
