@@ -12,22 +12,13 @@
   interface Props {
     children: Snippet;
     applicationInfo: ApplicationInfo;
-    showPrimaryNavigation: boolean;
-    versionPopupEnabled: boolean;
+    isReady: boolean;
     navigationItems: readonly { id: string; label: string }[];
     currentFeature: string;
     onFeatureSelect: (id: string) => void;
   }
 
-  let {
-    children,
-    applicationInfo,
-    showPrimaryNavigation,
-    versionPopupEnabled,
-    navigationItems,
-    currentFeature,
-    onFeatureSelect,
-  }: Props = $props();
+  let { children, applicationInfo, isReady, navigationItems, currentFeature, onFeatureSelect }: Props = $props();
 
   // SECTION: Application Information
   let isDev = $derived(applicationInfo.isDev());
@@ -78,7 +69,7 @@
       </div>
     </div>
 
-    {#if showPrimaryNavigation}
+    {#if isReady}
       <AriadnePrimaryNavigation items={navigationItems} current={currentFeature} onSelect={onFeatureSelect} />
     {/if}
   </header>
@@ -100,7 +91,7 @@
         </span>
       {/if}
 
-      {#if versionPopupEnabled}
+      {#if isReady}
         <AriadnePopup>
           {#snippet trigger(togglePopup)}
             <button type="button" class="version-badge" onclick={togglePopup}>v{version.appVersion}</button>

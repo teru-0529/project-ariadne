@@ -147,8 +147,7 @@
 <AriadneShell
   bind:this={ariadneShell}
   {applicationInfo}
-  showPrimaryNavigation={initializationStatus === "Ready"}
-  versionPopupEnabled={initializationStatus === "Ready"}
+  isReady={initializationStatus === "Ready"}
   {navigationItems}
   {currentFeature}
   onFeatureSelect={selectFeature}
