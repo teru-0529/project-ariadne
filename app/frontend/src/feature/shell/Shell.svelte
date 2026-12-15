@@ -18,9 +18,15 @@
   import { handleError } from "../../lib/frontendError";
   import type { ApplicationInfo } from "../../lib/model/applicationInfo";
   import { requireValue } from "../../lib/requireValue";
-  import { ApplicationInfoStore } from "../../lib/store/applicationInfoStore";
   import ConfigManagement from "../config/ConfigManagement.svelte";
   import WorkspaceInitializationModal from "./WorkspaceInitializationModal.svelte";
+
+  // SECTION: Props
+  interface Props {
+    applicationInfo: ApplicationInfo;
+  }
+
+  let { applicationInfo }: Props = $props();
 
   // SECTION: Shell
   let ariadneShell: AriadneShell;
@@ -38,19 +44,9 @@
   let currentFeature: Feature = $state("WELCOME");
 
   // SECTION: Application Information
-  let applicationInfo: ApplicationInfo | null = $state(null);
-
-  let isDev = $derived.by(() => {
-    return applicationInfo?.isDev() ?? false;
-  });
-
-  let version = $derived.by(() => {
-    return applicationInfo?.getVersion() ?? null;
-  });
-
-  let copyright = $derived.by(() => {
-    return applicationInfo?.getCopyright() ?? "© 2026 PROJECT ARIADNE";
-  });
+  let isDev = $derived(applicationInfo.isDev());
+  let version = $derived(applicationInfo.getVersion());
+  let copyright = $derived(applicationInfo.getCopyright());
 
   // SECTION: Initialization
 
@@ -68,14 +64,6 @@
 
   // FUNCTION: Initialize application
   async function initializeApplication(): Promise<void> {
-    try {
-      await loadApplicationInfo();
-    } catch (error) {
-      await handleError(error);
-      await exitApplication();
-      return;
-    }
-
     try {
       const result = requireValue(await InitializeWorkspace());
       handleInitializationResult(result);
@@ -134,12 +122,6 @@
   // FUNCTION: Exit application
   async function exitApplication(): Promise<void> {
     await Application.Quit();
-  }
-
-  // FUNCTION: Load application information
-  async function loadApplicationInfo(): Promise<void> {
-    const store = await ApplicationInfoStore.create();
-    applicationInfo = store.getData();
   }
 
   // SECTION: Notification
