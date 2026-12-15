@@ -18,16 +18,8 @@
 
   let { workspacePath, onResetAriadne, onResetWorkspace }: Props = $props();
 
-  // SECTION: Confirmation Messages
-  const workspaceResetMessage =
-    "Workspaceの設定を解除しますか？\nアプリケーションを再起動します。\nARIADNEの設計データは削除されません。";
-
-  // SECTION: State
-  let sectionContainer: HTMLDivElement;
-  let workspaceResetModal: AriadneConfirmationModal;
-  let ariadneResetModal: AriadneConfirmationModal;
-
   // SECTION: Section Navigation
+  let sectionContainer: HTMLDivElement;
 
   // FUNCTION: Focus Section
   function focusSection(backward: boolean): void {
@@ -55,18 +47,24 @@
     focusSection(event.shiftKey);
   }
 
-  // SECTION: Events
-
-  // FUNCTION: Confirm Reset Ariadne
-  async function confirmResetAriadne(): Promise<void> {
-    ariadneResetModal.close();
-    await onResetAriadne();
-  }
+  // SECTION: Workspace Reset
+  const workspaceResetMessage =
+    "Workspaceの設定を解除しますか？\nアプリケーションを再起動します。\nARIADNEの設計データは削除されません。";
+  let workspaceResetModal: AriadneConfirmationModal;
 
   // FUNCTION: Confirm Reset Workspace
   async function confirmResetWorkspace(): Promise<void> {
     workspaceResetModal.close();
     await onResetWorkspace();
+  }
+
+  // SECTION: Ariadne Reset
+  let ariadneResetModal: AriadneConfirmationModal;
+
+  // FUNCTION: Confirm Reset Ariadne
+  async function confirmResetAriadne(): Promise<void> {
+    ariadneResetModal.close();
+    await onResetAriadne();
   }
 </script>
 

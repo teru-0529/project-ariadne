@@ -17,7 +17,7 @@ export class WorkspaceConfigurationStore {
   // FUNCTION: Factory
   static async create(): Promise<WorkspaceConfigurationStore> {
     const result = requireValue(await GetWorkspaceConfiguration());
-    const data = new WorkspaceConfiguration(result);
+    const data = new WorkspaceConfiguration(result.WorkspacePath);
 
     return new WorkspaceConfigurationStore(data);
   }
