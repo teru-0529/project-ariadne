@@ -3,22 +3,14 @@
   import { Application } from "@wailsio/runtime";
   import { onMount } from "svelte";
 
-  import {
-    CreateWorkspace,
-    InitializeWorkspace,
-    OpenWorkspace,
-  } from "../../../bindings/github.com/teru-0529/project-ariadne/app/backend/adapter/wails/configure";
-  import {
-    type WorkspaceInitializationResult,
-    WorkspaceInitializationStatus,
-  } from "../../../bindings/github.com/teru-0529/project-ariadne/app/backend/service/public/models";
-
   import AriadneWelcome from "../../component/common/AriadneWelcome.svelte";
   import { handleError } from "../../lib/frontendError";
-  import { requireValue } from "../../lib/requireValue";
+  import type { InitializationResult } from "./InitializationBindings";
+  import * as bindings from "./InitializationBindings";
   import WorkspaceInitializationModal from "./WorkspaceInitializationModal.svelte";
 
   // SECTION: Props
+
   interface Props {
     onReady: () => void;
   }
@@ -41,7 +33,7 @@
   // FUNCTION: Initialize application
   async function initializeApplication(): Promise<void> {
     try {
-      const result = requireValue(await InitializeWorkspace());
+      const result = await bindings.initializeWorkspace();
       handleInitializationResult(result);
     } catch (error) {
       await handleInitializationError(error);
@@ -51,7 +43,7 @@
   // FUNCTION: Create workspace
   async function createWorkspace(path: string): Promise<void> {
     try {
-      const result = requireValue(await CreateWorkspace(path));
+      const result = await bindings.createWorkspace(path);
       handleInitializationResult(result);
     } catch (error) {
       await handleInitializationError(error);
@@ -61,7 +53,7 @@
   // FUNCTION: Open workspace
   async function openWorkspace(path: string): Promise<void> {
     try {
-      const result = requireValue(await OpenWorkspace(path));
+      const result = await bindings.openWorkspace(path);
       handleInitializationResult(result);
     } catch (error) {
       await handleInitializationError(error);
@@ -69,28 +61,24 @@
   }
 
   // FUNCTION: Handle initialization result
-  function handleInitializationResult(result: WorkspaceInitializationResult): void {
-    switch (result.Status) {
-      case WorkspaceInitializationStatus.Ready:
+  function handleInitializationResult(result: InitializationResult): void {
+    switch (result.status) {
+      case "Ready":
         initializationStatus = "Ready";
         onReady();
         return;
 
-      case WorkspaceInitializationStatus.SetupRequired:
-        initializationMessage = result.Message;
+      case "SetupRequired":
+        initializationMessage = result.message;
         setupEnabled = true;
         initializationStatus = "Configuring";
         return;
-
-      default:
-        throw new Error("Invalid workspace initialization status.");
     }
   }
 
   // FUNCTION: Handle initialization error
   async function handleInitializationError(error: unknown): Promise<void> {
     await handleError(error);
-
     initializationMessage = "";
     setupEnabled = false;
     initializationStatus = "Configuring";
