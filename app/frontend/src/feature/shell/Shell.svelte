@@ -5,7 +5,6 @@
 
   import {
     CreateWorkspace,
-    GetApplicationInfo,
     InitializeWorkspace,
     OpenWorkspace,
   } from "../../../bindings/github.com/teru-0529/project-ariadne/app/backend/adapter/wails/configure";
@@ -18,8 +17,9 @@
   import AriadneShell from "../../component/structure/AriadneShell.svelte";
   import { handleError } from "../../lib/frontendError";
   import * as logging from "../../lib/logging";
-  import { ApplicationInfo } from "../../lib/model/applicationInfo";
+  import type { ApplicationInfo } from "../../lib/model/applicationInfo";
   import { requireValue } from "../../lib/requireValue";
+  import { ApplicationInfoStore } from "../../lib/store/applicationInfoStore";
   import ConfigManagement from "../config/ConfigManagement.svelte";
   import WorkspaceInitializationModal from "./WorkspaceInitializationModal.svelte";
 
@@ -133,13 +133,8 @@
   // FUNCTION: Load application information
   async function loadApplicationInfo(): Promise<void> {
     try {
-      const result = requireValue(await GetApplicationInfo());
-      applicationInfo = new ApplicationInfo(
-        result.AppVersion,
-        result.ReleaseDate,
-        result.SchemaVersion,
-        result.Environment,
-      );
+      const store = await ApplicationInfoStore.create();
+      applicationInfo = store.getData();
     } catch (error) {
       if (error instanceof Error) {
         await logging.warn(error.message);
