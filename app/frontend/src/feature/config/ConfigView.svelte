@@ -1,5 +1,6 @@
 <!-- BLOCK: Script -->
 <script lang="ts">
+  import CircleAlert from "@lucide/svelte/icons/circle-alert";
   import FolderSync from "@lucide/svelte/icons/folder-sync";
   import RotateCcw from "@lucide/svelte/icons/rotate-ccw";
   import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
@@ -8,7 +9,6 @@
   import AriadneConfirmationModal from "../../component/common/AriadneConfirmationModal.svelte";
   import TextField from "../../component/field/TextField.svelte";
   import AriadneView from "../../component/structure/AriadneView.svelte";
-
   // SECTION: Props
   interface Props {
     workspacePath: string;
@@ -17,6 +17,10 @@
   }
 
   let { workspacePath, onResetAriadne, onResetWorkspace }: Props = $props();
+
+  // SECTION: Git Status
+  // TODO: Replace temporary status with AriadneContext data.
+  let managementStatus = $state<string>("Managed");
 
   // SECTION: Section Navigation
   let sectionContainer: HTMLDivElement;
@@ -98,6 +102,30 @@
       </AriadneConfirmationModal>
     </section>
 
+    <!-- SECTION: Git -->
+    <section class="config-section">
+      <h3 tabindex="-1">Git</h3>
+
+      {#if managementStatus === "Managed"}
+        <!-- TODO: Replace temporary values with AriadneContext data. -->
+        <TextField variant="reference" label="Repository" value="C:\workspace\project-ariadne" />
+
+        <div class="git-details">
+          <!-- <TextField variant="reference" label="Reference" value="参照情報の取得失敗" unavailable /> -->
+          <TextField variant="reference" label="Reference" value="Branch: feature/46-implementation" />
+          <!-- <TextField variant="reference" label="Status" value="変更状態の取得失敗" unavailable /> -->
+          <TextField variant="reference" label="Status" value="コミット済みの設計データと一致" />
+        </div>
+      {:else if managementStatus === "Unmanaged"}
+        <p>設計データはGitで管理されていません。</p>
+      {:else if managementStatus === "Unknown"}
+        <p class="git-message">
+          <CircleAlert size="1em" />
+          Git管理情報の取得に失敗しました。
+        </p>
+      {/if}
+    </section>
+
     <!-- SECTION: Design Data -->
     <section class="config-section">
       <h3 tabindex="-1">Design Data</h3>
@@ -156,6 +184,14 @@
     box-shadow: 0 1px 0 #305cba;
   }
 
+  .config-section p {
+    margin: 0;
+
+    color: var(--color-text-muted);
+
+    font-size: var(--font-size-10);
+  }
+
   /* SECTION: Config Action */
   .config-action {
     display: flex;
@@ -175,5 +211,20 @@
 
   .config-section + .config-section {
     margin-top: var(--spacing-32);
+  }
+
+  /* SECTION: Git */
+  .git-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: var(--spacing-16);
+  }
+
+  .git-message {
+    display: flex;
+    align-items: center;
+
+    gap: var(--spacing-4);
   }
 </style>
