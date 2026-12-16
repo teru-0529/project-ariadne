@@ -35,8 +35,13 @@ func (c *Configure) GetApplicationInfo() *public.ApplicationInfo {
 }
 
 // FUNCTION: Public Method
-func (c *Configure) GetWorkspaceConfiguration() *public.WorkspaceConfiguration {
-	return c.configureService.GetWorkspaceConfiguration()
+func (c *Configure) GetContext() *public.Context {
+	return c.configureService.GetContext()
+}
+
+// FUNCTION: Public Method
+func (c *Configure) RefreshAriadneStatus() {
+	c.configureService.RefreshAriadneStatus()
 }
 
 // FUNCTION: Public Method

@@ -1,5 +1,5 @@
-import type { WorkspaceConfiguration } from "../../lib/model/workspaceConfiguration";
-import { WorkspaceConfigurationStore } from "../../lib/store/workspaceConfigurationStore";
+import type { AriadneContext } from "../../lib/model/ariadneContext";
+import { AriadneContextStore } from "../../lib/store/ariadneContextStore";
 
 // SECTION: Types
 
@@ -12,7 +12,7 @@ export type ConfigPageId = (typeof ConfigPageId)[keyof typeof ConfigPageId];
 
 export type ConfigScreen = { page: typeof ConfigPageId.Welcome } | { page: typeof ConfigPageId.Config };
 type ConfigStores = {
-  workspaceConfiguration?: WorkspaceConfigurationStore;
+  ariadneContext?: AriadneContextStore;
 };
 
 type ConfigState = {
@@ -42,7 +42,7 @@ export class ConfigContext {
         break;
 
       case ConfigPageId.Config:
-        stores.workspaceConfiguration = await WorkspaceConfigurationStore.create();
+        stores.ariadneContext = await AriadneContextStore.create();
         break;
     }
 
@@ -68,7 +68,7 @@ export class ConfigContext {
   }
 
   // FUNCTION: Public Method
-  getData(key: "workspaceConfiguration"): WorkspaceConfiguration {
+  getData(key: "ariadneContext"): AriadneContext {
     const store = this.active.stores[key];
 
     if (store === undefined) {

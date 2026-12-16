@@ -29,9 +29,59 @@ export interface ApplicationInfo {
 /**
  * TYPE:
  */
-export interface WorkspaceConfiguration {
+export enum ChangeStatus {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    Unchanged = "Unchanged",
+    Changed = "Changed",
+    ChangeUnknown = "Unknown",
+    ChangeNotApplicable = "NotApplicable",
+};
+
+/**
+ * TYPE:
+ */
+export interface Context {
     "WorkspacePath": string;
+    "ManagementStatus": ManagementStatus;
+    "RepositoryPath": string;
+    "ReferenceType": ReferenceType;
+    "ReferenceNames": string;
+    "ChangeStatus": ChangeStatus;
 }
+
+/**
+ * TYPE:
+ */
+export enum ManagementStatus {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    Managed = "Managed",
+    Unmanaged = "Unmanaged",
+    ManagementUnknown = "Unknown",
+};
+
+/**
+ * TYPE:
+ */
+export enum ReferenceType {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    Branch = "Branch",
+    Tag = "Tag",
+    Commit = "Commit",
+    ReferenceUnknown = "Unknown",
+    ReferenceNotApplicable = "NotApplicable",
+};
 
 /**
  * TYPE:

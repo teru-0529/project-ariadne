@@ -42,10 +42,21 @@ func (s *ConfigureService) GetApplicationInfo() *public.ApplicationInfo {
 }
 
 // FUNCTION: Public Method
-func (s *ConfigureService) GetWorkspaceConfiguration() *public.WorkspaceConfiguration {
-	return &public.WorkspaceConfiguration{
+func (s *ConfigureService) GetContext() *public.Context {
+	return &public.Context{
 		WorkspacePath: s.appContext.GetWorkspacePath(),
+		// TODO: Replace temporary Ariadne status with actual state.
+		ManagementStatus: public.Unmanaged,
+		RepositoryPath:   "",
+		ReferenceType:    public.ReferenceNotApplicable,
+		ReferenceNames:   "",
+		ChangeStatus:     public.ChangeNotApplicable,
 	}
+}
+
+// FUNCTION: Public Method
+func (s *ConfigureService) RefreshAriadneStatus() {
+	// TODO: Implement Ariadne status refresh.
 }
 
 // FUNCTION: Public Method

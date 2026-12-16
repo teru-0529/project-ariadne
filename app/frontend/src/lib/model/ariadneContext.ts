@@ -1,7 +1,7 @@
 // SECTION: Frontend Domain Model
 
 // TYPE:
-export class WorkspaceConfiguration {
+export class AriadneContext {
   readonly workspacePath: string;
 
   // FUNCTION: Constructor
