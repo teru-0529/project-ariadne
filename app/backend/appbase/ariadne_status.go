@@ -56,7 +56,7 @@ const (
 // SECTION: Package Functions
 
 // FUNCTION: private Function
-func inspectAriadneStatus(ariadneFilePath string) (AriadneStatus, *RepositoryInfo) {
+func inspectAriadneStatus(ctx *AppContext, ariadneFilePath string) (AriadneStatus, *RepositoryInfo) {
 	repository, err := git.PlainOpenWithOptions(
 		filepath.Dir(ariadneFilePath),
 		&git.PlainOpenOptions{DetectDotGit: true},
@@ -65,13 +65,13 @@ func inspectAriadneStatus(ariadneFilePath string) (AriadneStatus, *RepositoryInf
 		return Unmanaged, nil
 	}
 	if err != nil {
-		// TODO: Warning Log
+		Warn(ctx, "Failed to open Git repository: "+err.Error())
 		return StatusUnknown, nil
 	}
 
 	worktree, err := repository.Worktree()
 	if err != nil {
-		// TODO: Warning Log
+		Warn(ctx, "Failed to get Git worktree: "+err.Error())
 		return StatusUnknown, nil
 	}
 
@@ -79,13 +79,13 @@ func inspectAriadneStatus(ariadneFilePath string) (AriadneStatus, *RepositoryInf
 
 	relativePath, err := filepath.Rel(repositoryPath, ariadneFilePath)
 	if err != nil {
-		// TODO: Warning Log
+		Warn(ctx, "Failed to resolve relative file path: "+err.Error())
 		return StatusUnknown, nil
 	}
 
 	repositoryIndex, err := repository.Storer.Index()
 	if err != nil {
-		// TODO: Warning Log
+		Warn(ctx, "Failed to read Git index: "+err.Error())
 		return StatusUnknown, nil
 	}
 
@@ -94,22 +94,22 @@ func inspectAriadneStatus(ariadneFilePath string) (AriadneStatus, *RepositoryInf
 		return Unmanaged, nil
 	}
 	if err != nil {
-		// TODO: Warning Log
+		Warn(ctx, "Failed to inspect Git index entry: "+err.Error())
 		return StatusUnknown, nil
 	}
 
 	return Managed, &RepositoryInfo{
 		RepositoryPath: repositoryPath,
-		Reference:      inspectReference(repository),
-		ChangeStatus:   inspectChangeStatus(repository, relativePath),
+		Reference:      inspectReference(ctx, repository),
+		ChangeStatus:   inspectChangeStatus(ctx, repository, relativePath),
 	}
 }
 
 // FUNCTION: private Function
-func inspectReference(repository *git.Repository) *Reference {
+func inspectReference(ctx *AppContext, repository *git.Repository) *Reference {
 	head, err := repository.Reference(plumbing.HEAD, false)
 	if err != nil {
-		// TODO: Warning Log
+		Warn(ctx, "Failed to read Git HEAD reference: "+err.Error())
 		return nil
 	}
 
@@ -122,7 +122,7 @@ func inspectReference(repository *git.Repository) *Reference {
 
 	tags, err := repository.Tags()
 	if err != nil {
-		// TODO: Warning Log
+		Warn(ctx, "Failed to get Git tags: "+err.Error())
 		return nil
 	}
 	defer tags.Close()
@@ -144,7 +144,7 @@ func inspectReference(repository *git.Repository) *Reference {
 		return nil
 	})
 	if err != nil {
-		// TODO: Warning Log
+		Warn(ctx, "Failed to inspect Git tags: "+err.Error())
 		return nil
 	}
 
@@ -162,19 +162,19 @@ func inspectReference(repository *git.Repository) *Reference {
 }
 
 // FUNCTION: private Function
-func inspectChangeStatus(repository *git.Repository, relativePath string) ChangeStatus {
+func inspectChangeStatus(ctx *AppContext, repository *git.Repository, relativePath string) ChangeStatus {
 	head, err := repository.Head()
 	if errors.Is(err, plumbing.ErrReferenceNotFound) {
 		return Changed
 	}
 	if err != nil {
-		// TODO: Warning Log
+		Warn(ctx, "Failed to resolve Git HEAD: "+err.Error())
 		return ChangeUnknown
 	}
 
 	commit, err := repository.CommitObject(head.Hash())
 	if err != nil {
-		// TODO: Warning Log
+		Warn(ctx, "Failed to get HEAD commit: "+err.Error())
 		return ChangeUnknown
 	}
 
@@ -183,19 +183,19 @@ func inspectChangeStatus(repository *git.Repository, relativePath string) Change
 		return Changed
 	}
 	if err != nil {
-		// TODO: Warning Log
+		Warn(ctx, "Failed to get committed design data: "+err.Error())
 		return ChangeUnknown
 	}
 
 	committedContent, err := file.Contents()
 	if err != nil {
-		// TODO: Warning Log
+		Warn(ctx, "Failed to read committed design data: "+err.Error())
 		return ChangeUnknown
 	}
 
 	worktree, err := repository.Worktree()
 	if err != nil {
-		// TODO: Warning Log
+		Warn(ctx, "Failed to get Git worktree: "+err.Error())
 		return ChangeUnknown
 	}
 
@@ -203,7 +203,7 @@ func inspectChangeStatus(repository *git.Repository, relativePath string) Change
 		filepath.Join(worktree.Filesystem.Root(), relativePath),
 	)
 	if err != nil {
-		// TODO: Warning Log
+		Warn(ctx, "Failed to read current design data: "+err.Error())
 		return ChangeUnknown
 	}
 

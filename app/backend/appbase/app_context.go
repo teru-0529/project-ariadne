@@ -57,7 +57,7 @@ func (c *AppContext) GetAriadneStatus() (AriadneStatus, *RepositoryInfo) {
 // FUNCTION: Public Method
 func (c *AppContext) RefreshAriadneStatus() {
 	c.ariadneStatus, c.repositoryInfo =
-		inspectAriadneStatus(filepath.Join(c.workspacePath, "ariadne.yaml"))
+		inspectAriadneStatus(c, filepath.Join(c.workspacePath, "ariadne.yaml"))
 }
 
 // FUNCTION: Public Method
