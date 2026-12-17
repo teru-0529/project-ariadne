@@ -1,5 +1,6 @@
 <!-- BLOCK: Script -->
 <script lang="ts">
+  import CircleAlert from "@lucide/svelte/icons/circle-alert";
   import FolderSync from "@lucide/svelte/icons/folder-sync";
   import RotateCcw from "@lucide/svelte/icons/rotate-ccw";
   import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
@@ -8,15 +9,16 @@
   import AriadneConfirmationModal from "../../component/common/AriadneConfirmationModal.svelte";
   import TextField from "../../component/field/TextField.svelte";
   import AriadneView from "../../component/structure/AriadneView.svelte";
+  import { AriadneContext } from "../../lib/model/ariadneContext";
 
   // SECTION: Props
   interface Props {
-    workspacePath: string;
+    ariadneContext: AriadneContext;
     onResetAriadne: () => Promise<void>;
     onResetWorkspace: () => Promise<void>;
   }
 
-  let { workspacePath, onResetAriadne, onResetWorkspace }: Props = $props();
+  let { ariadneContext, onResetAriadne, onResetWorkspace }: Props = $props();
 
   // SECTION: Section Navigation
   let sectionContainer: HTMLDivElement;
@@ -76,7 +78,7 @@
     <section class="config-section">
       <h3 tabindex="-1">Workspace</h3>
 
-      <TextField variant="reference" label="Workspace Path" value={workspacePath} />
+      <TextField variant="reference" label="Workspace Path" value={ariadneContext.workspacePath} />
 
       <div class="config-action">
         <p>
@@ -96,6 +98,39 @@
           <AriadneButton label="設定解除" variant="secondary" onclick={confirmResetWorkspace} />
         {/snippet}
       </AriadneConfirmationModal>
+    </section>
+
+    <!-- SECTION: Git -->
+    <section class="config-section">
+      <h3 tabindex="-1">Git</h3>
+
+      {#if ariadneContext.ariadneStatus === "Managed"}
+        {@const repositoryInfo = ariadneContext.getRepositoryInfo()}
+
+        <TextField variant="reference" label="Repository" value={repositoryInfo.repositoryPath} />
+
+        <div class="git-details">
+          <TextField
+            variant="reference"
+            label="Reference"
+            value={repositoryInfo.getReference()}
+            unavailable={!repositoryInfo.hasReference()}
+          />
+          <TextField
+            variant="reference"
+            label="Status"
+            value={repositoryInfo.getChangeStatus()}
+            unavailable={!repositoryInfo.hasChangeStatus()}
+          />
+        </div>
+      {:else if ariadneContext.ariadneStatus === "Unmanaged"}
+        <p>設計データはGitで管理されていません。</p>
+      {:else if ariadneContext.ariadneStatus === "Unknown"}
+        <p class="git-message">
+          <CircleAlert size="1em" />
+          Git管理情報の取得に失敗しました。
+        </p>
+      {/if}
     </section>
 
     <!-- SECTION: Design Data -->
@@ -118,7 +153,7 @@
       <AriadneConfirmationModal
         bind:this={ariadneResetModal}
         icon={TriangleAlert}
-        message={`設計データを初期化しますか？\n現在の設計データは失われます。\n\n${workspacePath}\\ariadne.yaml`}
+        message={`設計データを初期化しますか？\n現在の設計データは失われます。\n\n${ariadneContext.workspacePath}\\ariadne.yaml`}
       >
         {#snippet action()}
           <AriadneButton label="初期化" variant="danger" onclick={confirmResetAriadne} />
@@ -156,6 +191,14 @@
     box-shadow: 0 1px 0 #305cba;
   }
 
+  .config-section p {
+    margin: 0;
+
+    color: var(--color-text-muted);
+
+    font-size: var(--font-size-10);
+  }
+
   /* SECTION: Config Action */
   .config-action {
     display: flex;
@@ -175,5 +218,20 @@
 
   .config-section + .config-section {
     margin-top: var(--spacing-32);
+  }
+
+  /* SECTION: Git */
+  .git-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: var(--spacing-16);
+  }
+
+  .git-message {
+    display: flex;
+    align-items: center;
+
+    gap: var(--spacing-4);
   }
 </style>

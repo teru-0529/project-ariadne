@@ -13,10 +13,12 @@ import (
 
 // TYPE:
 type AppContext struct {
-	environment   string
-	userAreaPath  string
-	workspacePath string
-	ariadneHash   string
+	environment    string
+	userAreaPath   string
+	workspacePath  string
+	ariadneHash    string
+	ariadneStatus  AriadneStatus
+	repositoryInfo *RepositoryInfo
 }
 
 // FUNCTION: Constructor
@@ -45,6 +47,17 @@ func (c *AppContext) GetAriadneHash() string {
 // FUNCTION: Setter
 func (c *AppContext) SetAriadneHash(hash string) {
 	c.ariadneHash = hash
+}
+
+// FUNCTION: Getter
+func (c *AppContext) GetAriadneStatus() (AriadneStatus, *RepositoryInfo) {
+	return c.ariadneStatus, c.repositoryInfo
+}
+
+// FUNCTION: Public Method
+func (c *AppContext) RefreshAriadneStatus() {
+	c.ariadneStatus, c.repositoryInfo =
+		inspectAriadneStatus(c, filepath.Join(c.workspacePath, "ariadne.yaml"))
 }
 
 // FUNCTION: Public Method

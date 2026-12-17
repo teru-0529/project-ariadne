@@ -31,8 +31,8 @@ export function GetApplicationInfo(): $CancellablePromise<public$0.ApplicationIn
 /**
  * FUNCTION: Public Method
  */
-export function GetWorkspaceConfiguration(): $CancellablePromise<public$0.WorkspaceConfiguration | null> {
-    return $Call.ByID(94049039);
+export function GetContext(): $CancellablePromise<public$0.Context | null> {
+    return $Call.ByID(2666084329);
 }
 
 /**
@@ -54,6 +54,13 @@ export function Log(level: string, message: string): $CancellablePromise<void> {
  */
 export function OpenWorkspace(ariadneFilePath: string): $CancellablePromise<public$0.WorkspaceInitializationResult | null> {
     return $Call.ByID(3886487019, ariadneFilePath);
+}
+
+/**
+ * FUNCTION: Public Method
+ */
+export function RefreshAriadneStatus(): $CancellablePromise<void> {
+    return $Call.ByID(2288778335);
 }
 
 /**

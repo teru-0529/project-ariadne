@@ -5,7 +5,7 @@
   import AriadneWelcome from "../../component/common/AriadneWelcome.svelte";
   import AriadneManagement from "../../component/structure/AriadneManagement.svelte";
   import { handleError } from "../../lib/frontendError";
-  import { resetAriadne, resetWorkspace } from "./ConfigBindings";
+  import { refreshAriadneStatus, resetAriadne, resetWorkspace } from "./ConfigBindings";
   import { ConfigContext, ConfigPageId, type ConfigScreen } from "./ConfigContext.svelte";
   import ConfigPage from "./ConfigPage.svelte";
 
@@ -31,6 +31,7 @@
   // FUNCTION: Navigate
   async function navigate(request: ConfigScreen): Promise<void> {
     try {
+      await refreshAriadneStatus();
       await context.prepare(request);
       context.commit();
     } catch (error) {
@@ -45,6 +46,7 @@
   async function executeResetAriadne(): Promise<void> {
     try {
       await resetAriadne();
+      await navigate({ page: ConfigPageId.Config });
       onSuccess("設計データを初期化しました。");
     } catch (error) {
       const message = await handleError(error);

@@ -1,5 +1,7 @@
 <!-- BLOCK: Script -->
 <script lang="ts">
+  import CircleAlert from "@lucide/svelte/icons/circle-alert";
+
   import type { FieldVariant } from "../structure/AriadneField.svelte";
   import AriadneField from "../structure/AriadneField.svelte";
 
@@ -9,9 +11,10 @@
     label: string;
     value: string;
     lines?: number;
+    unavailable?: boolean;
   }
 
-  let { variant, label, value, lines = 1 }: Props = $props();
+  let { variant, label, value, lines = 1, unavailable = false }: Props = $props();
 
   // FUTURE: Add input handling and validation.
 </script>
@@ -19,8 +22,13 @@
 <!-- BLOCK: Markup -->
 <AriadneField {variant} {label}>
   {#if variant === "reference"}
-    <div class="text-value" style:--lines={lines}>
-      {value}
+    <div class="text-reference">
+      {#if unavailable}
+        <CircleAlert size="1em" />
+      {/if}
+      <div class="text-value" style:--lines={lines}>
+        {value}
+      </div>
     </div>
   {/if}
 </AriadneField>
@@ -28,11 +36,25 @@
 <!-- BLOCK: Style -->
 <style>
   /* SECTION: Reference Value */
-  .text-value {
+  .text-reference {
+    display: flex;
+    align-items: flex-start;
+
+    gap: var(--spacing-4);
+
     color: var(--color-text);
 
     font-size: var(--font-size-12);
     line-height: 1.5;
+  }
+
+  .text-reference :global(svg) {
+    flex-shrink: 0;
+    margin-top: 0.25em;
+  }
+
+  .text-value {
+    min-width: 0;
     height: calc(var(--lines) * 1.5em);
 
     display: -webkit-box;

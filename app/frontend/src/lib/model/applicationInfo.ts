@@ -1,4 +1,4 @@
-// SECTION: Frontend Domain Model
+// SECTION: ApplicationInfo
 
 // TYPE:
 export class ApplicationInfo {
@@ -34,6 +34,8 @@ export class ApplicationInfo {
     return this.environment === "Dev";
   }
 }
+
+// SECTION: Version
 
 // TYPE:
 export class Version {

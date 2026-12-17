@@ -34,7 +34,7 @@
   async function initializeApplication(): Promise<void> {
     try {
       const result = await bindings.initializeWorkspace();
-      handleInitializationResult(result);
+      await handleInitializationResult(result);
     } catch (error) {
       await handleInitializationError(error);
     }
@@ -44,7 +44,7 @@
   async function createWorkspace(path: string): Promise<void> {
     try {
       const result = await bindings.createWorkspace(path);
-      handleInitializationResult(result);
+      await handleInitializationResult(result);
     } catch (error) {
       await handleInitializationError(error);
     }
@@ -54,16 +54,17 @@
   async function openWorkspace(path: string): Promise<void> {
     try {
       const result = await bindings.openWorkspace(path);
-      handleInitializationResult(result);
+      await handleInitializationResult(result);
     } catch (error) {
       await handleInitializationError(error);
     }
   }
 
   // FUNCTION: Handle initialization result
-  function handleInitializationResult(result: InitializationResult): void {
+  async function handleInitializationResult(result: InitializationResult): Promise<void> {
     switch (result.status) {
       case "Ready":
+        await bindings.refreshAriadneStatus();
         initializationStatus = "Ready";
         onReady();
         return;

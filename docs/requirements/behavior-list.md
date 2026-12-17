@@ -12,5 +12,6 @@
 | B006 | Initialization | 既存Workspaceを選択する |
 | B007 | Config | Workspaceをリセットする |
 | B009 | Config | ARIADNEの設計データをリセットする |
+| B011 | Config | Git管理情報を表示する |
 
 <!-- prettier-ignore-end -->
