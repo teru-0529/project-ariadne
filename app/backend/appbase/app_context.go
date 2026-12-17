@@ -58,16 +58,6 @@ func (c *AppContext) GetAriadneStatus() (AriadneStatus, *RepositoryInfo) {
 func (c *AppContext) RefreshAriadneStatus() {
 	c.ariadneStatus, c.repositoryInfo =
 		inspectAriadneStatus(filepath.Join(c.workspacePath, "ariadne.yaml"))
-
-	// TODO: Remove temporary verification log.
-	Info(c, fmt.Sprintf(
-		"Ariadne status refreshed: %s, RepositoryPath: %s, Reference: %s %v, ChangeStatus: %s",
-		c.ariadneStatus,
-		c.repositoryInfo.RepositoryPath,
-		c.repositoryInfo.Reference.Type,
-		c.repositoryInfo.Reference.Names,
-		c.repositoryInfo.ChangeStatus,
-	))
 }
 
 // FUNCTION: Public Method

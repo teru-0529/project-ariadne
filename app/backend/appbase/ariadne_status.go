@@ -1,6 +1,12 @@
 package appbase
 
-import "path/filepath"
+import (
+	"errors"
+	"path/filepath"
+
+	"github.com/go-git/go-git/v5"
+	"github.com/go-git/go-git/v5/plumbing/format/index"
+)
 
 // SECTION: Ariadne Status
 
@@ -48,13 +54,55 @@ const (
 
 // FUNCTION: private Function
 func inspectAriadneStatus(ariadneFilePath string) (AriadneStatus, *RepositoryInfo) {
-	// TODO: Inspect actual Git status.
+	repository, err := git.PlainOpenWithOptions(
+		filepath.Dir(ariadneFilePath),
+		&git.PlainOpenOptions{DetectDotGit: true},
+	)
+	if errors.Is(err, git.ErrRepositoryNotExists) {
+		return Unmanaged, nil
+	}
+	if err != nil {
+		// TODO: Warning Log
+		return StatusUnknown, nil
+	}
+
+	worktree, err := repository.Worktree()
+	if err != nil {
+		// TODO: Warning Log
+		return StatusUnknown, nil
+	}
+
+	repositoryPath := worktree.Filesystem.Root()
+
+	relativePath, err := filepath.Rel(repositoryPath, ariadneFilePath)
+	if err != nil {
+		// TODO: Warning Log
+		return StatusUnknown, nil
+	}
+
+	repositoryIndex, err := repository.Storer.Index()
+	if err != nil {
+		// TODO: Warning Log
+		return StatusUnknown, nil
+	}
+
+	_, err = repositoryIndex.Entry(filepath.ToSlash(relativePath))
+	if errors.Is(err, index.ErrEntryNotFound) {
+		return Unmanaged, nil
+	}
+	if err != nil {
+		// TODO: Warning Log
+		return StatusUnknown, nil
+	}
+
 	return Managed, &RepositoryInfo{
-		RepositoryPath: filepath.Dir(ariadneFilePath),
+		RepositoryPath: repositoryPath,
+		// TODO: Inspect actual Git reference.
 		Reference: &Reference{
 			Type:  Branch,
 			Names: []string{"main"},
 		},
+		// TODO: Inspect actual change status.
 		ChangeStatus: Unchanged,
 	}
 }
