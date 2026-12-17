@@ -9,18 +9,16 @@
   import AriadneConfirmationModal from "../../component/common/AriadneConfirmationModal.svelte";
   import TextField from "../../component/field/TextField.svelte";
   import AriadneView from "../../component/structure/AriadneView.svelte";
+  import { AriadneContext } from "../../lib/model/ariadneContext";
+
   // SECTION: Props
   interface Props {
-    workspacePath: string;
+    ariadneContext: AriadneContext;
     onResetAriadne: () => Promise<void>;
     onResetWorkspace: () => Promise<void>;
   }
 
-  let { workspacePath, onResetAriadne, onResetWorkspace }: Props = $props();
-
-  // SECTION: Git Status
-  // TODO: Replace temporary status with AriadneContext data.
-  let managementStatus = $state<string>("Managed");
+  let { ariadneContext, onResetAriadne, onResetWorkspace }: Props = $props();
 
   // SECTION: Section Navigation
   let sectionContainer: HTMLDivElement;
@@ -80,7 +78,7 @@
     <section class="config-section">
       <h3 tabindex="-1">Workspace</h3>
 
-      <TextField variant="reference" label="Workspace Path" value={workspacePath} />
+      <TextField variant="reference" label="Workspace Path" value={ariadneContext.workspacePath} />
 
       <div class="config-action">
         <p>
@@ -106,19 +104,28 @@
     <section class="config-section">
       <h3 tabindex="-1">Git</h3>
 
-      {#if managementStatus === "Managed"}
-        <!-- TODO: Replace temporary values with AriadneContext data. -->
-        <TextField variant="reference" label="Repository" value="C:\workspace\project-ariadne" />
+      {#if ariadneContext.ariadneStatus === "Managed"}
+        {@const repositoryInfo = ariadneContext.getRepositoryInfo()}
+
+        <TextField variant="reference" label="Repository" value={repositoryInfo.repositoryPath} />
 
         <div class="git-details">
-          <!-- <TextField variant="reference" label="Reference" value="参照情報の取得失敗" unavailable /> -->
-          <TextField variant="reference" label="Reference" value="Branch: feature/46-implementation" />
-          <!-- <TextField variant="reference" label="Status" value="変更状態の取得失敗" unavailable /> -->
-          <TextField variant="reference" label="Status" value="コミット済みの設計データと一致" />
+          <TextField
+            variant="reference"
+            label="Reference"
+            value={repositoryInfo.getReference()}
+            unavailable={!repositoryInfo.hasReference()}
+          />
+          <TextField
+            variant="reference"
+            label="Status"
+            value={repositoryInfo.getChangeStatus()}
+            unavailable={!repositoryInfo.hasChangeStatus()}
+          />
         </div>
-      {:else if managementStatus === "Unmanaged"}
+      {:else if ariadneContext.ariadneStatus === "Unmanaged"}
         <p>設計データはGitで管理されていません。</p>
-      {:else if managementStatus === "Unknown"}
+      {:else if ariadneContext.ariadneStatus === "Unknown"}
         <p class="git-message">
           <CircleAlert size="1em" />
           Git管理情報の取得に失敗しました。
@@ -146,7 +153,7 @@
       <AriadneConfirmationModal
         bind:this={ariadneResetModal}
         icon={TriangleAlert}
-        message={`設計データを初期化しますか？\n現在の設計データは失われます。\n\n${workspacePath}\\ariadne.yaml`}
+        message={`設計データを初期化しますか？\n現在の設計データは失われます。\n\n${ariadneContext.workspacePath}\\ariadne.yaml`}
       >
         {#snippet action()}
           <AriadneButton label="初期化" variant="danger" onclick={confirmResetAriadne} />

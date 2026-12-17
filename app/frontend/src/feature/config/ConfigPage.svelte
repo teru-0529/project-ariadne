@@ -19,5 +19,5 @@
 
 <!-- BLOCK: Markup -->
 <AriadnePage title="Config">
-  <ConfigView workspacePath={ariadneContext.workspacePath} {onResetAriadne} {onResetWorkspace} />
+  <ConfigView {ariadneContext} {onResetAriadne} {onResetWorkspace} />
 </AriadnePage>
