@@ -13,10 +13,12 @@ import (
 
 // TYPE:
 type AppContext struct {
-	environment   string
-	userAreaPath  string
-	workspacePath string
-	ariadneHash   string
+	environment    string
+	userAreaPath   string
+	workspacePath  string
+	ariadneHash    string
+	ariadneStatus  AriadneStatus
+	repositoryInfo *RepositoryInfo
 }
 
 // FUNCTION: Constructor
@@ -45,6 +47,27 @@ func (c *AppContext) GetAriadneHash() string {
 // FUNCTION: Setter
 func (c *AppContext) SetAriadneHash(hash string) {
 	c.ariadneHash = hash
+}
+
+// FUNCTION: Getter
+func (c *AppContext) GetAriadneStatus() (AriadneStatus, *RepositoryInfo) {
+	return c.ariadneStatus, c.repositoryInfo
+}
+
+// FUNCTION: Public Method
+func (c *AppContext) RefreshAriadneStatus() {
+	c.ariadneStatus, c.repositoryInfo =
+		inspectAriadneStatus(filepath.Join(c.workspacePath, "ariadne.yaml"))
+
+	// TODO: Remove temporary verification log.
+	Info(c, fmt.Sprintf(
+		"Ariadne status refreshed: %s, RepositoryPath: %s, Reference: %s %v, ChangeStatus: %s",
+		c.ariadneStatus,
+		c.repositoryInfo.RepositoryPath,
+		c.repositoryInfo.Reference.Type,
+		c.repositoryInfo.Reference.Names,
+		c.repositoryInfo.ChangeStatus,
+	))
 }
 
 // FUNCTION: Public Method

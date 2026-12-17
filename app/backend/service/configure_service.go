@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/teru-0529/project-ariadne/app/backend/appbase"
@@ -43,21 +44,35 @@ func (s *ConfigureService) GetApplicationInfo() *public.ApplicationInfo {
 
 // FUNCTION: Public Method
 func (s *ConfigureService) GetContext() *public.Context {
-	return &public.Context{
-		WorkspacePath: s.appContext.GetWorkspacePath(),
-		// TODO: Replace temporary Ariadne status with actual state.
-		ManagementStatus: public.Unmanaged,
+	ariadneStatus, repositoryInfo := s.appContext.GetAriadneStatus()
+
+	context := &public.Context{
+		WorkspacePath:    s.appContext.GetWorkspacePath(),
+		ManagementStatus: public.ManagementStatus(ariadneStatus),
 		RepositoryPath:   "",
 		ReferenceType:    public.ReferenceNotApplicable,
 		ReferenceNames:   "",
 		ChangeStatus:     public.ChangeNotApplicable,
 	}
+
+	if ariadneStatus == appbase.Managed {
+		context.RepositoryPath = repositoryInfo.RepositoryPath
+		context.ChangeStatus = public.ChangeStatus(repositoryInfo.ChangeStatus)
+
+		if repositoryInfo.Reference != nil {
+			context.ReferenceType = public.ReferenceType(repositoryInfo.Reference.Type)
+			context.ReferenceNames = strings.Join(repositoryInfo.Reference.Names, ", ")
+		} else {
+			context.ReferenceType = public.ReferenceUnknown
+		}
+	}
+
+	return context
 }
 
 // FUNCTION: Public Method
 func (s *ConfigureService) RefreshAriadneStatus() {
-	// TODO: Implement Ariadne status refresh.
-	appbase.Info(s.appContext, "Ariadne status refresh requested.")
+	s.appContext.RefreshAriadneStatus()
 }
 
 // FUNCTION: Public Method
