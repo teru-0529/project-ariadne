@@ -2,11 +2,13 @@ package appbase
 
 import (
 	"errors"
+	"os"
 	"path/filepath"
 
 	"github.com/go-git/go-git/v5"
 	"github.com/go-git/go-git/v5/plumbing"
 	"github.com/go-git/go-git/v5/plumbing/format/index"
+	"github.com/go-git/go-git/v5/plumbing/object"
 )
 
 // SECTION: Ariadne Status
@@ -99,8 +101,7 @@ func inspectAriadneStatus(ariadneFilePath string) (AriadneStatus, *RepositoryInf
 	return Managed, &RepositoryInfo{
 		RepositoryPath: repositoryPath,
 		Reference:      inspectReference(repository),
-		// TODO: Inspect actual change status.
-		ChangeStatus: Unchanged,
+		ChangeStatus:   inspectChangeStatus(repository, relativePath),
 	}
 }
 
@@ -158,4 +159,57 @@ func inspectReference(repository *git.Repository) *Reference {
 		Type:  Commit,
 		Names: []string{head.Hash().String()[:7]},
 	}
+}
+
+// FUNCTION: private Function
+func inspectChangeStatus(repository *git.Repository, relativePath string) ChangeStatus {
+	head, err := repository.Head()
+	if errors.Is(err, plumbing.ErrReferenceNotFound) {
+		return Changed
+	}
+	if err != nil {
+		// TODO: Warning Log
+		return ChangeUnknown
+	}
+
+	commit, err := repository.CommitObject(head.Hash())
+	if err != nil {
+		// TODO: Warning Log
+		return ChangeUnknown
+	}
+
+	file, err := commit.File(filepath.ToSlash(relativePath))
+	if errors.Is(err, object.ErrFileNotFound) {
+		return Changed
+	}
+	if err != nil {
+		// TODO: Warning Log
+		return ChangeUnknown
+	}
+
+	committedContent, err := file.Contents()
+	if err != nil {
+		// TODO: Warning Log
+		return ChangeUnknown
+	}
+
+	worktree, err := repository.Worktree()
+	if err != nil {
+		// TODO: Warning Log
+		return ChangeUnknown
+	}
+
+	currentContent, err := os.ReadFile(
+		filepath.Join(worktree.Filesystem.Root(), relativePath),
+	)
+	if err != nil {
+		// TODO: Warning Log
+		return ChangeUnknown
+	}
+
+	if string(currentContent) == committedContent {
+		return Unchanged
+	}
+
+	return Changed
 }
