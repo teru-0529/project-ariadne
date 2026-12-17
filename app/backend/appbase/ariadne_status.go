@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 
 	"github.com/go-git/go-git/v5"
+	"github.com/go-git/go-git/v5/plumbing"
 	"github.com/go-git/go-git/v5/plumbing/format/index"
 )
 
@@ -97,12 +98,64 @@ func inspectAriadneStatus(ariadneFilePath string) (AriadneStatus, *RepositoryInf
 
 	return Managed, &RepositoryInfo{
 		RepositoryPath: repositoryPath,
-		// TODO: Inspect actual Git reference.
-		Reference: &Reference{
-			Type:  Branch,
-			Names: []string{"main"},
-		},
+		Reference:      inspectReference(repository),
 		// TODO: Inspect actual change status.
 		ChangeStatus: Unchanged,
+	}
+}
+
+// FUNCTION: private Function
+func inspectReference(repository *git.Repository) *Reference {
+	head, err := repository.Reference(plumbing.HEAD, false)
+	if err != nil {
+		// TODO: Warning Log
+		return nil
+	}
+
+	if head.Type() == plumbing.SymbolicReference {
+		return &Reference{
+			Type:  Branch,
+			Names: []string{head.Target().Short()},
+		}
+	}
+
+	tags, err := repository.Tags()
+	if err != nil {
+		// TODO: Warning Log
+		return nil
+	}
+	defer tags.Close()
+
+	var tagNames []string
+
+	err = tags.ForEach(func(tag *plumbing.Reference) error {
+		hash, err := repository.ResolveRevision(
+			plumbing.Revision(tag.Name().String()),
+		)
+		if err != nil {
+			return err
+		}
+
+		if *hash == head.Hash() {
+			tagNames = append(tagNames, tag.Name().Short())
+		}
+
+		return nil
+	})
+	if err != nil {
+		// TODO: Warning Log
+		return nil
+	}
+
+	if len(tagNames) > 0 {
+		return &Reference{
+			Type:  Tag,
+			Names: tagNames,
+		}
+	}
+
+	return &Reference{
+		Type:  Commit,
+		Names: []string{head.Hash().String()[:7]},
 	}
 }
