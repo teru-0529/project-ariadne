@@ -2,6 +2,7 @@ import {
   CreateWorkspace,
   InitializeWorkspace,
   OpenWorkspace,
+  RefreshAriadneStatus,
 } from "../../../bindings/github.com/teru-0529/project-ariadne/app/backend/adapter/wails/configure";
 import {
   type WorkspaceInitializationResult,
@@ -47,4 +48,9 @@ export async function createWorkspace(path: string): Promise<InitializationResul
 // FUNCTION: Open workspace
 export async function openWorkspace(path: string): Promise<InitializationResult> {
   return convertResult(requireValue(await OpenWorkspace(path)));
+}
+
+// FUNCTION: Refresh Ariadne status
+export async function refreshAriadneStatus(): Promise<void> {
+  await RefreshAriadneStatus();
 }

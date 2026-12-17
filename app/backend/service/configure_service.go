@@ -57,6 +57,7 @@ func (s *ConfigureService) GetContext() *public.Context {
 // FUNCTION: Public Method
 func (s *ConfigureService) RefreshAriadneStatus() {
 	// TODO: Implement Ariadne status refresh.
+	appbase.Info(s.appContext, "Ariadne status refresh requested.")
 }
 
 // FUNCTION: Public Method

@@ -1,4 +1,5 @@
 import {
+  RefreshAriadneStatus,
   ResetAriadne,
   ResetWorkspace,
 } from "../../../bindings/github.com/teru-0529/project-ariadne/app/backend/adapter/wails/configure";
@@ -13,4 +14,9 @@ export async function resetAriadne(): Promise<void> {
 // FUNCTION: Reset Workspace
 export async function resetWorkspace(): Promise<void> {
   await ResetWorkspace();
+}
+
+// FUNCTION: Refresh Ariadne status
+export async function refreshAriadneStatus(): Promise<void> {
+  await RefreshAriadneStatus();
 }
