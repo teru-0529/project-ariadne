@@ -1,6 +1,9 @@
 package wails
 
-import "github.com/teru-0529/project-ariadne/app/backend/appbase"
+import (
+	"github.com/teru-0529/project-ariadne/app/backend/appbase"
+	"github.com/wailsapp/wails/v3/pkg/application"
+)
 
 // SECTION: Manual
 
@@ -18,6 +21,13 @@ func NewManual(appContext *appbase.AppContext) *Manual {
 
 // FUNCTION: Public Method
 func (m *Manual) OpenManual(pageID string) {
-	// TODO: Remove temporary logging when manual window handling is implemented.
-	appbase.Info(m.appContext, "Manual requested: "+pageID)
+	application.Get().Window.NewWithOptions(application.WebviewWindowOptions{
+		Name:      "manual",
+		Title:     "ARIADNE Manual",
+		URL:       "/manual.html",
+		Width:     800,
+		Height:    600,
+		MinWidth:  640,
+		MinHeight: 480,
+	})
 }
