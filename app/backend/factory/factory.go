@@ -20,3 +20,8 @@ func CreateConfigureBinding(appContext *appbase.AppContext) *wails.Configure {
 	configureService := CreateConfigureService(appContext)
 	return wails.NewConfigure(appContext, configureService)
 }
+
+// FUNCTION: Public Function
+func CreateManualBinding(appContext *appbase.AppContext) *wails.Manual {
+	return wails.NewManual(appContext)
+}

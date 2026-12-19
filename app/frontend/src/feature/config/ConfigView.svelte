@@ -7,6 +7,7 @@
 
   import AriadneButton from "../../component/common/AriadneButton.svelte";
   import AriadneConfirmationModal from "../../component/common/AriadneConfirmationModal.svelte";
+  import AriadneManualIcon from "../../component/common/AriadneManualIcon.svelte";
   import TextField from "../../component/field/TextField.svelte";
   import AriadneView from "../../component/structure/AriadneView.svelte";
   import { AriadneContext } from "../../lib/model/ariadneContext";
@@ -76,7 +77,10 @@
   <div bind:this={sectionContainer}>
     <!-- SECTION: Workspace -->
     <section class="config-section">
-      <h3 tabindex="-1">Workspace</h3>
+      <h3 tabindex="-1">
+        Workspace
+        <AriadneManualIcon pageId="workspace" />
+      </h3>
 
       <TextField variant="reference" label="Workspace Path" value={ariadneContext.workspacePath} />
 
@@ -102,7 +106,10 @@
 
     <!-- SECTION: Git -->
     <section class="config-section">
-      <h3 tabindex="-1">Git</h3>
+      <h3 tabindex="-1">
+        Git
+        <AriadneManualIcon pageId="git" />
+      </h3>
 
       {#if ariadneContext.ariadneStatus === "Managed"}
         {@const repositoryInfo = ariadneContext.getRepositoryInfo()}
@@ -135,7 +142,10 @@
 
     <!-- SECTION: Design Data -->
     <section class="config-section">
-      <h3 tabindex="-1">Design Data</h3>
+      <h3 tabindex="-1">
+        Design Data
+        <AriadneManualIcon pageId="design-data" />
+      </h3>
 
       <div class="config-action">
         <p>
@@ -183,6 +193,10 @@
 
     font-size: var(--font-size-16);
     font-weight: var(--font-weight-semibold);
+
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
   }
 
   .config-section h3:focus {

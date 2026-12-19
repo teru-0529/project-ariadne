@@ -12,6 +12,7 @@ import (
 	"github.com/teru-0529/project-ariadne/app/backend/appbase"
 	"github.com/teru-0529/project-ariadne/app/backend/factory"
 	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/wailsapp/wails/v3/pkg/events"
 	"golang.org/x/sys/windows"
 )
 
@@ -54,6 +55,7 @@ func run() int {
 
 	// STEP: Initialize dependencies
 	configure := factory.CreateConfigureBinding(appContext)
+	manual := factory.CreateManualBinding(appContext)
 
 	// STEP: Initialize application
 	app := application.New(application.Options{
@@ -67,6 +69,7 @@ func run() int {
 		Description: "Design Authoring Tool",
 		Services: []application.Service{
 			application.NewService(configure),
+			application.NewService(manual),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
@@ -78,7 +81,7 @@ func run() int {
 	defer appbase.Info(appContext, "Application stopped.")
 
 	// STEP: Configure main window
-	app.Window.NewWithOptions(application.WebviewWindowOptions{
+	mainWindow := app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Title:            "ARIADNE",
 		Width:            1000,
 		Height:           618,
@@ -86,6 +89,12 @@ func run() int {
 		MinHeight:        600,
 		BackgroundColour: application.NewRGB(255, 255, 255),
 		URL:              "/",
+	})
+
+	mainWindow.OnWindowEvent(events.Common.WindowClosing, func(_ *application.WindowEvent) {
+		if window, exists := app.Window.GetByName("manual"); exists {
+			window.Close()
+		}
 	})
 
 	// STEP: Run application
