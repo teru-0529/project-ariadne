@@ -3,13 +3,33 @@
   import { Events } from "@wailsio/runtime";
   import { onMount } from "svelte";
 
+  import ManualNavigation from "./ManualNavigation.svelte";
+  import { loadNavigation, type Navigation } from "./navigation";
+
+  // SECTION: Props
   interface Props {
     pageId: string;
   }
 
   let { pageId }: Props = $props();
 
+  // SECTION: Navigation
+  let navigation: Navigation | undefined = $state();
+  let navigationLoadFailed = $state(false);
+
+  // FUNCTION: Initialize navigation
+  async function initializeNavigation(): Promise<void> {
+    try {
+      navigation = await loadNavigation();
+    } catch {
+      navigationLoadFailed = true;
+    }
+  }
+
+  // SECTION: Lifecycle
   onMount(() => {
+    void initializeNavigation();
+
     return Events.On("manual:open", (event) => {
       if (typeof event.data === "string") {
         pageId = event.data;
@@ -35,7 +55,19 @@
 
   <!-- SECTION: Main Area -->
   <main>
-    <p>Page ID: {pageId}</p>
+    {#if navigation !== undefined}
+      <ManualNavigation {navigation} />
+    {:else}
+      <div class="navigation-placeholder">
+        {#if navigationLoadFailed}
+          <p>目次を取得できませんでした。</p>
+        {/if}
+      </div>
+    {/if}
+
+    <div class="manual-content">
+      <p>Page ID: {pageId}</p>
+    </div>
   </main>
 
   <!-- SECTION: Footer -->
@@ -132,7 +164,36 @@
     min-width: 0;
     min-height: 0;
 
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+
     overflow: hidden;
+  }
+
+  .navigation-placeholder {
+    min-width: 0;
+    min-height: 0;
+
+    padding: var(--spacing-12) var(--spacing-8);
+
+    background: var(--color-surface);
+    border-right: 1px solid var(--color-border);
+
+    overflow: auto;
+  }
+
+  .navigation-placeholder p {
+    margin: 0;
+
+    color: var(--color-text-muted);
+    font-size: var(--font-size-11);
+  }
+
+  .manual-content {
+    min-width: 0;
+    min-height: 0;
+
+    overflow: auto;
   }
 
   /* SECTION: Footer */
