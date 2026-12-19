@@ -1,0 +1,13 @@
+groups:
+  - title: 基本操作
+    pages:
+      - title: 画面構成
+        pageId: shell
+  - title: 環境設定
+    pages:
+      - title: Workspace
+        pageId: workspace
+      - title: Git
+        pageId: git
+      - title: 設計データ
+        pageId: design-data
