@@ -54,6 +54,7 @@ func run() int {
 
 	// STEP: Initialize dependencies
 	configure := factory.CreateConfigureBinding(appContext)
+	manual := factory.CreateManualBinding(appContext)
 
 	// STEP: Initialize application
 	app := application.New(application.Options{
@@ -67,6 +68,7 @@ func run() int {
 		Description: "Design Authoring Tool",
 		Services: []application.Service{
 			application.NewService(configure),
+			application.NewService(manual),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
