@@ -7,9 +7,10 @@
   // SECTION: Props
   interface Props {
     navigation: Navigation;
+    pageId: string;
   }
 
-  let { navigation }: Props = $props();
+  let { navigation, pageId }: Props = $props();
 </script>
 
 <!-- BLOCK: Markup -->
@@ -23,7 +24,12 @@
 
       <div class="group-pages">
         {#each group.pages as page (page.pageId)}
-          <button type="button" class="page-title">
+          <button
+            type="button"
+            class="page-title"
+            class:selected={page.pageId === pageId}
+            aria-current={page.pageId === pageId ? "page" : undefined}
+          >
             {page.title}
           </button>
         {/each}
@@ -104,6 +110,11 @@
   .group-title:hover,
   .page-title:hover {
     background: var(--color-accent-light);
+  }
+
+  .page-title.selected {
+    background: var(--color-accent);
+    color: white;
   }
 
   .group-title:focus-visible,

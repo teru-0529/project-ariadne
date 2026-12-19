@@ -56,7 +56,7 @@
   <!-- SECTION: Main Area -->
   <main>
     {#if navigation !== undefined}
-      <ManualNavigation {navigation} />
+      <ManualNavigation {navigation} {pageId} />
     {:else}
       <div class="navigation-placeholder">
         {#if navigationLoadFailed}
