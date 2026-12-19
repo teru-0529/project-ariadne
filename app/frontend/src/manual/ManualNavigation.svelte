@@ -1,6 +1,6 @@
 <!-- BLOCK: Script -->
 <script lang="ts">
-  import { ChevronDown } from "@lucide/svelte";
+  import { ChevronDown, ChevronRight } from "@lucide/svelte";
 
   import type { Navigation } from "./navigation";
 
@@ -12,30 +12,49 @@
   }
 
   let { navigation, pageId, onPageSelect }: Props = $props();
+
+  // SECTION: Group Expansion
+  let expandedGroupIndex: number | undefined = $state();
+
+  // FUNCTION: Toggle group
+  function toggleGroup(index: number): void {
+    expandedGroupIndex = expandedGroupIndex === index ? undefined : index;
+  }
 </script>
 
 <!-- BLOCK: Markup -->
 <nav>
   {#each navigation.groups as group, index (index)}
     <div class="navigation-group">
-      <button type="button" class="group-title">
-        <ChevronDown size={14} />
+      <button
+        type="button"
+        class="group-title"
+        aria-expanded={expandedGroupIndex === index}
+        onclick={() => toggleGroup(index)}
+      >
+        {#if expandedGroupIndex === index}
+          <ChevronDown size={14} />
+        {:else}
+          <ChevronRight size={14} />
+        {/if}
         <span>{group.title}</span>
       </button>
 
-      <div class="group-pages">
-        {#each group.pages as page (page.pageId)}
-          <button
-            type="button"
-            class="page-title"
-            class:selected={page.pageId === pageId}
-            aria-current={page.pageId === pageId ? "page" : undefined}
-            onclick={() => onPageSelect(page.pageId)}
-          >
-            {page.title}
-          </button>
-        {/each}
-      </div>
+      {#if expandedGroupIndex === index}
+        <div class="group-pages">
+          {#each group.pages as page (page.pageId)}
+            <button
+              type="button"
+              class="page-title"
+              class:selected={page.pageId === pageId}
+              aria-current={page.pageId === pageId ? "page" : undefined}
+              onclick={() => onPageSelect(page.pageId)}
+            >
+              {page.title}
+            </button>
+          {/each}
+        </div>
+      {/if}
     </div>
   {/each}
 </nav>
