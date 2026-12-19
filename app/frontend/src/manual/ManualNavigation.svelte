@@ -8,9 +8,10 @@
   interface Props {
     navigation: Navigation;
     pageId: string;
+    onPageSelect: (pageId: string) => void;
   }
 
-  let { navigation, pageId }: Props = $props();
+  let { navigation, pageId, onPageSelect }: Props = $props();
 </script>
 
 <!-- BLOCK: Markup -->
@@ -29,6 +30,7 @@
             class="page-title"
             class:selected={page.pageId === pageId}
             aria-current={page.pageId === pageId ? "page" : undefined}
+            onclick={() => onPageSelect(page.pageId)}
           >
             {page.title}
           </button>

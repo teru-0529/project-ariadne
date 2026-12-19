@@ -56,7 +56,7 @@
   <!-- SECTION: Main Area -->
   <main>
     {#if navigation !== undefined}
-      <ManualNavigation {navigation} {pageId} />
+      <ManualNavigation {navigation} {pageId} onPageSelect={(selectedPageId) => (pageId = selectedPageId)} />
     {:else}
       <div class="navigation-placeholder">
         {#if navigationLoadFailed}
