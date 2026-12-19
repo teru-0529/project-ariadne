@@ -4,6 +4,7 @@
   import type { Snippet } from "svelte";
 
   import type { ApplicationInfo } from "../../lib/model/applicationInfo";
+  import AriadneManualIcon from "../common/AriadneManualIcon.svelte";
   import AriadnePopup from "../common/AriadnePopup.svelte";
   import AriadnePrimaryNavigation from "../common/AriadnePrimaryNavigation.svelte";
   import AriadneToast, { type ToastType } from "../common/AriadneToast.svelte";
@@ -66,6 +67,7 @@
 
       <div class="brand-title">
         <h1>PROJECT ARIADNE</h1>
+        <AriadneManualIcon pageId="shell" />
       </div>
     </div>
 
@@ -200,6 +202,7 @@
   .brand-title {
     display: flex;
     align-items: center;
+    gap: var(--spacing-8);
 
     margin-left: var(--spacing-12);
   }
