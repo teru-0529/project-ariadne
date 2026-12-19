@@ -1,6 +1,7 @@
 <!-- BLOCK: Script -->
 <script lang="ts">
   import { ChevronDown, ChevronRight } from "@lucide/svelte";
+  import { untrack } from "svelte";
 
   import type { Navigation } from "./navigation";
 
@@ -8,10 +9,11 @@
   interface Props {
     navigation: Navigation;
     pageId: string;
+    openRequestId: number;
     onPageSelect: (pageId: string) => void;
   }
 
-  let { navigation, pageId, onPageSelect }: Props = $props();
+  let { navigation, pageId, openRequestId, onPageSelect }: Props = $props();
 
   // SECTION: Group Expansion
   let expandedGroupIndex: number | undefined = $state();
@@ -20,6 +22,19 @@
   function toggleGroup(index: number): void {
     expandedGroupIndex = expandedGroupIndex === index ? undefined : index;
   }
+
+  // FUNCTION: Expand selected group
+  function expandSelectedGroup(): void {
+    const index = navigation.groups.findIndex((group) => group.pages.some((page) => page.pageId === pageId));
+
+    expandedGroupIndex = index === -1 ? undefined : index;
+  }
+
+  // SECTION: Lifecycle
+  $effect(() => {
+    void openRequestId;
+    untrack(() => expandSelectedGroup());
+  });
 </script>
 
 <!-- BLOCK: Markup -->

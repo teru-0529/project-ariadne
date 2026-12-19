@@ -16,6 +16,7 @@
   // SECTION: Navigation
   let navigation: Navigation | undefined = $state();
   let navigationLoadFailed = $state(false);
+  let openRequestId = $state(0);
 
   // FUNCTION: Initialize navigation
   async function initializeNavigation(): Promise<void> {
@@ -33,6 +34,7 @@
     return Events.On("manual:open", (event) => {
       if (typeof event.data === "string") {
         pageId = event.data;
+        openRequestId++;
       }
     });
   });
@@ -56,7 +58,12 @@
   <!-- SECTION: Main Area -->
   <main>
     {#if navigation !== undefined}
-      <ManualNavigation {navigation} {pageId} onPageSelect={(selectedPageId) => (pageId = selectedPageId)} />
+      <ManualNavigation
+        {navigation}
+        {pageId}
+        {openRequestId}
+        onPageSelect={(selectedPageId) => (pageId = selectedPageId)}
+      />
     {:else}
       <div class="navigation-placeholder">
         {#if navigationLoadFailed}
