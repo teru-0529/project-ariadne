@@ -1,6 +1,8 @@
 <script lang="ts">
   import { CircleQuestionMark } from "@lucide/svelte";
 
+  import { OpenManual } from "../../../bindings/github.com/teru-0529/project-ariadne/app/backend/adapter/wails/manual";
+
   interface Props {
     pageId: string;
   }
@@ -8,8 +10,13 @@
   let { pageId }: Props = $props();
 </script>
 
-<!-- TODO: Connect the click handler to OpenManual and remove the temporary data-page-id attribute. -->
-<button type="button" class="manual-icon" title="マニュアルを開く" aria-label="マニュアルを開く" data-page-id={pageId}>
+<button
+  type="button"
+  class="manual-icon"
+  title="マニュアルを開く"
+  aria-label="マニュアルを開く"
+  onclick={() => OpenManual(pageId)}
+>
   <CircleQuestionMark size={16} />
 </button>
 
