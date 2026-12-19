@@ -15,7 +15,6 @@ permissions:
 jobs:
   backend-check:
     name: Backend Check
-    if: ${{ github.event_name == 'push' || endsWith(github.head_ref, '-implementation') }}
     runs-on: windows-latest
     defaults:
       run:
