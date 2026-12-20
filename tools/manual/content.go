@@ -69,7 +69,7 @@ func buildContent(sourceDir string, outputDir string) ([]string, []PageLink, err
 		doc := p.Parse(data)
 
 		// NOTE: Rewrite image paths for the generated manual content.
-		if err := rewriteImagePaths(doc, data, pageID); err != nil {
+		if err := rewriteImagePaths(doc, data, pageID, filepath.Join(sourceDir, pageID)); err != nil {
 			return nil, nil, fmt.Errorf("page %q: %w", pageID, err)
 		}
 
@@ -149,7 +149,7 @@ func validatePageLinks(pageLinks []PageLink, contentPageIDs []string, navigation
 }
 
 // FUNCTION: Rewrite Image Paths
-func rewriteImagePaths(doc ast.Node, source []byte, pageID string) error {
+func rewriteImagePaths(doc ast.Node, source []byte, pageID string, sourcePageDir string) error {
 	return ast.Walk(doc, func(node ast.Node, entering bool) (ast.WalkStatus, error) {
 		image, ok := node.(*ast.Image)
 		if !entering || !ok {
@@ -158,6 +158,15 @@ func rewriteImagePaths(doc ast.Node, source []byte, pageID string) error {
 
 		// NOTE: Resolve the image path relative to the generated page directory.
 		destination := image.Destination.Value(source)
+		// NOTE: Require the referenced source image to exist as a regular file.
+		info, err := os.Stat(filepath.Join(sourcePageDir, filepath.FromSlash(destination)))
+		if err != nil {
+			return ast.WalkStop, fmt.Errorf("image %q: %w", destination, err)
+		}
+		if !info.Mode().IsRegular() {
+			return ast.WalkStop, fmt.Errorf("image %q is not a regular file", destination)
+		}
+
 		imagePath := "/manual/content/" + pageID + "/" + destination
 
 		image.Destination = text.NewSingleLineValueFromString(imagePath, nil)
