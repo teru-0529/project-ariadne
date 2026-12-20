@@ -6,9 +6,11 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/yuin/goldmark/v2/ast"
 	"github.com/yuin/goldmark/v2/extension"
 	"github.com/yuin/goldmark/v2/parser"
 	"github.com/yuin/goldmark/v2/renderer/html"
+	"github.com/yuin/goldmark/v2/text"
 )
 
 // SECTION: Content
@@ -50,6 +52,11 @@ func buildContent(sourceDir string, outputDir string) ([]string, error) {
 		// NOTE: Parse Markdown into an AST and render it as HTML.
 		doc := p.Parse(data)
 
+		// NOTE: Rewrite image paths for the generated manual content.
+		if err := rewriteImagePaths(doc, data, pageID); err != nil {
+			return nil, fmt.Errorf("page %q: %w", pageID, err)
+		}
+
 		var buf bytes.Buffer
 		if err := r.Render(&buf, data, doc); err != nil {
 			return nil, fmt.Errorf("page %q: %w", pageID, err)
@@ -66,9 +73,49 @@ func buildContent(sourceDir string, outputDir string) ([]string, error) {
 			return nil, fmt.Errorf("page %q: %w", pageID, err)
 		}
 
+		// NOTE: Copy page images while preserving the directory structure.
+		if err := copyImages(
+			filepath.Join(sourceDir, pageID, "images"),
+			filepath.Join(pageDir, "images"),
+		); err != nil {
+			return nil, fmt.Errorf("page %q: %w", pageID, err)
+		}
+
 		// NOTE: Collect successfully generated page IDs for subsequent validation.
 		pageIDs = append(pageIDs, pageID)
 	}
 
 	return pageIDs, nil
+}
+
+// FUNCTION: Rewrite Image Paths
+func rewriteImagePaths(doc ast.Node, source []byte, pageID string) error {
+	return ast.Walk(doc, func(node ast.Node, entering bool) (ast.WalkStatus, error) {
+		image, ok := node.(*ast.Image)
+		if !entering || !ok {
+			return ast.WalkContinue, nil
+		}
+
+		// NOTE: Resolve the image path relative to the generated page directory.
+		destination := image.Destination.Value(source)
+		imagePath := "/manual/content/" + pageID + "/" + destination
+
+		image.Destination = text.NewSingleLineValueFromString(imagePath, nil)
+
+		return ast.WalkContinue, nil
+	})
+}
+
+// FUNCTION: Copy Images
+func copyImages(sourceDir string, outputDir string) error {
+	// NOTE: Pages without images do not require an image directory.
+	if _, err := os.Stat(sourceDir); err != nil {
+		if os.IsNotExist(err) {
+			return nil
+		}
+		return err
+	}
+
+	// NOTE: Preserve the source directory structure in the generated assets.
+	return os.CopyFS(outputDir, os.DirFS(sourceDir))
 }
