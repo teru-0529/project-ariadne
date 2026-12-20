@@ -1,5 +1,7 @@
 # ARIADNEの画面構成
 
+![画面構成](images/overview.png)
+
 ARIADNEは、システムの設計情報を管理するためのアプリケーションです。
 
 ## 基本構成
