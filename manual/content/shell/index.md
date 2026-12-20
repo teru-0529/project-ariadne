@@ -55,3 +55,5 @@ services: []
 フッターのバージョン番号をクリックすると、バージョン情報が表示されます。
 
 ![バージョン情報](images/version.png)
+
+![存在しない画像の表示確認](images/missing-image.png)
