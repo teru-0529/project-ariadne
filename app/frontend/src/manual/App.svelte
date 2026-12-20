@@ -3,6 +3,7 @@
   import { Events } from "@wailsio/runtime";
   import { onMount } from "svelte";
 
+  import Content from "./Content.svelte";
   import { loadNavigation, type Navigation as NavigationData } from "./navigation";
   import Navigation from "./Navigation.svelte";
 
@@ -67,9 +68,7 @@
       </div>
     {/if}
 
-    <div class="manual-content">
-      <p>Page ID: {pageId}</p>
-    </div>
+    <Content {pageId} />
   </main>
 
   <!-- SECTION: Footer -->
@@ -189,13 +188,6 @@
 
     color: var(--color-text-muted);
     font-size: var(--font-size-11);
-  }
-
-  .manual-content {
-    min-width: 0;
-    min-height: 0;
-
-    overflow: auto;
   }
 
   /* SECTION: Footer */
