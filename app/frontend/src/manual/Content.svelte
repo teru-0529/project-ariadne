@@ -5,9 +5,10 @@
   // SECTION: Props
   interface Props {
     pageId: string;
+    onPageSelect: (pageId: string) => void;
   }
 
-  let { pageId }: Props = $props();
+  let { pageId, onPageSelect }: Props = $props();
 
   // SECTION: Content
   let html = $state("");
@@ -40,6 +41,28 @@
     }
   }
 
+  // FUNCTION: Handle link click
+  function handleLinkClick(event: MouseEvent): void {
+    if (!(event.target instanceof Element)) {
+      return;
+    }
+
+    const link = event.target.closest("a");
+    if (link === null) {
+      return;
+    }
+
+    event.preventDefault();
+
+    // NOTE: Extract the page ID from the generated manual link.
+    const href = link.getAttribute("href");
+    const match = href?.match(/^\/manual\/content\/([^/]+)\/index\.html$/);
+
+    if (match) {
+      onPageSelect(match[1]);
+    }
+  }
+
   // SECTION: Lifecycle
   $effect(() => {
     const controller = new AbortController();
@@ -57,7 +80,9 @@
 </script>
 
 <!-- BLOCK: Markup -->
-<div class="manual-content" bind:this={contentElement}>
+<!-- NOTE: Delegate click events to links in the generated HTML. Links retain native keyboard accessibility. -->
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+<div class="manual-content" bind:this={contentElement} onclick={handleLinkClick}>
   {#if contentLoadFailed}
     <p class="content-error">マニュアルを取得できませんでした。</p>
   {:else}

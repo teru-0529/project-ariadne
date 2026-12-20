@@ -28,14 +28,19 @@
     }
   }
 
+  // FUNCTION: Open page
+  function openPage(selectedPageId: string): void {
+    pageId = selectedPageId;
+    openRequestId++;
+  }
+
   // SECTION: Lifecycle
   onMount(() => {
     void initializeNavigation();
 
     return Events.On("manual:open", (event) => {
       if (typeof event.data === "string") {
-        pageId = event.data;
-        openRequestId++;
+        openPage(event.data);
       }
     });
   });
@@ -68,7 +73,7 @@
       </div>
     {/if}
 
-    <Content {pageId} />
+    <Content {pageId} onPageSelect={openPage} />
   </main>
 
   <!-- SECTION: Footer -->
