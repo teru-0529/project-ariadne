@@ -3,8 +3,8 @@
   import { Events } from "@wailsio/runtime";
   import { onMount } from "svelte";
 
-  import ManualNavigation from "./ManualNavigation.svelte";
-  import { loadNavigation, type Navigation } from "./navigation";
+  import { loadNavigation, type Navigation as NavigationData } from "./navigation";
+  import Navigation from "./Navigation.svelte";
 
   // SECTION: Props
   interface Props {
@@ -14,7 +14,7 @@
   let { pageId }: Props = $props();
 
   // SECTION: Navigation
-  let navigation: Navigation | undefined = $state();
+  let navigation = $state<NavigationData>();
   let navigationLoadFailed = $state(false);
   let openRequestId = $state(0);
 
@@ -58,12 +58,7 @@
   <!-- SECTION: Main Area -->
   <main>
     {#if navigation !== undefined}
-      <ManualNavigation
-        {navigation}
-        {pageId}
-        {openRequestId}
-        onPageSelect={(selectedPageId) => (pageId = selectedPageId)}
-      />
+      <Navigation {navigation} {pageId} {openRequestId} onPageSelect={(selectedPageId) => (pageId = selectedPageId)} />
     {:else}
       <div class="navigation-placeholder">
         {#if navigationLoadFailed}
