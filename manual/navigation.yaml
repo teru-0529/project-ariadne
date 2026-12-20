@@ -7,15 +7,15 @@ groups:
         pageId: shell
   - title: Elements
     pages:
-      - title: 概要
+      - title: 項目一覧
         pageId: elements
   - title: DB
     pages:
-      - title: 概要
+      - title: テーブル一覧
         pageId: db
   - title: API
     pages:
-      - title: 概要
+      - title: リソース一覧
         pageId: api
   - title: 環境設定
     pages:
