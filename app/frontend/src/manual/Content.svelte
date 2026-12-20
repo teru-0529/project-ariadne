@@ -1,5 +1,7 @@
 <!-- BLOCK: Script -->
 <script lang="ts">
+  import "./content.css";
+
   // SECTION: Props
   interface Props {
     pageId: string;

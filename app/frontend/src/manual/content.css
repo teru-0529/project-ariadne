@@ -1,0 +1,67 @@
+/* SECTION: Typography */
+.manual-content {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* SECTION: Headings */
+.manual-content h1 {
+  margin: 0 0 12px;
+  padding-bottom: 4px;
+
+  border-bottom: 2px solid var(--color-accent);
+
+  font-size: 20px;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.4;
+}
+
+.manual-content h2 {
+  margin: 20px 0 8px;
+  padding-bottom: 2px;
+
+  border-bottom: 1px solid var(--color-border);
+
+  font-size: 15px;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.4;
+}
+
+.manual-content h3 {
+  margin: 16px 0 2px;
+  padding-left: 8px;
+
+  border-left: 3px solid var(--color-accent);
+
+  font-size: 13px;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.4;
+}
+
+/* SECTION: Paragraphs */
+.manual-content p {
+  margin: 0 0 8px;
+}
+
+.manual-content strong {
+  font-weight: var(--font-weight-semibold);
+}
+
+/* SECTION: Lists */
+.manual-content p:has(+ ul, + ol) {
+  margin-bottom: 4px;
+}
+
+.manual-content ul,
+.manual-content ol {
+  margin: 0 0 12px;
+  padding-left: 24px;
+}
+
+.manual-content li {
+  margin-bottom: 2px;
+}
+
+.manual-content li:last-child {
+  margin-bottom: 0;
+}
