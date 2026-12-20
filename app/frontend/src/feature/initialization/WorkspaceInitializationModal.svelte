@@ -7,6 +7,7 @@
   import { onMount } from "svelte";
 
   import AriadneButton from "../../component/common/AriadneButton.svelte";
+  import AriadneManualIcon from "../../component/common/AriadneManualIcon.svelte";
 
   // SECTION: Props
   interface Props {
@@ -134,6 +135,7 @@
   <!-- SECTION: Header -->
   <header class="modal-header">
     <h2 id="workspace-initialization-title">Workspace Initialization</h2>
+    <AriadneManualIcon pageId="initialization" />
   </header>
 
   <!-- SECTION: Content -->
@@ -163,6 +165,7 @@
           icon={FolderPlus}
           iconPosition="top"
           disabled={!isOperationEnabled}
+          autofocus
           onclick={handleCreate}
         />
         <AriadneButton
@@ -179,7 +182,13 @@
 
   <!-- SECTION: Footer -->
   <footer class="modal-footer">
-    <AriadneButton label="終了" variant="secondary" disabled={!isOperationEnabled} onclick={handleExit} />
+    <AriadneButton
+      label="終了"
+      variant="secondary"
+      disabled={!isOperationEnabled}
+      autofocus={!setupEnabled}
+      onclick={handleExit}
+    />
   </footer>
 </dialog>
 
@@ -208,6 +217,10 @@
 
   /* SECTION: Header */
   .modal-header {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+
     padding-bottom: var(--spacing-8);
 
     border-bottom: 1px solid var(--color-border);
