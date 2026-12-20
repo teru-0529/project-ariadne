@@ -1,7 +1,7 @@
 <!-- BLOCK: Script -->
 <script lang="ts">
   import { Events } from "@wailsio/runtime";
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
 
   import Content from "./Content.svelte";
   import { loadNavigation, type Navigation as NavigationData } from "./navigation";
@@ -30,9 +30,18 @@
 
   // FUNCTION: Open page
   function openPage(selectedPageId: string): void {
+    if (pageId !== selectedPageId) {
+      history = [...history, selectedPageId].slice(-MAX_HISTORY_LENGTH);
+    }
+
     pageId = selectedPageId;
     openRequestId++;
   }
+
+  // SECTION: History
+  const MAX_HISTORY_LENGTH = 5;
+
+  let history = $state<string[]>([untrack(() => pageId)]);
 
   // SECTION: Lifecycle
   onMount(() => {
@@ -64,7 +73,7 @@
   <!-- SECTION: Main Area -->
   <main>
     {#if navigation !== undefined}
-      <Navigation {navigation} {pageId} {openRequestId} onPageSelect={(selectedPageId) => (pageId = selectedPageId)} />
+      <Navigation {navigation} {pageId} {openRequestId} onPageSelect={openPage} />
     {:else}
       <div class="navigation-placeholder">
         {#if navigationLoadFailed}
