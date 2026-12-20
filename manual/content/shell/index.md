@@ -49,3 +49,9 @@ title: Sample Project
 elements: []
 services: []
 ```
+
+## バージョン情報
+
+フッターのバージョン番号をクリックすると、バージョン情報が表示されます。
+
+![バージョン情報](images/version.png)
