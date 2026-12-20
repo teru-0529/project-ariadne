@@ -57,6 +57,11 @@ func buildContent(sourceDir string, outputDir string) ([]string, error) {
 			return nil, fmt.Errorf("page %q: %w", pageID, err)
 		}
 
+		// NOTE: Identify ordered lists associated with images.
+		if err := markImageDescriptions(doc); err != nil {
+			return nil, fmt.Errorf("page %q: %w", pageID, err)
+		}
+
 		var buf bytes.Buffer
 		if err := r.Render(&buf, data, doc); err != nil {
 			return nil, fmt.Errorf("page %q: %w", pageID, err)
@@ -101,6 +106,31 @@ func rewriteImagePaths(doc ast.Node, source []byte, pageID string) error {
 		imagePath := "/manual/content/" + pageID + "/" + destination
 
 		image.Destination = text.NewSingleLineValueFromString(imagePath, nil)
+
+		return ast.WalkContinue, nil
+	})
+}
+
+// FUNCTION: Mark Image Descriptions
+func markImageDescriptions(doc ast.Node) error {
+	return ast.Walk(doc, func(node ast.Node, entering bool) (ast.WalkStatus, error) {
+		paragraph, ok := node.(*ast.Paragraph)
+		if !entering || !ok || paragraph.ChildCount() != 1 {
+			return ast.WalkContinue, nil
+		}
+
+		// NOTE: Identify paragraphs containing only an image.
+		if _, ok := paragraph.FirstChild().(*ast.Image); !ok {
+			return ast.WalkContinue, nil
+		}
+
+		// NOTE: Treat an immediately following ordered list as an image description.
+		list, ok := paragraph.NextSibling().(*ast.List)
+		if !ok || !list.IsOrdered() {
+			return ast.WalkContinue, nil
+		}
+
+		list.SetAttribute("class", text.NewMultiLineValueFromString("image-description", nil))
 
 		return ast.WalkContinue, nil
 	})

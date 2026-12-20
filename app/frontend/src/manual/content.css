@@ -131,3 +131,50 @@
   border: 1px solid var(--color-border);
   border-radius: 5px;
 }
+
+/* SECTION: Image Descriptions */
+.manual-content ol.image-description {
+  margin: 8px 0 16px;
+  padding-left: 24px;
+
+  list-style: none;
+  counter-reset: image-description;
+}
+
+.manual-content ol.image-description > li {
+  position: relative;
+  margin-bottom: 8px;
+
+  counter-increment: image-description;
+}
+
+.manual-content ol.image-description > li::before {
+  position: absolute;
+  top: 1px;
+  left: -24px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 16px;
+  height: 16px;
+
+  background: #d32f2f;
+  border-radius: 50%;
+
+  color: #fff;
+  font-size: 11px;
+  font-weight: bold;
+
+  content: counter(image-description);
+}
+
+.manual-content ol.image-description > li > p {
+  margin-bottom: 2px;
+}
+
+.manual-content ol.image-description > li > p:last-child,
+.manual-content ol.image-description > li:last-child {
+  margin-bottom: 0;
+}
