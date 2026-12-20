@@ -1,8 +1,22 @@
 groups:
   - title: 基本操作
     pages:
+      - title: 初期設定
+        pageId: initialization
       - title: 画面構成
         pageId: shell
+  - title: Elements
+    pages:
+      - title: 概要
+        pageId: elements
+  - title: DB
+    pages:
+      - title: 概要
+        pageId: db
+  - title: API
+    pages:
+      - title: 概要
+        pageId: api
   - title: 環境設定
     pages:
       - title: Workspace
@@ -11,3 +25,9 @@ groups:
         pageId: git
       - title: 設計データ
         pageId: design-data
+  - title: 付録
+    pages:
+      - title: configure.yamlの定義
+        pageId: configure-yaml
+      - title: ariadne.yamlの定義
+        pageId: ariadne-yaml
