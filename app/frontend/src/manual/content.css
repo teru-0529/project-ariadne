@@ -178,3 +178,52 @@
 .manual-content ol.image-description > li:last-child {
   margin-bottom: 0;
 }
+
+/* SECTION: Alerts */
+.manual-content .markdown-alert {
+  margin: 12px 0 16px;
+  padding: 8px 12px;
+
+  border-left: 3px solid;
+  border-radius: 4px;
+}
+
+.manual-content .markdown-alert-note {
+  background: #edf7f5;
+  border-color: #39877d;
+}
+
+.manual-content .markdown-alert-warning {
+  background: #fff8e8;
+  border-color: #c58b20;
+}
+
+.manual-content .markdown-alert-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  margin-bottom: 4px;
+
+  font-weight: var(--font-weight-semibold);
+}
+
+.manual-content .markdown-alert-note .markdown-alert-title {
+  color: #28766c;
+}
+
+.manual-content .markdown-alert-warning .markdown-alert-title {
+  color: #946200;
+}
+
+.manual-content .markdown-alert-title svg {
+  width: 16px;
+  height: 16px;
+
+  flex-shrink: 0;
+  fill: currentColor;
+}
+
+.manual-content .markdown-alert > :last-child {
+  margin-bottom: 0;
+}

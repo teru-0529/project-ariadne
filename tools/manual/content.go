@@ -5,7 +5,9 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
+	alert "github.com/yuin/goldmark-alert"
 	"github.com/yuin/goldmark/v2/ast"
 	"github.com/yuin/goldmark/v2/extension"
 	"github.com/yuin/goldmark/v2/parser"
@@ -23,13 +25,19 @@ func buildContent(sourceDir string, outputDir string) ([]string, error) {
 		return nil, err
 	}
 
-	// NOTE: Initialize the Markdown parser and HTML renderer with GFM support.
+	// NOTE: Initialize the Markdown parser and HTML renderer with GFM and alert support.
 	p := parser.New(
-		parser.WithExtensions(extension.NewGFMParser()),
+		parser.WithExtensions(
+			extension.NewGFMParser(),
+			alert.NewParser(alert.WithAlertKinds("NOTE", "WARNING")),
+		),
 	)
 
 	r := html.New(
-		html.WithExtensions(extension.NewGFMHTMLRenderer()),
+		html.WithExtensions(
+			extension.NewGFMHTMLRenderer(),
+			alert.NewHTMLRenderer(),
+		),
 	)
 
 	var pageIDs []string
@@ -59,6 +67,11 @@ func buildContent(sourceDir string, outputDir string) ([]string, error) {
 
 		// NOTE: Identify ordered lists associated with images.
 		if err := markImageDescriptions(doc); err != nil {
+			return nil, fmt.Errorf("page %q: %w", pageID, err)
+		}
+
+		// NOTE: Localize alert titles for the manual.
+		if err := localizeAlertTitles(doc, data); err != nil {
 			return nil, fmt.Errorf("page %q: %w", pageID, err)
 		}
 
@@ -131,6 +144,26 @@ func markImageDescriptions(doc ast.Node) error {
 		}
 
 		list.SetAttribute("class", text.NewMultiLineValueFromString("image-description", nil))
+
+		return ast.WalkContinue, nil
+	})
+}
+
+// FUNCTION: Localize Alert Titles
+func localizeAlertTitles(doc ast.Node, source []byte) error {
+	return ast.Walk(doc, func(node ast.Node, entering bool) (ast.WalkStatus, error) {
+		alertNode, ok := node.(*alert.Alert)
+		if !entering || !ok {
+			return ast.WalkContinue, nil
+		}
+
+		// NOTE: Assign Japanese titles according to the alert kind.
+		switch strings.ToUpper(alertNode.AlertKind.Value(source)) {
+		case "NOTE":
+			alertNode.Title = text.NewSingleLineValueFromString("補足", nil)
+		case "WARNING":
+			alertNode.Title = text.NewSingleLineValueFromString("注意", nil)
+		}
 
 		return ast.WalkContinue, nil
 	})
