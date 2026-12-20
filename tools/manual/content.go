@@ -17,12 +17,18 @@ import (
 
 // SECTION: Content
 
+// TYPE:
+type PageLink struct {
+	SourcePageID string
+	TargetPageID string
+}
+
 // FUNCTION: Build Content
-func buildContent(sourceDir string, outputDir string) ([]string, error) {
+func buildContent(sourceDir string, outputDir string) ([]string, []PageLink, error) {
 	// NOTE: Discover content pages in the source directory.
 	entries, err := os.ReadDir(sourceDir)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 
 	// NOTE: Initialize the Markdown parser and HTML renderer with GFM and alert support.
@@ -41,6 +47,7 @@ func buildContent(sourceDir string, outputDir string) ([]string, error) {
 	)
 
 	var pageIDs []string
+	var pageLinks []PageLink
 
 	for _, entry := range entries {
 		// NOTE: Treat only direct child directories as content pages.
@@ -54,7 +61,7 @@ func buildContent(sourceDir string, outputDir string) ([]string, error) {
 		sourcePath := filepath.Join(sourceDir, pageID, "index.md")
 		data, err := os.ReadFile(sourcePath)
 		if err != nil {
-			return nil, fmt.Errorf("page %q: %w", pageID, err)
+			return nil, nil, fmt.Errorf("page %q: %w", pageID, err)
 		}
 
 		// NOTE: Parse Markdown into an AST and render it as HTML.
@@ -62,33 +69,41 @@ func buildContent(sourceDir string, outputDir string) ([]string, error) {
 
 		// NOTE: Rewrite image paths for the generated manual content.
 		if err := rewriteImagePaths(doc, data, pageID); err != nil {
-			return nil, fmt.Errorf("page %q: %w", pageID, err)
+			return nil, nil, fmt.Errorf("page %q: %w", pageID, err)
 		}
+
+		// NOTE: Rewrite page links and collect references for subsequent validation.
+		links, err := rewritePageLinks(doc, data, pageID)
+		if err != nil {
+			return nil, nil, fmt.Errorf("page %q: %w", pageID, err)
+		}
+
+		pageLinks = append(pageLinks, links...)
 
 		// NOTE: Identify ordered lists associated with images.
 		if err := markImageDescriptions(doc); err != nil {
-			return nil, fmt.Errorf("page %q: %w", pageID, err)
+			return nil, nil, fmt.Errorf("page %q: %w", pageID, err)
 		}
 
 		// NOTE: Localize alert titles for the manual.
 		if err := localizeAlertTitles(doc, data); err != nil {
-			return nil, fmt.Errorf("page %q: %w", pageID, err)
+			return nil, nil, fmt.Errorf("page %q: %w", pageID, err)
 		}
 
 		var buf bytes.Buffer
 		if err := r.Render(&buf, data, doc); err != nil {
-			return nil, fmt.Errorf("page %q: %w", pageID, err)
+			return nil, nil, fmt.Errorf("page %q: %w", pageID, err)
 		}
 
 		// NOTE: Preserve the page directory structure in the generated assets.
 		pageDir := filepath.Join(outputDir, pageID)
 		if err := os.MkdirAll(pageDir, 0755); err != nil {
-			return nil, fmt.Errorf("page %q: %w", pageID, err)
+			return nil, nil, fmt.Errorf("page %q: %w", pageID, err)
 		}
 
 		outputPath := filepath.Join(pageDir, "index.html")
 		if err := os.WriteFile(outputPath, buf.Bytes(), 0644); err != nil {
-			return nil, fmt.Errorf("page %q: %w", pageID, err)
+			return nil, nil, fmt.Errorf("page %q: %w", pageID, err)
 		}
 
 		// NOTE: Copy page images while preserving the directory structure.
@@ -96,14 +111,14 @@ func buildContent(sourceDir string, outputDir string) ([]string, error) {
 			filepath.Join(sourceDir, pageID, "images"),
 			filepath.Join(pageDir, "images"),
 		); err != nil {
-			return nil, fmt.Errorf("page %q: %w", pageID, err)
+			return nil, nil, fmt.Errorf("page %q: %w", pageID, err)
 		}
 
 		// NOTE: Collect successfully generated page IDs for subsequent validation.
 		pageIDs = append(pageIDs, pageID)
 	}
 
-	return pageIDs, nil
+	return pageIDs, pageLinks, nil
 }
 
 // FUNCTION: Rewrite Image Paths
@@ -122,6 +137,32 @@ func rewriteImagePaths(doc ast.Node, source []byte, pageID string) error {
 
 		return ast.WalkContinue, nil
 	})
+}
+
+// FUNCTION: Rewrite Page Links
+func rewritePageLinks(doc ast.Node, source []byte, pageID string) ([]PageLink, error) {
+	var pageLinks []PageLink
+
+	err := ast.Walk(doc, func(node ast.Node, entering bool) (ast.WalkStatus, error) {
+		link, ok := node.(*ast.Link)
+		if !entering || !ok {
+			return ast.WalkContinue, nil
+		}
+
+		targetPageID := link.Destination.Value(source)
+
+		pageLinks = append(pageLinks, PageLink{
+			SourcePageID: pageID,
+			TargetPageID: targetPageID,
+		})
+
+		linkPath := "/manual/content/" + targetPageID + "/index.html"
+		link.Destination = text.NewSingleLineValueFromString(linkPath, nil)
+
+		return ast.WalkContinue, nil
+	})
+
+	return pageLinks, err
 }
 
 // FUNCTION: Mark Image Descriptions

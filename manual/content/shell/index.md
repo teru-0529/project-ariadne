@@ -36,7 +36,7 @@ ARIADNEは、システムの設計情報を管理するためのアプリケー�
 
 ヘッダーには、**アプリケーション名**と主要な機能へのナビゲーションが表示されます。
 
-- Elements
+- [Elements](elements)
 - DB
 - API
 - Config

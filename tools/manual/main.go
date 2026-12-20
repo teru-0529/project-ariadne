@@ -19,7 +19,7 @@ func main() {
 	}
 
 	// NOTE: Generate content and collect the generated page IDs.
-	pageIDs, err := buildContent(
+	pageIDs, _, err := buildContent(
 		"../../manual/content",
 		filepath.Join(outputDir, "content"),
 	)
