@@ -4,6 +4,7 @@
   import { onMount, untrack } from "svelte";
 
   import Content from "./Content.svelte";
+  import History from "./History.svelte";
   import { loadNavigation, type Navigation as NavigationData } from "./navigation";
   import Navigation from "./Navigation.svelte";
 
@@ -42,6 +43,19 @@
   const MAX_HISTORY_LENGTH = 5;
 
   let history = $state<string[]>([untrack(() => pageId)]);
+
+  let historyTitles = $derived(
+    history.map(
+      (id) => navigation?.groups.flatMap((group) => group.pages).find((page) => page.pageId === id)?.title ?? id,
+    ),
+  );
+
+  // FUNCTION: Open history
+  function openHistory(index: number): void {
+    history = history.slice(0, index + 1);
+    pageId = history[index];
+    openRequestId++;
+  }
 
   // SECTION: Lifecycle
   onMount(() => {
@@ -82,7 +96,13 @@
       </div>
     {/if}
 
-    <Content {pageId} onPageSelect={openPage} />
+    <div class="content-area">
+      {#if navigation !== undefined}
+        <History titles={historyTitles} onHistorySelect={openHistory} />
+      {/if}
+
+      <Content {pageId} onPageSelect={openPage} />
+    </div>
   </main>
 
   <!-- SECTION: Footer -->
@@ -202,6 +222,16 @@
 
     color: var(--color-text-muted);
     font-size: var(--font-size-11);
+  }
+
+  .content-area {
+    min-width: 0;
+    min-height: 0;
+
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+
+    overflow: hidden;
   }
 
   /* SECTION: Footer */
