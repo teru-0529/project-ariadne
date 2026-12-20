@@ -125,3 +125,9 @@
 
   font: inherit;
 }
+
+/* SECTION: Images */
+.manual-content img {
+  border: 1px solid var(--color-border);
+  border-radius: 5px;
+}
