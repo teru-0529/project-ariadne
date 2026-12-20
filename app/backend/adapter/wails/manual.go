@@ -52,7 +52,8 @@ func (m *Manual) OpenManual(pageID string) {
 		URL:       manualURL.String(),
 		Width:     800,
 		Height:    600,
-		MinWidth:  640,
+		MinWidth:  800,
+		MaxWidth:  800,
 		MinHeight: 480,
 	})
 }

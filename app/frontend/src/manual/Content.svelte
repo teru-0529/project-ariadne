@@ -72,7 +72,10 @@
     min-width: 0;
     min-height: 0;
 
-    overflow: auto;
+    padding: var(--spacing-24);
+
+    overflow-x: hidden;
+    overflow-y: auto;
   }
 
   /* SECTION: Error */
