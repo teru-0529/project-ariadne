@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	alert "github.com/yuin/goldmark-alert"
@@ -119,6 +120,32 @@ func buildContent(sourceDir string, outputDir string) ([]string, []PageLink, err
 	}
 
 	return pageIDs, pageLinks, nil
+}
+
+// FUNCTION: Validate Page Links
+func validatePageLinks(pageLinks []PageLink, contentPageIDs []string, navigation Navigation) error {
+	// NOTE: Collect page IDs registered in the navigation.
+	navigationPageIDs := make(map[string]bool)
+
+	for _, group := range navigation.Groups {
+		for _, page := range group.Pages {
+			navigationPageIDs[page.PageID] = true
+		}
+	}
+
+	for _, link := range pageLinks {
+		// NOTE: Require generated content for every link target.
+		if !slices.Contains(contentPageIDs, link.TargetPageID) {
+			return fmt.Errorf("page %q: link target %q not found in content", link.SourcePageID, link.TargetPageID)
+		}
+
+		// NOTE: Require every link target to be registered in the navigation.
+		if !navigationPageIDs[link.TargetPageID] {
+			return fmt.Errorf("page %q: link target %q not found in navigation", link.SourcePageID, link.TargetPageID)
+		}
+	}
+
+	return nil
 }
 
 // FUNCTION: Rewrite Image Paths

@@ -18,8 +18,8 @@ func main() {
 		os.Exit(1)
 	}
 
-	// NOTE: Generate content and collect the generated page IDs.
-	pageIDs, _, err := buildContent(
+	// NOTE: Generate content and collect page IDs and page links.
+	pageIDs, pageLinks, err := buildContent(
 		"../../manual/content",
 		filepath.Join(outputDir, "content"),
 	)
@@ -50,4 +50,12 @@ func main() {
 	}
 
 	fmt.Println("Navigation generated.")
+
+	// NOTE: Validate page link targets against content and navigation.
+	if err := validatePageLinks(pageLinks, pageIDs, navigation); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+
+	fmt.Println("Page links validated.")
 }
