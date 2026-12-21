@@ -39,10 +39,17 @@ tasks:
         vars:
           BUILD_FLAGS:
             ref: .BUILD_FLAGS
+      - task: generate:manual
     cmds:
       - npm run {{if eq .DEV "true"}}build:dev{{else}}build{{end}} -q
     env:
       PRODUCTION: '{{if eq .DEV "true"}}false{{else}}true{{end}}'
+
+  generate:manual:
+    summary: Generates manual content
+    dir: ../tools/manual
+    cmds:
+      - go run .
 
   generate:bindings:
     summary: Generates bindings for the frontend
