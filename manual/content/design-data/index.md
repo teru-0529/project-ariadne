@@ -41,10 +41,14 @@ Design Dataセクションから設計データを初期化できます。
 設計データの初期化とWorkspaceの設定解除は、
 目的と影響範囲が異なります。
 
+<!-- prettier-ignore-start -->
+
 | 操作 | Workspaceの設定 | 設計データ |
-|---|---|---|
+| --- | --- | --- |
 | Workspaceの設定解除 | 解除される | 維持される |
 | 設計データの初期化 | 維持される | 初期化される |
+
+<!-- prettier-ignore-end -->
 
 Workspaceの設定解除については、
 [Workspace](workspace)を参照してください。

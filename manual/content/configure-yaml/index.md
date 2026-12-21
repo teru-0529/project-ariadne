@@ -24,21 +24,29 @@ workspacePath: C:\workspace\ariadne-data
 
 ### 項目定義
 
+<!-- prettier-ignore-start -->
+
 | 項目名 | 型 | 必須 | 説明 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | workspacePath | 文字列 | 必須 | Workspaceのフォルダの絶対パス |
+
+<!-- prettier-ignore-end -->
 
 ## ファイルの管理
 
 `configure.yaml`はARIADNEによって管理されます。
 
+<!-- prettier-ignore-start -->
+
 | 操作 | ファイルの扱い |
-|---|---|
+| --- | --- |
 | Workspaceの新規作成 | 設定を保存する |
 | 既存Workspaceの選択 | 設定を保存する |
 | ARIADNEの起動 | 設定を読み込む |
 | Workspaceの設定解除 | ファイルを削除する |
 | 設計データの初期化 | ファイルを変更しない |
+
+<!-- prettier-ignore-end -->
 
 Workspaceの設定方法については、
 [初期設定](initialization)および[Workspace](workspace)を
