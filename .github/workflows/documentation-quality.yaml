@@ -20,6 +20,12 @@ jobs:
       # STEP: Prepare verification environment
       - name: Checkout repository
         uses: actions/checkout@v4
+      - name: Set up Go
+        id: prepare-go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.5"
+          cache-dependency-path: tools/manual/go.sum
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -28,6 +34,7 @@ jobs:
         run: npm install --global npm@11.21.3
       - name: Check tool versions
         run: |
+          go version
           node --version
           npm --version
       - name: Install dependencies
@@ -49,5 +56,11 @@ jobs:
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         uses: lycheeverse/lychee-action@v2
         with:
-          args: --offline --exclude-path node_modules "**/*.md"
+          args: --offline --exclude-path node_modules --exclude-path manual/ "**/*.md"
           fail: true
+
+      # STEP: Manual Build
+      - name: Build manual
+        if: ${{ !cancelled() && steps.prepare-go.outcome == 'success' }}
+        working-directory: tools/manual
+        run: go run .

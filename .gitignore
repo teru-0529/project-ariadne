@@ -35,3 +35,6 @@ go.work.sum
 
 # Node.js dependencies and generated files
 node_modules/
+
+# Generated manual assets
+/app/frontend/public/manual/

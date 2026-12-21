@@ -9,6 +9,7 @@
     icon?: LucideIcon;
     iconPosition?: "left" | "top";
     disabled?: boolean;
+    autofocus?: boolean;
     type?: "button" | "submit";
     onclick?: () => void;
   }
@@ -19,15 +20,18 @@
     icon: Icon,
     iconPosition = "left",
     disabled = false,
+    autofocus = false,
     type = "button",
     onclick,
   }: Props = $props();
 </script>
 
 <!-- BLOCK: Markup -->
-<button
+<!-- NOTE: Allow explicit initial focus for modal dialogs. -->
+<!-- svelte-ignore a11y_autofocus --><button
   {type}
   {disabled}
+  {autofocus}
   class:primary={variant === "primary"}
   class:secondary={variant === "secondary"}
   class:danger={variant === "danger"}

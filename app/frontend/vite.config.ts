@@ -10,4 +10,9 @@ export default defineConfig({
     strictPort: true,
   },
   plugins: [svelte(), wails("./bindings")],
+  build: {
+    rolldownOptions: {
+      input: ["index.html", "manual.html"],
+    },
+  },
 });
