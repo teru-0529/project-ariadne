@@ -2,7 +2,9 @@
 <script lang="ts">
   import AriadneShell from "../../component/structure/AriadneShell.svelte";
   import type { ApplicationInfo } from "../../lib/model/applicationInfo";
+  import APIManagement from "../api/APIManagement.svelte";
   import ConfigManagement from "../config/ConfigManagement.svelte";
+  import DBManagement from "../db/DBManagement.svelte";
   import InitializationManagement from "../initialization/InitializationManagement.svelte";
 
   // SECTION: Props
@@ -68,12 +70,18 @@
   {#if currentFeature === "INITIALIZATION"}
     <!-- SECTION: Initialization -->
     <InitializationManagement onReady={handleReady} />
+  {:else if currentFeature === "ELEMENTS"}
+    <!-- SECTION: Elements -->
+    <!-- FUTURE: Render ElementsManagement when implemented. -->
+    {currentFeature}
+  {:else if currentFeature === "DB"}
+    <!-- SECTION: DB -->
+    <DBManagement />
+  {:else if currentFeature === "API"}
+    <!-- SECTION: API -->
+    <APIManagement />
   {:else if currentFeature === "CONFIG"}
     <!-- SECTION: Config -->
     <ConfigManagement onSuccess={notifySuccess} onError={notifyError} />
-  {:else}
-    <!-- SECTION: Feature Content -->
-    <!-- FUTURE: Render the selected feature content when each feature is implemented. -->
-    {currentFeature}
   {/if}
 </AriadneShell>
