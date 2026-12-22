@@ -86,6 +86,14 @@ export enum ReferenceType {
 /**
  * TYPE:
  */
+export interface Service {
+    "ID": string;
+    "Name": string;
+}
+
+/**
+ * TYPE:
+ */
 export interface WorkspaceInitializationResult {
     "Status": WorkspaceInitializationStatus;
     "Message": string;

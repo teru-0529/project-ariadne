@@ -11,5 +11,6 @@ export {
 export type {
     ApplicationInfo,
     Context,
+    Service,
     WorkspaceInitializationResult
 } from "./models.js";

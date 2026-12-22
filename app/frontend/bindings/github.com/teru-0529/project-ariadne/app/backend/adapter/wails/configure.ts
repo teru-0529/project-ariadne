@@ -24,6 +24,13 @@ export function CreateWorkspace(workspacePath: string): $CancellablePromise<publ
 /**
  * FUNCTION: Public Method
  */
+export function GetActiveService(): $CancellablePromise<string> {
+    return $Call.ByID(1770997323);
+}
+
+/**
+ * FUNCTION: Public Method
+ */
 export function GetApplicationInfo(): $CancellablePromise<public$0.ApplicationInfo | null> {
     return $Call.ByID(1668120488);
 }
@@ -75,4 +82,18 @@ export function ResetAriadne(): $CancellablePromise<void> {
  */
 export function ResetWorkspace(): $CancellablePromise<void> {
     return $Call.ByID(2899226102);
+}
+
+/**
+ * FUNCTION: Public Method
+ */
+export function ResolveActiveService(): $CancellablePromise<void> {
+    return $Call.ByID(1789088167);
+}
+
+/**
+ * FUNCTION: Public Method
+ */
+export function SelectActiveService(serviceID: string): $CancellablePromise<void> {
+    return $Call.ByID(112885455, serviceID);
 }

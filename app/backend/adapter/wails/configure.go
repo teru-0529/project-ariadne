@@ -111,6 +111,25 @@ func (c *Configure) ResetWorkspace() error {
 }
 
 // FUNCTION: Public Method
+func (c *Configure) GetActiveService() string {
+	// TODO: Retrieve the active service through ConfigureService.
+	return "order"
+}
+
+// FUNCTION: Public Method
+func (c *Configure) SelectActiveService(serviceID string) {
+	// TODO: Select the active service through ConfigureService.
+	appbase.Info(c.appContext, fmt.Sprintf("SelectActiveService called: %s", serviceID))
+}
+
+// FUNCTION: Public Method
+func (c *Configure) ResolveActiveService() error {
+	// TODO: Resolve the active service through ConfigureService.
+	appbase.Info(c.appContext, "ResolveActiveService called.")
+	return nil
+}
+
+// FUNCTION: Public Method
 func (c *Configure) Log(level string, message string) {
 	c.configureService.Log(level, message)
 }
