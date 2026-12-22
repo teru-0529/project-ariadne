@@ -35,6 +35,7 @@ const (
 // TYPE:
 type Context struct {
 	WorkspacePath    string
+	ActiveServiceID  string
 	ManagementStatus ManagementStatus
 	RepositoryPath   string
 	ReferenceType    ReferenceType

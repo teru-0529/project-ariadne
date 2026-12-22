@@ -23,11 +23,13 @@ type RepositoryState =
 // TYPE:
 export class AriadneContext {
   readonly workspacePath: string;
+  readonly activeServiceID: string;
   private readonly repositoryState: Readonly<RepositoryState>;
 
   // FUNCTION: Constructor
-  constructor(workspacePath: string, repositoryState: RepositoryState) {
+  constructor(workspacePath: string, activeServiceID: string, repositoryState: RepositoryState) {
     this.workspacePath = workspacePath;
+    this.activeServiceID = activeServiceID;
     this.repositoryState = { ...repositoryState };
   }
 

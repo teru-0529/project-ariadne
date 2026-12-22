@@ -38,8 +38,9 @@ export class AriadneContextStore {
           changeStatus,
         );
 
-        const data = new AriadneContext(result.WorkspacePath, {
+        const data = new AriadneContext(result.WorkspacePath, result.ActiveServiceID, {
           ariadneStatus: "Managed",
+
           repositoryInfo,
         });
 
@@ -48,7 +49,7 @@ export class AriadneContextStore {
 
       case "Unmanaged":
       case "Unknown": {
-        const data = new AriadneContext(result.WorkspacePath, {
+        const data = new AriadneContext(result.WorkspacePath, result.ActiveServiceID, {
           ariadneStatus: result.ManagementStatus,
           repositoryInfo: null,
         });

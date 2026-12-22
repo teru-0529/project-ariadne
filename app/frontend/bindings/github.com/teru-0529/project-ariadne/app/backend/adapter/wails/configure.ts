@@ -24,13 +24,6 @@ export function CreateWorkspace(workspacePath: string): $CancellablePromise<publ
 /**
  * FUNCTION: Public Method
  */
-export function GetActiveService(): $CancellablePromise<string> {
-    return $Call.ByID(1770997323);
-}
-
-/**
- * FUNCTION: Public Method
- */
 export function GetApplicationInfo(): $CancellablePromise<public$0.ApplicationInfo | null> {
     return $Call.ByID(1668120488);
 }

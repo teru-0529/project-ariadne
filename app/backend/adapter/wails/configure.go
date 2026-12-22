@@ -36,7 +36,12 @@ func (c *Configure) GetApplicationInfo() *public.ApplicationInfo {
 
 // FUNCTION: Public Method
 func (c *Configure) GetContext() *public.Context {
-	return c.configureService.GetContext()
+	context := c.configureService.GetContext()
+
+	// TODO: Retrieve the active service through ConfigureService.
+	context.ActiveServiceID = "order"
+
+	return context
 }
 
 // FUNCTION: Public Method
@@ -108,12 +113,6 @@ func (c *Configure) ResetWorkspace() error {
 	application.Get().Quit()
 
 	return nil
-}
-
-// FUNCTION: Public Method
-func (c *Configure) GetActiveService() string {
-	// TODO: Retrieve the active service through ConfigureService.
-	return "order"
 }
 
 // FUNCTION: Public Method
