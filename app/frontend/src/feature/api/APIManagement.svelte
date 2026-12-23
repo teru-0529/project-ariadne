@@ -3,6 +3,7 @@
   import AriadneSideNavigation from "../../component/common/AriadneSideNavigation.svelte";
   import AriadneManagement from "../../component/structure/AriadneManagement.svelte";
   import { Service } from "../../lib/model/service";
+  import ServicePage from "../service/ServicePage.svelte";
 
   // SECTION: Service
   // TODO: Retrieve services from the backend.
@@ -44,5 +45,10 @@
     />
   {/snippet}
 
-  API
+  {#if currentNavigation === "service-management"}
+    <ServicePage />
+  {:else}
+    <!-- TODO: Render the selected service information. -->
+    API
+  {/if}
 </AriadneManagement>

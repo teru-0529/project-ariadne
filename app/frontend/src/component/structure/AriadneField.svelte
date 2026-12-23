@@ -1,8 +1,8 @@
 <!-- BLOCK: Module Script -->
 <script lang="ts" module>
   // SECTION: Types
-  // FUTURE: Add edit, cell-reference, and cell-edit variants.
-  export type FieldVariant = "reference";
+  // FUTURE: Add edit and cell-edit variants.
+  export type FieldVariant = "reference" | "cell-reference";
 </script>
 
 <!-- BLOCK: Script -->
@@ -12,27 +12,31 @@
   // SECTION: Props
   interface Props {
     variant: FieldVariant;
-    label: string;
+    label?: string;
     children: Snippet;
   }
 
-  let { variant, label, children }: Props = $props();
+  let { variant, label = "", children }: Props = $props();
 </script>
 
 <!-- BLOCK: Markup -->
-<div class="field" class:reference={variant === "reference"}>
-  <!-- SECTION: Label -->
-  <div class="field-label">
-    {label}
+{#if variant === "cell-reference"}
+  {@render children()}
+{:else}
+  <div class="field" class:reference={variant === "reference"}>
+    <!-- SECTION: Label -->
+    <div class="field-label">
+      {label}
 
-    <!-- FUTURE: Add the required indicator. -->
-  </div>
+      <!-- FUTURE: Add the required indicator. -->
+    </div>
 
-  <!-- SECTION: Value -->
-  <div class="field-value">
-    {@render children()}
+    <!-- SECTION: Value -->
+    <div class="field-value">
+      {@render children()}
+    </div>
   </div>
-</div>
+{/if}
 
 <!-- BLOCK: Style -->
 <style>
