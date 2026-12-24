@@ -55,6 +55,7 @@
       "goldmark",
       "yuin",
       "gfmhtml",
+      "servicemanagement",
     ],
     "cSpell.ignorePaths": ["**/go.mod", "**/go.sum", "**/package-lock.json", "**/*.log", "app/frontend/bindings/**"],
     "eslint.workingDirectories": ["app/frontend"],
