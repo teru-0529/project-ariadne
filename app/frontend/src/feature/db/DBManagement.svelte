@@ -1,6 +1,6 @@
 <!-- BLOCK: Script -->
 <script lang="ts">
-  import AriadneSideNavigation from "../../component/common/AriadneSideNavigation.svelte";
+  import AriadneSideNavigation, { type NavigationItem } from "../../component/common/AriadneSideNavigation.svelte";
   import AriadneManagement from "../../component/structure/AriadneManagement.svelte";
   import { Service } from "../../lib/model/service";
   import ServicePage from "../service/ServicePage.svelte";
@@ -15,19 +15,16 @@
   ];
 
   // SECTION: Navigation
-  type NavigationItem = {
-    id: string;
-    label: string;
-    screen: DBScreen;
-  };
-
-  const serviceItems: NavigationItem[] = $derived(
+  const items: NavigationItem[] = $derived(
     services.map((service) => ({
       id: `service:${service.id}`,
       label: service.name,
-      screen: {
-        page: DBPageId.TableList,
-        serviceId: service.id,
+      // TODO: Navigate through DBContext.
+      onSelect: () => {
+        screen = {
+          page: DBPageId.TableList,
+          serviceId: service.id,
+        };
       },
     })),
   );
@@ -35,18 +32,12 @@
   const footerItem: NavigationItem = {
     id: "service-management",
     label: "サービス管理",
-    screen: {
-      page: DBPageId.ServiceManagement,
+    // TODO: Navigate through DBContext.
+    onSelect: () => {
+      screen = {
+        page: DBPageId.ServiceManagement,
+      };
     },
-  };
-
-  const navigationItems = $derived([...serviceItems, footerItem]);
-
-  const items = $derived(serviceItems.map(({ id, label }) => ({ id, label })));
-
-  const footer = {
-    id: footerItem.id,
-    label: footerItem.label,
   };
 
   // TODO: Initialize the navigation from the active service.
@@ -79,29 +70,12 @@
         return footerItem.id;
     }
   }
-
-  // FUNCTION: Select navigation item
-  function selectNavigation(id: string): void {
-    const item = navigationItems.find((item) => item.id === id);
-
-    if (item === undefined) {
-      return;
-    }
-
-    screen = item.screen;
-  }
 </script>
 
 <!-- BLOCK: Markup -->
 <AriadneManagement>
   {#snippet sideNavigation()}
-    <AriadneSideNavigation
-      title="サービス一覧"
-      {items}
-      footerItem={footer}
-      current={navigationId}
-      onSelect={selectNavigation}
-    />
+    <AriadneSideNavigation title="サービス一覧" {items} {footerItem} current={navigationId} />
   {/snippet}
 
   <!-- NOTE: Temporary display for implementation verification. -->
