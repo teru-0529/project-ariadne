@@ -40,6 +40,7 @@
     },
   };
 
+  // TODO: Retrieve the screen from DBContext.
   // TODO: Initialize the navigation from the active service.
   let screen = $state<DBScreen>({
     page: DBPageId.TableList,
@@ -48,6 +49,7 @@
 
   const navigationId = $derived(resolveNavigationId(screen));
 
+  // TODO: Retrieve the selected service from DBContext.
   const selectedService = $derived.by(() => {
     if (screen.page !== DBPageId.TableList) {
       return undefined;
@@ -78,10 +80,11 @@
     <AriadneSideNavigation title="サービス一覧" {items} {footerItem} current={navigationId} />
   {/snippet}
 
-  <!-- NOTE: Temporary display for implementation verification. -->
+  <!-- TODO: Remove after implementation verification. -->
   <pre>{JSON.stringify(screen, null, 2)}</pre>
   <p>Resolved Navigation: {navigationId}</p>
 
+  <!-- TODO: Render the Welcome page if initial navigation fails. -->
   {#if screen.page === DBPageId.ServiceManagement}
     <ServicePage />
   {:else if screen.page === DBPageId.TableList}

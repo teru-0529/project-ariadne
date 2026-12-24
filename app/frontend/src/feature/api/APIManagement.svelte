@@ -1,6 +1,6 @@
 <!-- BLOCK: Script -->
 <script lang="ts">
-  import AriadneSideNavigation from "../../component/common/AriadneSideNavigation.svelte";
+  import AriadneSideNavigation, { type NavigationItem } from "../../component/common/AriadneSideNavigation.svelte";
   import AriadneManagement from "../../component/structure/AriadneManagement.svelte";
   import { Service } from "../../lib/model/service";
   import ServicePage from "../service/ServicePage.svelte";
@@ -14,37 +14,36 @@
   ];
 
   // SECTION: Navigation
-  const navigationItems = services.map((service) => ({
+  const items: NavigationItem[] = services.map((service) => ({
     id: `service:${service.id}`,
     label: service.name,
+    // TODO: Navigate through APIContext.
+    onSelect: () => {
+      currentNavigation = `service:${service.id}`;
+    },
   }));
 
-  const footerItem = {
+  const footerItem: NavigationItem = {
     id: "service-management",
     label: "サービス管理",
+    // TODO: Navigate through APIContext.
+    onSelect: () => {
+      currentNavigation = "service-management";
+    },
   };
 
+  // TODO: Derive the navigation ID from the current screen.
   // TODO: Initialize the navigation from the active service.
   let currentNavigation = $state("service:order");
-
-  // FUNCTION: Select navigation item
-  function selectNavigation(id: string): void {
-    currentNavigation = id;
-  }
 </script>
 
 <!-- BLOCK: Markup -->
 <AriadneManagement>
   {#snippet sideNavigation()}
-    <AriadneSideNavigation
-      title="サービス一覧"
-      items={navigationItems}
-      {footerItem}
-      current={currentNavigation}
-      onSelect={selectNavigation}
-    />
+    <AriadneSideNavigation title="サービス一覧" {items} {footerItem} current={currentNavigation} />
   {/snippet}
 
+  <!-- TODO: Render the page based on the current screen. -->
   {#if currentNavigation === "service-management"}
     <ServicePage />
   {:else}

@@ -3,8 +3,7 @@
   export type NavigationItem = {
     id: string;
     label: string;
-    // TODO: Make required after callback integration.
-    onSelect?: () => void;
+    onSelect: () => void;
   };
 </script>
 
@@ -16,11 +15,9 @@
     items: readonly NavigationItem[];
     footerItem?: NavigationItem;
     current: string;
-    // TODO: Remove after callback integration.
-    onSelect?: (id: string) => void;
   }
 
-  let { title, items, footerItem, current, onSelect }: Props = $props();
+  let { title, items, footerItem, current }: Props = $props();
 
   // SECTION: Navigation Toggle
   let isCollapsed = $state(false);
@@ -28,16 +25,6 @@
   // FUNCTION: Toggle navigation
   function toggleNavigation(): void {
     isCollapsed = !isCollapsed;
-  }
-
-  // FUNCTION: Select navigation item
-  // TODO: Remove the fallback after callback integration.
-  function selectItem(item: NavigationItem): void {
-    if (item.onSelect) {
-      item.onSelect();
-    } else {
-      onSelect?.(item.id);
-    }
   }
 </script>
 
@@ -97,7 +84,7 @@
           type="button"
           class:current={current === item.id}
           aria-current={current === item.id ? "page" : undefined}
-          onclick={() => selectItem(item)}
+          onclick={item.onSelect}
         >
           {item.label}
         </button>
@@ -111,7 +98,7 @@
           type="button"
           class:current={current === footerItem.id}
           aria-current={current === footerItem.id ? "page" : undefined}
-          onclick={() => selectItem(footerItem)}
+          onclick={footerItem.onSelect}
         >
           {footerItem.label}
         </button>
