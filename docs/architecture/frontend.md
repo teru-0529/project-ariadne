@@ -45,15 +45,15 @@ Entry・ListTable・Viewは同じ階層に位置し、画面の用途に応じ�
 
 | Feature側の構成要素 | Feature側の責務 | 対応する共通構造部品とその責務 |
 | --- | --- | --- |
-| `Management` | Feature内の画面選択、Context、離脱確認、Backend書込み実行と実行後の画面更新 | `AriadneManagement`：Side NavigationとPage領域の共通表示構造 |
-| `Page` | 画面固有の操作・状態、登録・更新要求の準備 | `AriadnePage`：タイトル、操作領域、コンテンツ領域などの共通ページ枠 |
+| `Management` | Feature内の画面遷移、Context管理、離脱確認、画面データの再取得、操作結果の通知要求の中継 | `AriadneManagement`：Side NavigationとPage領域の共通表示構造 |
+| `Page` | 画面固有の操作・状態、Backend操作の要求準備・実行、操作結果の判断・通知、画面遷移要求 | `AriadnePage`：タイトル、操作領域、コンテンツ領域などの共通ページ枠 |
 | `Entry` | 入力項目の構成、入力モデル・Validationとの連携 | `AriadneForm`：共通Form UI、Submit確認UIとその内部の表示制御 |
 | `ListTable` / `View` | 一覧・参照に関するFeature固有の情報と操作判断 | `AriadneListTable` / `AriadneView`：共通表示構造とイベント通知 |
 | `Field` | 入力値、単項目Validity、入力・検証に関する具体的な振る舞い | `AriadneField`：共通表示構造とエラー表示。Validityは保持しない |
 
 <!-- prettier-ignore-end -->
 
-Pageは描画専用ではない。登録・更新ではPageが入力モデルから要求を準備し、ManagementがBackendへの書込みと成功後の画面更新を制御する。
+Pageは描画専用ではない。画面固有のBackend操作はPageが担い、登録・更新では入力モデルから要求を準備して実行する。Pageは操作結果を判断し、必要に応じて結果の通知および画面遷移を要求する。Managementは個々の操作内容に依存せず、画面遷移と画面状態の管理を担う。
 
 `AriadnePage`はコンテンツ領域を提供し、縦・横のスクロールは`AriadneForm`、`AriadneListTable`、`AriadneView`が担当する。
 
@@ -141,6 +141,8 @@ ContextはFeature内の画面状態の正本となり、画面識別・表示対
 
 ManagementがContextを生成し、Contextが画面に必要なStoreを生成・保持する。ManagementおよびPageはContextを通じてStoreのデータを参照する。
 
+ManagementとPageが同じデータを必要とする場合は、Contextが保持する同一のStoreを参照する。Side NavigationとPageで共通のデータを使用する場合も、個別にStoreを生成・保持しない。
+
 Contextは、現在の画面状態（active）と遷移先の準備状態（prepared）を分離して管理する。ScreenとStoreは一体の状態として扱い、準備が成功した場合のみ現在の画面状態を置き換える。準備中および準備失敗時は、現在の画面状態を変更しない。
 
 ### Store
@@ -160,6 +162,7 @@ Feature内では、ContextがNavigationによって必要なStoreを生成し、
 | 情報 | 正本・状態の所有者 |
 | --- | --- |
 | 現在画面情報 | Context |
+| Side Navigationの選択状態 | Contextの現在画面情報からManagementが導出 |
 | Backendから取得したデータ | Store |
 | 入力中の現在値 | Field |
 | 単項目Validity | Field |
@@ -168,6 +171,8 @@ Feature内では、ContextがNavigationによって必要なStoreを生成し、
 | Toastの表示時間・表示終了条件 | AriadneToast |
 
 <!-- prettier-ignore-end -->
+
+Side Navigationの選択状態は独立した状態として保持せず、Contextが保持する現在のScreenからManagementが導出する。Pageの表示とSide Navigationの選択状態は、同じScreenに基づいて決定する。
 
 Frontend Domain Modelは取得データを業務概念として表現し、入力モデルはField等の状態を集約する。これらの役割を、状態の重複保持と混同しない。
 
@@ -186,9 +191,17 @@ Backendへの処理要求は、専用のBindingsを経由して実行する。
 
 BindingsはBackend公開関数の呼び出しと、必要に応じた処理結果のFrontend独自の型への変換を担う。
 
-Managementは処理結果に応じた状態変更や画面更新を制御する。
+画面固有のBackend操作はPageがBindingsを通じて実行する。登録・更新においては、Pageが入力モデルを参照して要求を準備する。
 
-登録・更新においては、Pageが入力モデルを参照して要求を準備し、Managementが実行を制御する。
+PageはBackend操作の成否を判断し、必要に応じて操作結果の通知および画面遷移を要求する。Managementは画面遷移要求を受け、遷移先の準備と画面状態の切替を制御する。
+
+### Operation Result Notification
+
+操作結果の通知には、共通の`OperationResultCallback`を使用する。通知内容は`OperationStatus`（Success／Error）とメッセージで構成する。
+
+PageおよびManagementは`onResult`を通じて操作結果を通知する。ManagementはShellから受け取ったCallbackをPageに渡し、Shellは通知要求をAriadneShellへ中継する。
+
+AriadneShellは通知内容と表示状態を管理し、AriadneToastは通知の表示および表示終了条件を管理する。
 
 ## 6. Navigation & Lifecycle
 
@@ -199,6 +212,40 @@ Page遷移では、Prototypeで成立した **`prepare → commit`** を継続�
 離脱確認にはCallback方式を継続する。各画面が必要に応じて離脱可否を判断し、Shell・Management・Pageがそれぞれの責務に従って、離脱確認、遷移先準備、画面切替を連携させる。
 
 Feature離脱時の状態破棄や再選択時の初期化など、個別の画面・Featureの振る舞いは、該当するFeature設計と整合させて具体化する。
+
+### Navigation Request
+
+PageからManagementへの画面遷移要求には`onNavigate`を使用する。遷移先のScreenはPageが指定し、Managementが遷移を制御する。
+
+遷移先を省略した場合は、Contextが保持する現在のScreenを遷移先として扱う。画面遷移と現在画面の再取得には、共通のNavigation処理を使用する。
+
+NavigationではAriadne Statusを更新したうえで、遷移先の画面に必要なStoreを生成する。同一画面への遷移であってもデータを再取得し、操作内容や変更有無によって取得処理を切り替えない。
+
+### Operation Result & Navigation
+
+操作結果の通知と画面遷移要求は、独立したCallbackとして扱う。Pageは操作結果に応じて、必要なCallbackを呼び出す。
+
+<!-- prettier-ignore-start -->
+
+| パターン | 操作結果の通知 | 画面遷移要求 |
+| --- | --- | --- |
+| 操作失敗 | Error | なし |
+| 操作成功後の画面更新・遷移 | Success | あり |
+| 画面遷移のみ | なし | あり |
+
+<!-- prettier-ignore-end -->
+
+操作成功後に通知と画面遷移の両方を行う場合は、操作結果を通知した後に画面遷移を要求する。
+
+Backend操作の失敗はPageが扱い、画面遷移の失敗はManagementが扱う。画面遷移の失敗を、先行するBackend操作の失敗として扱わない。
+
+### Side Navigation
+
+Side Navigationの各項目は、項目識別子、表示情報および選択時のCallbackを持つ。Managementは項目ごとのCallbackに遷移要求を定義し、Side Navigationは選択された項目のCallbackを実行する。
+
+Navigation IDとScreenは必ずしも一対一で対応しない。一つのNavigation IDに複数のScreenが対応することを許容する。
+
+ManagementはContextが保持する現在のScreenからNavigation IDを導出する。Side Navigationの選択状態とPageの表示は、Contextのcommitによって確定したScreenに基づいて決定する。
 
 ## 7. Design Boundaries & Evolution
 
