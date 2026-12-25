@@ -7,16 +7,17 @@
   import AriadneManagement from "../../component/structure/AriadneManagement.svelte";
   import { handleError } from "../../lib/frontendError";
   import type { Service } from "../../lib/model/service";
+  import { type OperationResultCallback, OperationStatus } from "../../lib/operationResult";
   import ServicePage from "../service/ServicePage.svelte";
   import { refreshAriadneStatus } from "./DBBindings";
   import { DBContext, DBPageId, type DBScreen } from "./DBContext.svelte";
 
   // SECTION: Props
   type Props = {
-    onError: (message: string) => void;
+    onResult: OperationResultCallback;
   };
 
-  let { onError }: Props = $props();
+  let { onResult }: Props = $props();
 
   // SECTION: Context
   const context = new DBContext();
@@ -42,14 +43,14 @@
   });
 
   // FUNCTION: Navigate
-  async function navigate(request: DBScreen): Promise<void> {
+  async function navigate(request: DBScreen = context.getScreen()): Promise<void> {
     try {
       await refreshAriadneStatus();
       await context.prepare(request);
       context.commit();
     } catch (error) {
       const message = await handleError(error);
-      onError(message);
+      onResult(OperationStatus.Error, message);
     }
   }
   const items: NavigationItem[] = $derived(

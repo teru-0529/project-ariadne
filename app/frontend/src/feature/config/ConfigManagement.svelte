@@ -5,17 +5,17 @@
   import AriadneWelcome from "../../component/common/AriadneWelcome.svelte";
   import AriadneManagement from "../../component/structure/AriadneManagement.svelte";
   import { handleError } from "../../lib/frontendError";
-  import { refreshAriadneStatus, resetAriadne, resetWorkspace } from "./ConfigBindings";
+  import { type OperationResultCallback, OperationStatus } from "../../lib/operationResult";
+  import { refreshAriadneStatus } from "./ConfigBindings";
   import { ConfigContext, ConfigPageId, type ConfigScreen } from "./ConfigContext.svelte";
   import ConfigPage from "./ConfigPage.svelte";
 
   // SECTION: Props
   type Props = {
-    onSuccess: (message: string) => void;
-    onError: (message: string) => void;
+    onResult: OperationResultCallback;
   };
 
-  let { onSuccess, onError }: Props = $props();
+  let { onResult }: Props = $props();
 
   // SECTION: Context
   const context = new ConfigContext();
@@ -31,38 +31,14 @@
   });
 
   // FUNCTION: Navigate
-  async function navigate(request: ConfigScreen): Promise<void> {
+  async function navigate(request: ConfigScreen = context.getScreen()): Promise<void> {
     try {
       await refreshAriadneStatus();
       await context.prepare(request);
       context.commit();
     } catch (error) {
       const message = await handleError(error);
-      onError(message);
-    }
-  }
-
-  // SECTION: Operations
-
-  // FUNCTION: Reset Ariadne
-  async function executeResetAriadne(): Promise<void> {
-    try {
-      await resetAriadne();
-      await navigate({ page: ConfigPageId.Config });
-      onSuccess("設計データを初期化しました。");
-    } catch (error) {
-      const message = await handleError(error);
-      onError(message);
-    }
-  }
-
-  // FUNCTION: Reset Workspace
-  async function executeResetWorkspace(): Promise<void> {
-    try {
-      await resetWorkspace();
-    } catch (error) {
-      const message = await handleError(error);
-      onError(message);
+      onResult(OperationStatus.Error, message);
     }
   }
 </script>
@@ -74,6 +50,6 @@
   {:else if screen.page === ConfigPageId.Welcome}
     <AriadneWelcome />
   {:else if screen.page === ConfigPageId.Config}
-    <ConfigPage {context} onResetAriadne={executeResetAriadne} onResetWorkspace={executeResetWorkspace} />
+    <ConfigPage {context} {onResult} onNavigate={navigate} />
   {/if}
 </AriadneManagement>

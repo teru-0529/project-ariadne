@@ -1,23 +1,52 @@
 <!-- BLOCK: Script -->
 <script lang="ts">
   import AriadnePage from "../../component/structure/AriadnePage.svelte";
-  import type { ConfigContext } from "./ConfigContext.svelte";
+  import { handleError } from "../../lib/frontendError";
+  import { type OperationResultCallback, OperationStatus } from "../../lib/operationResult";
+  import { resetAriadne, resetWorkspace } from "./ConfigBindings";
+  import type { ConfigContext, ConfigScreen } from "./ConfigContext.svelte";
   import ConfigView from "./ConfigView.svelte";
 
   // SECTION: Props
   type Props = {
     context: ConfigContext;
-    onResetAriadne: () => Promise<void>;
-    onResetWorkspace: () => Promise<void>;
+    onResult: OperationResultCallback;
+    onNavigate: (request?: ConfigScreen) => void;
   };
 
-  let { context, onResetAriadne, onResetWorkspace }: Props = $props();
+  let { context, onResult, onNavigate }: Props = $props();
 
   // SECTION: Data
   const ariadneContext = $derived(context.getData("ariadneContext"));
+
+  // SECTION: Operations
+
+  // FUNCTION: Reset Ariadne
+  async function executeResetAriadne(): Promise<void> {
+    try {
+      await resetAriadne();
+    } catch (error) {
+      const message = await handleError(error);
+      onResult(OperationStatus.Error, message);
+      return;
+    }
+
+    onResult(OperationStatus.Success, "設計データを初期化しました。");
+    onNavigate();
+  }
+
+  // FUNCTION: Reset Workspace
+  async function executeResetWorkspace(): Promise<void> {
+    try {
+      await resetWorkspace();
+    } catch (error) {
+      const message = await handleError(error);
+      onResult(OperationStatus.Error, message);
+    }
+  }
 </script>
 
 <!-- BLOCK: Markup -->
 <AriadnePage title="Config">
-  <ConfigView {ariadneContext} {onResetAriadne} {onResetWorkspace} />
+  <ConfigView {ariadneContext} onResetAriadne={executeResetAriadne} onResetWorkspace={executeResetWorkspace} />
 </AriadnePage>

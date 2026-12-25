@@ -2,6 +2,7 @@
 <script lang="ts">
   import AriadneShell from "../../component/structure/AriadneShell.svelte";
   import type { ApplicationInfo } from "../../lib/model/applicationInfo";
+  import type { OperationResultCallback } from "../../lib/operationResult";
   import APIManagement from "../api/APIManagement.svelte";
   import ConfigManagement from "../config/ConfigManagement.svelte";
   import DBManagement from "../db/DBManagement.svelte";
@@ -47,15 +48,10 @@
   // SECTION: Notification
   let ariadneShell: AriadneShell;
 
-  // FUNCTION: Notify error
-  function notifyError(message: string): void {
-    ariadneShell.notifyError(message);
-  }
-
-  // FUNCTION: Notify success
-  function notifySuccess(message: string): void {
-    ariadneShell.notifySuccess(message);
-  }
+  // FUNCTION: Notify result
+  const notifyResult: OperationResultCallback = (status, message) => {
+    ariadneShell.notify(status, message);
+  };
 </script>
 
 <!-- BLOCK: Markup -->
@@ -76,12 +72,12 @@
     {currentFeature}
   {:else if currentFeature === "DB"}
     <!-- SECTION: DB -->
-    <DBManagement onError={notifyError} />
+    <DBManagement onResult={notifyResult} />
   {:else if currentFeature === "API"}
     <!-- SECTION: API -->
-    <APIManagement onError={notifyError} />
+    <APIManagement onResult={notifyResult} />
   {:else if currentFeature === "CONFIG"}
     <!-- SECTION: Config -->
-    <ConfigManagement onSuccess={notifySuccess} onError={notifyError} />
+    <ConfigManagement onResult={notifyResult} />
   {/if}
 </AriadneShell>
