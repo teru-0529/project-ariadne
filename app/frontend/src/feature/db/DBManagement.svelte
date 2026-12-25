@@ -114,7 +114,7 @@
   {:else if screen.page === DBPageId.Welcome}
     <AriadneWelcome />
   {:else if screen.page === DBPageId.ServiceManagement}
-    <ServicePage />
+    <ServicePage {context} />
   {:else if screen.page === DBPageId.TableList}
     <!-- FUTURE: Move the selected service rendering to the Page. -->
     {#if selectedService}

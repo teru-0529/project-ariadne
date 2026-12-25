@@ -114,7 +114,7 @@
   {:else if screen.page === APIPageId.Welcome}
     <AriadneWelcome />
   {:else if screen.page === APIPageId.ServiceManagement}
-    <ServicePage />
+    <ServicePage {context} />
   {:else if screen.page === APIPageId.ResourceList}
     <!-- FUTURE: Move the selected service rendering to the Page. -->
     {#if selectedService}
