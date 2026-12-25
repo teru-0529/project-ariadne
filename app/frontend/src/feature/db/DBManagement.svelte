@@ -80,6 +80,21 @@
     });
   }
 
+  // FUNCTION: Select service management
+  async function selectServiceManagement(): Promise<void> {
+    try {
+      await resolveActiveService();
+    } catch (error) {
+      const message = await handleError(error);
+      onResult(OperationStatus.Error, message);
+      return;
+    }
+
+    await navigate({
+      page: DBPageId.ServiceManagement,
+    });
+  }
+
   // FUNCTION: Navigate
   async function navigate(request: DBScreen = context.getScreen()): Promise<void> {
     try {
@@ -106,9 +121,7 @@
     id: "service-management",
     label: "サービス管理",
     onSelect: () => {
-      void navigate({
-        page: DBPageId.ServiceManagement,
-      });
+      void selectServiceManagement();
     },
   };
 
