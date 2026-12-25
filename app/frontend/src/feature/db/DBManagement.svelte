@@ -9,7 +9,7 @@
   import type { Service } from "../../lib/model/service";
   import { type OperationResultCallback, OperationStatus } from "../../lib/operationResult";
   import ServicePage from "../service/ServicePage.svelte";
-  import { refreshAriadneStatus } from "./DBBindings";
+  import { getActiveServiceID, refreshAriadneStatus, resolveActiveService } from "./DBBindings";
   import { DBContext, DBPageId, type DBScreen } from "./DBContext.svelte";
 
   // SECTION: Props
@@ -36,11 +36,33 @@
   let isInitialized = $state(false);
 
   onMount(() => {
-    // TODO: Initialize the navigation from the active service.
-    void navigate({ page: DBPageId.ServiceManagement }).then(() => {
+    void initialize().then(() => {
       isInitialized = true;
     });
   });
+
+  // FUNCTION: Initialize
+  async function initialize(): Promise<void> {
+    let activeServiceID: string;
+
+    try {
+      await resolveActiveService();
+      activeServiceID = await getActiveServiceID();
+    } catch (error) {
+      const message = await handleError(error);
+      onResult(OperationStatus.Error, message);
+      return;
+    }
+
+    if (activeServiceID === "") {
+      await navigate({ page: DBPageId.ServiceManagement });
+    } else {
+      await navigate({
+        page: DBPageId.TableList,
+        serviceId: activeServiceID,
+      });
+    }
+  }
 
   // FUNCTION: Navigate
   async function navigate(request: DBScreen = context.getScreen()): Promise<void> {

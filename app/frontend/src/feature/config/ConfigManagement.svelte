@@ -6,7 +6,7 @@
   import AriadneManagement from "../../component/structure/AriadneManagement.svelte";
   import { handleError } from "../../lib/frontendError";
   import { type OperationResultCallback, OperationStatus } from "../../lib/operationResult";
-  import { refreshAriadneStatus } from "./ConfigBindings";
+  import { refreshAriadneStatus, resolveActiveService } from "./ConfigBindings";
   import { ConfigContext, ConfigPageId, type ConfigScreen } from "./ConfigContext.svelte";
   import ConfigPage from "./ConfigPage.svelte";
 
@@ -25,10 +25,23 @@
   let isInitialized = $state(false);
 
   onMount(() => {
-    void navigate({ page: ConfigPageId.Config }).then(() => {
+    void initialize().then(() => {
       isInitialized = true;
     });
   });
+
+  // FUNCTION: Initialize
+  async function initialize(): Promise<void> {
+    try {
+      await resolveActiveService();
+    } catch (error) {
+      const message = await handleError(error);
+      onResult(OperationStatus.Error, message);
+      return;
+    }
+
+    await navigate({ page: ConfigPageId.Config });
+  }
 
   // FUNCTION: Navigate
   async function navigate(request: ConfigScreen = context.getScreen()): Promise<void> {

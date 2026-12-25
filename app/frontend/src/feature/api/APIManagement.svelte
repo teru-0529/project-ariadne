@@ -9,7 +9,7 @@
   import type { Service } from "../../lib/model/service";
   import { type OperationResultCallback, OperationStatus } from "../../lib/operationResult";
   import ServicePage from "../service/ServicePage.svelte";
-  import { refreshAriadneStatus } from "./APIBindings";
+  import { getActiveServiceID, refreshAriadneStatus, resolveActiveService } from "./APIBindings";
   import { APIContext, APIPageId, type APIScreen } from "./APIContext.svelte";
 
   // SECTION: Props
@@ -36,11 +36,33 @@
   let isInitialized = $state(false);
 
   onMount(() => {
-    // TODO: Initialize the navigation from the active service.
-    void navigate({ page: APIPageId.ServiceManagement }).then(() => {
+    void initialize().then(() => {
       isInitialized = true;
     });
   });
+
+  // FUNCTION: Initialize
+  async function initialize(): Promise<void> {
+    let activeServiceID: string;
+
+    try {
+      await resolveActiveService();
+      activeServiceID = await getActiveServiceID();
+    } catch (error) {
+      const message = await handleError(error);
+      onResult(OperationStatus.Error, message);
+      return;
+    }
+
+    if (activeServiceID === "") {
+      await navigate({ page: APIPageId.ServiceManagement });
+    } else {
+      await navigate({
+        page: APIPageId.ResourceList,
+        serviceId: activeServiceID,
+      });
+    }
+  }
 
   // FUNCTION: Navigate
   async function navigate(request: APIScreen = context.getScreen()): Promise<void> {
