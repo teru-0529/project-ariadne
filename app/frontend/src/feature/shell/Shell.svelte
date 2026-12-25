@@ -76,7 +76,7 @@
     {currentFeature}
   {:else if currentFeature === "DB"}
     <!-- SECTION: DB -->
-    <DBManagement />
+    <DBManagement onError={notifyError} />
   {:else if currentFeature === "API"}
     <!-- SECTION: API -->
     <APIManagement />

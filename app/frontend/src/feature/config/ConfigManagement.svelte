@@ -17,9 +17,11 @@
 
   let { onSuccess, onError }: Props = $props();
 
-  // SECTION: Navigation
+  // SECTION: Context
   const context = new ConfigContext();
   const screen = $derived(context.getScreen());
+
+  // SECTION: Navigation
   let isInitialized = $state(false);
 
   onMount(() => {
