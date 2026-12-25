@@ -27,10 +27,9 @@ func NewServiceManagement(
 
 // FUNCTION: Public Method
 func (s *ServiceManagement) GetServices() ([]public.Service, error) {
-	// TODO: Retrieve services through ServiceManagementService.
-	return []public.Service{
-		{ID: "order", Name: "受注管理"},
-		{ID: "inventory", Name: "在庫管理"},
-		{ID: "customer", Name: "顧客管理"},
-	}, nil
+	services, err := s.serviceManagementService.GetServices()
+	if err != nil {
+		return nil, handleError(s.appContext, err)
+	}
+	return services, nil
 }

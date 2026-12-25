@@ -32,23 +32,11 @@ func (r *WorkspaceRepository) GetSchemaVersion() int {
 
 // FUNCTION: Public Method
 func (r *WorkspaceRepository) LoadAriadne() error {
-	path := filepath.Join(r.appContext.GetWorkspacePath(), "ariadne.yaml")
-	data, err := os.ReadFile(path)
-	if err != nil {
-		if errors.Is(err, os.ErrNotExist) {
-			return fmt.Errorf("%w: %w", appbase.ErrFileNotFound, err)
-		}
-		return fmt.Errorf("%w: %w", appbase.ErrReadFailure, err)
-	}
-
-	source, err := decodeAriadne(data)
+	source, data, err := r.readAriadne()
 	if err != nil {
 		return err
 	}
 
-	if err := validateHeader(source); err != nil {
-		return err
-	}
 	if _, err := toElements(source.Elements); err != nil {
 		return err
 	}
@@ -88,6 +76,29 @@ func (r *WorkspaceRepository) ResetAriadne() error {
 	path := filepath.Join(r.appContext.GetWorkspacePath(), "ariadne.yaml")
 
 	return r.writeInitialAriadne(path)
+}
+
+// FUNCTION: Private Method
+func (r *WorkspaceRepository) readAriadne() (*ariadne, []byte, error) {
+	path := filepath.Join(r.appContext.GetWorkspacePath(), "ariadne.yaml")
+	data, err := os.ReadFile(path)
+	if err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			return nil, nil, fmt.Errorf("%w: %w", appbase.ErrFileNotFound, err)
+		}
+		return nil, nil, fmt.Errorf("%w: %w", appbase.ErrReadFailure, err)
+	}
+
+	source, err := decodeAriadne(data)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	if err := validateHeader(source); err != nil {
+		return nil, nil, err
+	}
+
+	return source, data, nil
 }
 
 // FUNCTION: Private Method

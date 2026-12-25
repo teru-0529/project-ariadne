@@ -18,7 +18,8 @@ func CreateConfigureBinding(appContext *appbase.AppContext) *wails.Configure {
 
 // FUNCTION: Public Function
 func CreateServiceManagementBinding(appContext *appbase.AppContext) *wails.ServiceManagement {
-	serviceManagementService := service.NewServiceManagementService(appContext)
+	workspaceRepository := persistence.NewWorkspaceRepository(appContext)
+	serviceManagementService := service.NewServiceManagementService(appContext, workspaceRepository)
 	return wails.NewServiceManagement(appContext, serviceManagementService)
 }
 
