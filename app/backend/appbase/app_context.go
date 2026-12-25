@@ -13,12 +13,15 @@ import (
 
 // TYPE:
 type AppContext struct {
-	environment    string
-	userAreaPath   string
-	workspacePath  string
-	ariadneHash    string
-	ariadneStatus  AriadneStatus
-	repositoryInfo *RepositoryInfo
+	environment  string
+	userAreaPath string
+
+	workspacePath string
+
+	ariadneStatus   AriadneStatus
+	repositoryInfo  *RepositoryInfo
+	activeServiceID string
+	ariadneHash     string
 }
 
 // FUNCTION: Constructor
@@ -39,14 +42,19 @@ func (c *AppContext) GetEnvironment() string {
 	return c.environment
 }
 
-// FUNCTION: Getter
-func (c *AppContext) GetAriadneHash() string {
-	return c.ariadneHash
+// FUNCTION: Public Method
+func (c *AppContext) GetWorkspacePath() string {
+	return c.workspacePath
 }
 
 // FUNCTION: Setter
-func (c *AppContext) SetAriadneHash(hash string) {
-	c.ariadneHash = hash
+func (c *AppContext) SetWorkspacePath(path string) error {
+	if err := validateWorkspacePath(path); err != nil {
+		return err
+	}
+
+	c.workspacePath = path
+	return nil
 }
 
 // FUNCTION: Getter
@@ -58,6 +66,26 @@ func (c *AppContext) GetAriadneStatus() (AriadneStatus, *RepositoryInfo) {
 func (c *AppContext) RefreshAriadneStatus() {
 	c.ariadneStatus, c.repositoryInfo =
 		inspectAriadneStatus(c, filepath.Join(c.workspacePath, "ariadne.yaml"))
+}
+
+// FUNCTION: Getter
+func (c *AppContext) GetActiveServiceID() string {
+	return c.activeServiceID
+}
+
+// FUNCTION: Setter
+func (c *AppContext) SetActiveServiceID(serviceID string) {
+	c.activeServiceID = serviceID
+}
+
+// FUNCTION: Getter
+func (c *AppContext) GetAriadneHash() string {
+	return c.ariadneHash
+}
+
+// FUNCTION: Setter
+func (c *AppContext) SetAriadneHash(hash string) {
+	c.ariadneHash = hash
 }
 
 // FUNCTION: Public Method
@@ -108,21 +136,6 @@ func (c *AppContext) DeleteConfiguration() error {
 		return fmt.Errorf("%w: %w", ErrUnexpectedError, err)
 	}
 
-	return nil
-}
-
-// FUNCTION: Public Method
-func (c *AppContext) GetWorkspacePath() string {
-	return c.workspacePath
-}
-
-// FUNCTION: Setter
-func (c *AppContext) SetWorkspacePath(path string) error {
-	if err := validateWorkspacePath(path); err != nil {
-		return err
-	}
-
-	c.workspacePath = path
 	return nil
 }
 

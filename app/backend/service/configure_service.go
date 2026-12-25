@@ -48,6 +48,7 @@ func (s *ConfigureService) GetContext() *public.Context {
 
 	context := &public.Context{
 		WorkspacePath:    s.appContext.GetWorkspacePath(),
+		ActiveServiceID:  s.appContext.GetActiveServiceID(),
 		ManagementStatus: public.ManagementStatus(ariadneStatus),
 		RepositoryPath:   "",
 		ReferenceType:    public.ReferenceNotApplicable,
@@ -156,6 +157,11 @@ func (s *ConfigureService) ResetWorkspace() error {
 	}
 
 	return err
+}
+
+// FUNCTION: Public Method
+func (s *ConfigureService) SelectActiveService(serviceID string) {
+	s.appContext.SetActiveServiceID(serviceID)
 }
 
 // FUNCTION: Public Method

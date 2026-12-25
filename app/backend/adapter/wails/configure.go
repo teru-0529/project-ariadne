@@ -36,12 +36,7 @@ func (c *Configure) GetApplicationInfo() *public.ApplicationInfo {
 
 // FUNCTION: Public Method
 func (c *Configure) GetContext() *public.Context {
-	context := c.configureService.GetContext()
-
-	// TODO: Retrieve the active service through ConfigureService.
-	context.ActiveServiceID = "order"
-
-	return context
+	return c.configureService.GetContext()
 }
 
 // FUNCTION: Public Method
@@ -117,8 +112,7 @@ func (c *Configure) ResetWorkspace() error {
 
 // FUNCTION: Public Method
 func (c *Configure) SelectActiveService(serviceID string) {
-	// TODO: Select the active service through ConfigureService.
-	appbase.Info(c.appContext, fmt.Sprintf("SelectActiveService called: %s", serviceID))
+	c.configureService.SelectActiveService(serviceID)
 }
 
 // FUNCTION: Public Method
