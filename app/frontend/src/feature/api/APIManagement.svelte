@@ -8,6 +8,7 @@
   import { handleError } from "../../lib/frontendError";
   import type { Service } from "../../lib/model/service";
   import ServicePage from "../service/ServicePage.svelte";
+  import { refreshAriadneStatus } from "./APIBindings";
   import { APIContext, APIPageId, type APIScreen } from "./APIContext.svelte";
 
   // SECTION: Props
@@ -43,7 +44,7 @@
   // FUNCTION: Navigate
   async function navigate(request: APIScreen): Promise<void> {
     try {
-      // TODO: Refresh Ariadne status through APIBindings before preparing the screen.
+      await refreshAriadneStatus();
       await context.prepare(request);
       context.commit();
     } catch (error) {

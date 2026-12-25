@@ -8,6 +8,7 @@
   import { handleError } from "../../lib/frontendError";
   import type { Service } from "../../lib/model/service";
   import ServicePage from "../service/ServicePage.svelte";
+  import { refreshAriadneStatus } from "./DBBindings";
   import { DBContext, DBPageId, type DBScreen } from "./DBContext.svelte";
 
   // SECTION: Props
@@ -43,7 +44,7 @@
   // FUNCTION: Navigate
   async function navigate(request: DBScreen): Promise<void> {
     try {
-      // TODO: Refresh Ariadne status through DBBindings before preparing the screen.
+      await refreshAriadneStatus();
       await context.prepare(request);
       context.commit();
     } catch (error) {
@@ -51,7 +52,6 @@
       onError(message);
     }
   }
-
   const items: NavigationItem[] = $derived(
     services.map((service) => ({
       id: `service:${service.id}`,
