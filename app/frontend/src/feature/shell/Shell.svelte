@@ -79,7 +79,7 @@
     <DBManagement onError={notifyError} />
   {:else if currentFeature === "API"}
     <!-- SECTION: API -->
-    <APIManagement />
+    <APIManagement onError={notifyError} />
   {:else if currentFeature === "CONFIG"}
     <!-- SECTION: Config -->
     <ConfigManagement onSuccess={notifySuccess} onError={notifyError} />

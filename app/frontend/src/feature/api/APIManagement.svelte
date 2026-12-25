@@ -1,53 +1,125 @@
 <!-- BLOCK: Script -->
 <script lang="ts">
-  import AriadneSideNavigation, { type NavigationItem } from "../../component/common/AriadneSideNavigation.svelte";
-  import AriadneManagement from "../../component/structure/AriadneManagement.svelte";
-  import { Service } from "../../lib/model/service";
-  import ServicePage from "../service/ServicePage.svelte";
+  import { onMount } from "svelte";
 
-  // SECTION: Service
-  // TODO: Retrieve services from the backend.
-  const services: Service[] = [
-    new Service("order", "受注管理"),
-    new Service("inventory", "在庫管理"),
-    new Service("customer", "顧客管理"),
-  ];
+  import AriadneSideNavigation, { type NavigationItem } from "../../component/common/AriadneSideNavigation.svelte";
+  import AriadneWelcome from "../../component/common/AriadneWelcome.svelte";
+  import AriadneManagement from "../../component/structure/AriadneManagement.svelte";
+  import { handleError } from "../../lib/frontendError";
+  import type { Service } from "../../lib/model/service";
+  import ServicePage from "../service/ServicePage.svelte";
+  import { APIContext, APIPageId, type APIScreen } from "./APIContext.svelte";
+
+  // SECTION: Props
+  type Props = {
+    onError: (message: string) => void;
+  };
+
+  let { onError }: Props = $props();
+
+  // SECTION: Context
+  const context = new APIContext();
+  const screen = $derived(context.getScreen());
+
+  const services = $derived.by<Service[]>(() => {
+    if (screen.page === APIPageId.Welcome) {
+      return [];
+    }
+
+    return context.getData("services");
+  });
 
   // SECTION: Navigation
-  const items: NavigationItem[] = services.map((service) => ({
-    id: `service:${service.id}`,
-    label: service.name,
-    // TODO: Navigate through APIContext.
-    onSelect: () => {
-      currentNavigation = `service:${service.id}`;
-    },
-  }));
+  const navigationId = $derived(resolveNavigationId(screen));
+  let isInitialized = $state(false);
+
+  onMount(() => {
+    // TODO: Initialize the navigation from the active service.
+    void navigate({ page: APIPageId.ServiceManagement }).then(() => {
+      isInitialized = true;
+    });
+  });
+
+  // FUNCTION: Navigate
+  async function navigate(request: APIScreen): Promise<void> {
+    try {
+      // TODO: Refresh Ariadne status through APIBindings before preparing the screen.
+      await context.prepare(request);
+      context.commit();
+    } catch (error) {
+      const message = await handleError(error);
+      onError(message);
+    }
+  }
+
+  const items: NavigationItem[] = $derived(
+    services.map((service) => ({
+      id: `service:${service.id}`,
+      label: service.name,
+      onSelect: () => {
+        void navigate({
+          page: APIPageId.ResourceList,
+          serviceId: service.id,
+        });
+      },
+    })),
+  );
 
   const footerItem: NavigationItem = {
     id: "service-management",
     label: "サービス管理",
-    // TODO: Navigate through APIContext.
     onSelect: () => {
-      currentNavigation = "service-management";
+      void navigate({
+        page: APIPageId.ServiceManagement,
+      });
     },
   };
 
-  // TODO: Derive the navigation ID from the current screen.
-  // TODO: Initialize the navigation from the active service.
-  let currentNavigation = $state("service:order");
+  // FUNCTION: Resolve navigation ID
+  function resolveNavigationId(screen: APIScreen): string {
+    switch (screen.page) {
+      case APIPageId.Welcome:
+        return "";
+
+      case APIPageId.ResourceList:
+        return `service:${screen.serviceId}`;
+
+      case APIPageId.ServiceManagement:
+        return footerItem.id;
+    }
+  }
+
+  // SECTION: Data
+  // FUTURE: Move the selected service retrieval to the Page.
+  const selectedService = $derived.by(() => {
+    if (screen.page !== APIPageId.ResourceList) {
+      return undefined;
+    }
+
+    const serviceId = screen.serviceId;
+    return services.find((service) => service.id === serviceId);
+  });
 </script>
 
 <!-- BLOCK: Markup -->
 <AriadneManagement>
   {#snippet sideNavigation()}
-    <AriadneSideNavigation title="サービス一覧" {items} {footerItem} current={currentNavigation} />
+    {#if isInitialized && screen.page !== APIPageId.Welcome}
+      <AriadneSideNavigation title="サービス一覧" {items} {footerItem} current={navigationId} />
+    {/if}
   {/snippet}
 
-  <!-- TODO: Render the page based on the current screen. -->
-  {#if currentNavigation === "service-management"}
+  {#if !isInitialized}
+    <!-- SECTION: Initializing -->
+  {:else if screen.page === APIPageId.Welcome}
+    <AriadneWelcome />
+  {:else if screen.page === APIPageId.ServiceManagement}
     <ServicePage />
-  {:else}
-    <!-- TODO: Render the selected service information. -->
-    API
+  {:else if screen.page === APIPageId.ResourceList}
+    <!-- FUTURE: Move the selected service rendering to the Page. -->
+    {#if selectedService}
+      <h2>{selectedService.name}</h2>
+      <p>Service ID: {selectedService.id}</p>
+    {/if}
   {/if}
 </AriadneManagement>
