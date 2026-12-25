@@ -2,6 +2,7 @@ import {
   GetContext,
   RefreshAriadneStatus,
   ResolveActiveService,
+  SelectActiveService,
 } from "../../../bindings/github.com/teru-0529/project-ariadne/app/backend/adapter/wails/configure";
 
 import { requireValue } from "../../lib/requireValue";
@@ -16,6 +17,11 @@ export async function refreshAriadneStatus(): Promise<void> {
 // FUNCTION: Resolve active service
 export async function resolveActiveService(): Promise<void> {
   await ResolveActiveService();
+}
+
+// FUNCTION: Select active service
+export async function selectActiveService(serviceID: string): Promise<void> {
+  await SelectActiveService(serviceID);
 }
 
 // FUNCTION: Get active service ID

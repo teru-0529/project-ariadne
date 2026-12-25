@@ -9,7 +9,7 @@
   import type { Service } from "../../lib/model/service";
   import { type OperationResultCallback, OperationStatus } from "../../lib/operationResult";
   import ServicePage from "../service/ServicePage.svelte";
-  import { getActiveServiceID, refreshAriadneStatus, resolveActiveService } from "./APIBindings";
+  import { getActiveServiceID, refreshAriadneStatus, resolveActiveService, selectActiveService } from "./APIBindings";
   import { APIContext, APIPageId, type APIScreen } from "./APIContext.svelte";
 
   // SECTION: Props
@@ -64,6 +64,22 @@
     }
   }
 
+  // FUNCTION: Select service
+  async function selectService(serviceID: string): Promise<void> {
+    try {
+      await selectActiveService(serviceID);
+    } catch (error) {
+      const message = await handleError(error);
+      onResult(OperationStatus.Error, message);
+      return;
+    }
+
+    await navigate({
+      page: APIPageId.ResourceList,
+      serviceId: serviceID,
+    });
+  }
+
   // FUNCTION: Navigate
   async function navigate(request: APIScreen = context.getScreen()): Promise<void> {
     try {
@@ -81,10 +97,7 @@
       id: `service:${service.id}`,
       label: service.name,
       onSelect: () => {
-        void navigate({
-          page: APIPageId.ResourceList,
-          serviceId: service.id,
-        });
+        void selectService(service.id);
       },
     })),
   );

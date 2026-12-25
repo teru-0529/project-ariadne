@@ -9,7 +9,7 @@
   import type { Service } from "../../lib/model/service";
   import { type OperationResultCallback, OperationStatus } from "../../lib/operationResult";
   import ServicePage from "../service/ServicePage.svelte";
-  import { getActiveServiceID, refreshAriadneStatus, resolveActiveService } from "./DBBindings";
+  import { getActiveServiceID, refreshAriadneStatus, resolveActiveService, selectActiveService } from "./DBBindings";
   import { DBContext, DBPageId, type DBScreen } from "./DBContext.svelte";
 
   // SECTION: Props
@@ -64,6 +64,22 @@
     }
   }
 
+  // FUNCTION: Select service
+  async function selectService(serviceID: string): Promise<void> {
+    try {
+      await selectActiveService(serviceID);
+    } catch (error) {
+      const message = await handleError(error);
+      onResult(OperationStatus.Error, message);
+      return;
+    }
+
+    await navigate({
+      page: DBPageId.TableList,
+      serviceId: serviceID,
+    });
+  }
+
   // FUNCTION: Navigate
   async function navigate(request: DBScreen = context.getScreen()): Promise<void> {
     try {
@@ -75,15 +91,13 @@
       onResult(OperationStatus.Error, message);
     }
   }
+
   const items: NavigationItem[] = $derived(
     services.map((service) => ({
       id: `service:${service.id}`,
       label: service.name,
       onSelect: () => {
-        void navigate({
-          page: DBPageId.TableList,
-          serviceId: service.id,
-        });
+        void selectService(service.id);
       },
     })),
   );
