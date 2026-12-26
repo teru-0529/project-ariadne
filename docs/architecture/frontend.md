@@ -207,6 +207,8 @@ AriadneShellは通知内容と表示状態を管理し、AriadneToastは通知�
 
 Feature遷移はShellが制御し、Feature内のPage遷移はManagementが制御する。
 
+Feature選択後の初期化処理はManagementが担う。初期化に失敗した場合はWelcome画面を表示し、操作結果の通知を行う。
+
 Page遷移では、Prototypeで成立した **`prepare → commit`** を継続する。初期Pageへの遷移と通常のPage遷移は、共通の遷移処理を利用する。遷移先データの準備に成功した場合のみ画面切替を確定し、失敗時は現在画面と状態を維持する。
 
 離脱確認にはCallback方式を継続する。各画面が必要に応じて離脱可否を判断し、Shell・Management・Pageがそれぞれの責務に従って、離脱確認、遷移先準備、画面切替を連携させる。
