@@ -59,7 +59,7 @@
 <!-- BLOCK: Markup -->
 <AriadneManagement>
   {#if !isInitialized}
-    <!-- SECTION: Initializing -->
+    <!-- NOTE: Nothing is displayed during initialization. -->
   {:else if screen.page === ConfigPageId.Welcome}
     <AriadneWelcome />
   {:else if screen.page === ConfigPageId.Config}

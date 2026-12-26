@@ -159,7 +159,7 @@
   {/snippet}
 
   {#if !isInitialized}
-    <!-- SECTION: Initializing -->
+    <!-- NOTE: Nothing is displayed during initialization. -->
   {:else if screen.page === APIPageId.Welcome}
     <AriadneWelcome />
   {:else if screen.page === APIPageId.ServiceManagement}

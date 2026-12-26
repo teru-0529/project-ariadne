@@ -6,6 +6,7 @@
   import APIManagement from "../api/APIManagement.svelte";
   import ConfigManagement from "../config/ConfigManagement.svelte";
   import DBManagement from "../db/DBManagement.svelte";
+  import ElementsManagement from "../elements/ElementsManagement.svelte";
   import InitializationManagement from "../initialization/InitializationManagement.svelte";
 
   // SECTION: Props
@@ -68,8 +69,7 @@
     <InitializationManagement onReady={handleReady} />
   {:else if currentFeature === "ELEMENTS"}
     <!-- SECTION: Elements -->
-    <!-- FUTURE: Render ElementsManagement when implemented. -->
-    {currentFeature}
+    <ElementsManagement onResult={notifyResult} />
   {:else if currentFeature === "DB"}
     <!-- SECTION: DB -->
     <DBManagement onResult={notifyResult} />
