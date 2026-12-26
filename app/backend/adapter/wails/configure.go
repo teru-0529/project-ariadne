@@ -117,8 +117,10 @@ func (c *Configure) SelectActiveService(serviceID string) {
 
 // FUNCTION: Public Method
 func (c *Configure) ResolveActiveService() error {
-	// TODO: Resolve the active service through ConfigureService.
-	appbase.Info(c.appContext, "ResolveActiveService called.")
+	err := c.configureService.ResolveActiveService()
+	if err != nil {
+		return handleError(c.appContext, err)
+	}
 	return nil
 }
 

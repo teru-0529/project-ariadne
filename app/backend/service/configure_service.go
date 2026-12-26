@@ -85,6 +85,10 @@ func (s *ConfigureService) InitializeWorkspace() error {
 	}
 
 	if err == nil {
+		err = s.ResolveActiveService()
+	}
+
+	if err == nil {
 		appbase.Info(s.appContext, "Workspace initialized: "+s.appContext.GetWorkspacePath())
 	}
 
@@ -162,6 +166,26 @@ func (s *ConfigureService) ResetWorkspace() error {
 // FUNCTION: Public Method
 func (s *ConfigureService) SelectActiveService(serviceID string) {
 	s.appContext.SetActiveServiceID(serviceID)
+}
+
+// FUNCTION: Public Method
+func (s *ConfigureService) ResolveActiveService() error {
+	services, err := s.workspaceRepository.GetServices()
+	if err != nil {
+		return err
+	}
+
+	serviceList := services.List()
+	activeServiceID := ""
+
+	// FUTURE: Consider the default service when resolving the active service.
+	if len(serviceList) > 0 {
+		activeServiceID = serviceList[0].ID()
+	}
+
+	s.appContext.SetActiveServiceID(activeServiceID)
+
+	return nil
 }
 
 // FUNCTION: Public Method

@@ -9,7 +9,7 @@
   import type { Service } from "../../lib/model/service";
   import { type OperationResultCallback, OperationStatus } from "../../lib/operationResult";
   import ServicePage from "../service/ServicePage.svelte";
-  import { getActiveServiceID, refreshAriadneStatus, resolveActiveService, selectActiveService } from "./APIBindings";
+  import { getActiveServiceID, refreshAriadneStatus, selectActiveService } from "./APIBindings";
   import { APIContext, APIPageId, type APIScreen } from "./APIContext.svelte";
 
   // SECTION: Props
@@ -46,7 +46,6 @@
     let activeServiceID: string;
 
     try {
-      await resolveActiveService();
       activeServiceID = await getActiveServiceID();
     } catch (error) {
       const message = await handleError(error);
@@ -83,7 +82,7 @@
   // FUNCTION: Select service management
   async function selectServiceManagement(): Promise<void> {
     try {
-      await resolveActiveService();
+      await selectActiveService("");
     } catch (error) {
       const message = await handleError(error);
       onResult(OperationStatus.Error, message);
