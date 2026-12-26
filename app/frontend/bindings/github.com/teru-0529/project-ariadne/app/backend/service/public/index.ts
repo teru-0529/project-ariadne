@@ -5,12 +5,17 @@ export {
     ChangeStatus,
     ManagementStatus,
     ReferenceType,
+    ServiceChangeType,
     WorkspaceInitializationStatus
 } from "./models.js";
 
 export type {
     ApplicationInfo,
     Context,
+    CreateServiceRequest,
+    DeleteServiceRequest,
+    EditServiceRequest,
     Service,
+    ServiceChange,
     WorkspaceInitializationResult
 } from "./models.js";

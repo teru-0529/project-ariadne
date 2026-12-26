@@ -1,7 +1,10 @@
 <!-- BLOCK: Script -->
 <script lang="ts">
   import AriadnePage from "../../component/structure/AriadnePage.svelte";
+  import { handleError } from "../../lib/frontendError";
   import type { Service } from "../../lib/model/service";
+  import { type OperationResultCallback, OperationStatus } from "../../lib/operationResult";
+  import { deleteService } from "./ServiceBindings";
   import ServiceView from "./ServiceView.svelte";
 
   // SECTION: Props
@@ -9,15 +12,32 @@
     context: {
       getData(key: "services"): Service[];
     };
+    onResult: OperationResultCallback;
+    onNavigate: () => void;
   };
 
-  let { context }: Props = $props();
+  let { context, onResult, onNavigate }: Props = $props();
 
   // SECTION: Data
   const services = $derived(context.getData("services"));
+
+  // SECTION: Operations
+
+  // FUNCTION: Delete Service
+  async function executeDelete(serviceID: string): Promise<void> {
+    try {
+      await deleteService(serviceID);
+      onResult(OperationStatus.Success, "サービスを削除しました。");
+    } catch (error) {
+      const message = await handleError(error);
+      onResult(OperationStatus.Error, message);
+    }
+
+    onNavigate();
+  }
 </script>
 
 <!-- BLOCK: Markup -->
 <AriadnePage title="サービス管理">
-  <ServiceView {services} />
+  <ServiceView {services} onDelete={executeDelete} />
 </AriadnePage>
