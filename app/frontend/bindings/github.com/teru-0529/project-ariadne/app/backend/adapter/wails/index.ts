@@ -3,7 +3,9 @@
 
 import * as Configure from "./configure.js";
 import * as Manual from "./manual.js";
+import * as ServiceManagement from "./servicemanagement.js";
 export {
     Configure,
-    Manual
+    Manual,
+    ServiceManagement
 };

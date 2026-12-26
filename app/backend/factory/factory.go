@@ -10,15 +10,17 @@ import (
 // SECTION: Factory
 
 // FUNCTION: Public Function
-func CreateConfigureService(appContext *appbase.AppContext) *service.ConfigureService {
+func CreateConfigureBinding(appContext *appbase.AppContext) *wails.Configure {
 	workspaceRepository := persistence.NewWorkspaceRepository(appContext)
-	return service.NewConfigureService(appContext, workspaceRepository)
+	configureService := service.NewConfigureService(appContext, workspaceRepository)
+	return wails.NewConfigure(appContext, configureService)
 }
 
 // FUNCTION: Public Function
-func CreateConfigureBinding(appContext *appbase.AppContext) *wails.Configure {
-	configureService := CreateConfigureService(appContext)
-	return wails.NewConfigure(appContext, configureService)
+func CreateServiceManagementBinding(appContext *appbase.AppContext) *wails.ServiceManagement {
+	workspaceRepository := persistence.NewWorkspaceRepository(appContext)
+	serviceManagementService := service.NewServiceManagementService(appContext, workspaceRepository)
+	return wails.NewServiceManagement(appContext, serviceManagementService)
 }
 
 // FUNCTION: Public Function

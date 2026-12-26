@@ -2,19 +2,20 @@
 <script lang="ts">
   import CircleAlert from "@lucide/svelte/icons/circle-alert";
 
+  import AriadneOverflowText from "../common/AriadneOverflowText.svelte";
   import type { FieldVariant } from "../structure/AriadneField.svelte";
   import AriadneField from "../structure/AriadneField.svelte";
 
   // SECTION: Props
   interface Props {
     variant: FieldVariant;
-    label: string;
+    label?: string;
     value: string;
     lines?: number;
     unavailable?: boolean;
   }
 
-  let { variant, label, value, lines = 1, unavailable = false }: Props = $props();
+  let { variant, label = "", value, lines = 1, unavailable = false }: Props = $props();
 
   // FUTURE: Add input handling and validation.
 </script>
@@ -30,6 +31,8 @@
         {value}
       </div>
     </div>
+  {:else if variant === "cell-reference"}
+    <AriadneOverflowText text={value} />
   {/if}
 </AriadneField>
 

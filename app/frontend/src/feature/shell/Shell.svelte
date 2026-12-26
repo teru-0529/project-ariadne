@@ -2,7 +2,11 @@
 <script lang="ts">
   import AriadneShell from "../../component/structure/AriadneShell.svelte";
   import type { ApplicationInfo } from "../../lib/model/applicationInfo";
+  import type { OperationResultCallback } from "../../lib/operationResult";
+  import APIManagement from "../api/APIManagement.svelte";
   import ConfigManagement from "../config/ConfigManagement.svelte";
+  import DBManagement from "../db/DBManagement.svelte";
+  import ElementsManagement from "../elements/ElementsManagement.svelte";
   import InitializationManagement from "../initialization/InitializationManagement.svelte";
 
   // SECTION: Props
@@ -45,15 +49,10 @@
   // SECTION: Notification
   let ariadneShell: AriadneShell;
 
-  // FUNCTION: Notify error
-  function notifyError(message: string): void {
-    ariadneShell.notifyError(message);
-  }
-
-  // FUNCTION: Notify success
-  function notifySuccess(message: string): void {
-    ariadneShell.notifySuccess(message);
-  }
+  // FUNCTION: Notify result
+  const notifyResult: OperationResultCallback = (status, message) => {
+    ariadneShell.notify(status, message);
+  };
 </script>
 
 <!-- BLOCK: Markup -->
@@ -68,12 +67,17 @@
   {#if currentFeature === "INITIALIZATION"}
     <!-- SECTION: Initialization -->
     <InitializationManagement onReady={handleReady} />
+  {:else if currentFeature === "ELEMENTS"}
+    <!-- SECTION: Elements -->
+    <ElementsManagement onResult={notifyResult} />
+  {:else if currentFeature === "DB"}
+    <!-- SECTION: DB -->
+    <DBManagement onResult={notifyResult} />
+  {:else if currentFeature === "API"}
+    <!-- SECTION: API -->
+    <APIManagement onResult={notifyResult} />
   {:else if currentFeature === "CONFIG"}
     <!-- SECTION: Config -->
-    <ConfigManagement onSuccess={notifySuccess} onError={notifyError} />
-  {:else}
-    <!-- SECTION: Feature Content -->
-    <!-- FUTURE: Render the selected feature content when each feature is implemented. -->
-    {currentFeature}
+    <ConfigManagement onResult={notifyResult} />
   {/if}
 </AriadneShell>

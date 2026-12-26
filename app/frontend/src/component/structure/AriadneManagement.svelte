@@ -4,15 +4,19 @@
 
   // SECTION: Props
   interface Props {
+    sideNavigation?: Snippet;
     children: Snippet;
   }
 
-  let { children }: Props = $props();
+  let { sideNavigation, children }: Props = $props();
 </script>
 
 <!-- BLOCK: Markup -->
 <div class="management">
-  <!-- FUTURE: Add side navigation. -->
+  <!-- SECTION: Side Navigation -->
+  {#if sideNavigation}
+    {@render sideNavigation()}
+  {/if}
 
   <!-- SECTION: Page Area -->
   <div class="page-area">
@@ -39,7 +43,6 @@
     min-width: 0;
     min-height: 0;
 
-    /* FUTURE: Adjust horizontal padding based on side navigation visibility. */
     padding-inline: var(--spacing-16);
 
     overflow: hidden;

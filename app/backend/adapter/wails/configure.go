@@ -111,6 +111,20 @@ func (c *Configure) ResetWorkspace() error {
 }
 
 // FUNCTION: Public Method
+func (c *Configure) SelectActiveService(serviceID string) {
+	c.configureService.SelectActiveService(serviceID)
+}
+
+// FUNCTION: Public Method
+func (c *Configure) ResolveActiveService() error {
+	err := c.configureService.ResolveActiveService()
+	if err != nil {
+		return handleError(c.appContext, err)
+	}
+	return nil
+}
+
+// FUNCTION: Public Method
 func (c *Configure) Log(level string, message string) {
 	c.configureService.Log(level, message)
 }

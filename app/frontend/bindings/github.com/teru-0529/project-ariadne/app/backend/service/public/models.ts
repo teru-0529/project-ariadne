@@ -46,6 +46,7 @@ export enum ChangeStatus {
  */
 export interface Context {
     "WorkspacePath": string;
+    "ActiveServiceID": string;
     "ManagementStatus": ManagementStatus;
     "RepositoryPath": string;
     "ReferenceType": ReferenceType;
@@ -82,6 +83,14 @@ export enum ReferenceType {
     ReferenceUnknown = "Unknown",
     ReferenceNotApplicable = "NotApplicable",
 };
+
+/**
+ * TYPE:
+ */
+export interface Service {
+    "ID": string;
+    "Name": string;
+}
 
 /**
  * TYPE:

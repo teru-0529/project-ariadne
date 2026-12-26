@@ -50,6 +50,11 @@ func NewServices() *Services {
 	}
 }
 
+// FUNCTION: Getter
+func (s *Services) List() []*Service {
+	return s.services
+}
+
 // FUNCTION: Public Method
 func (s *Services) AddService(service *Service) error {
 	if service == nil {

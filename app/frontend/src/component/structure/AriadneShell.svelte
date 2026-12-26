@@ -34,18 +34,10 @@
 
   let toast: ToastState | null = $state(null);
 
-  // FUNCTION: Notify error
-  export function notifyError(message: string): void {
+  // FUNCTION: Notify
+  export function notify(type: ToastType, message: string): void {
     toast = {
-      type: "error",
-      message,
-    };
-  }
-
-  // FUNCTION: Notify success
-  export function notifySuccess(message: string): void {
-    toast = {
-      type: "success",
+      type,
       message,
     };
   }

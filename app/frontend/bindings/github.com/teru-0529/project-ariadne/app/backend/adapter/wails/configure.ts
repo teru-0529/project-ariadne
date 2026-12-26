@@ -76,3 +76,17 @@ export function ResetAriadne(): $CancellablePromise<void> {
 export function ResetWorkspace(): $CancellablePromise<void> {
     return $Call.ByID(2899226102);
 }
+
+/**
+ * FUNCTION: Public Method
+ */
+export function ResolveActiveService(): $CancellablePromise<void> {
+    return $Call.ByID(1789088167);
+}
+
+/**
+ * FUNCTION: Public Method
+ */
+export function SelectActiveService(serviceID: string): $CancellablePromise<void> {
+    return $Call.ByID(112885455, serviceID);
+}
