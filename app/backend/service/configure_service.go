@@ -104,6 +104,10 @@ func (s *ConfigureService) CreateWorkspace(workspacePath string) error {
 	}
 
 	if err == nil {
+		err = s.ResolveActiveService()
+	}
+
+	if err == nil {
 		err = s.appContext.SaveConfiguration()
 	}
 
@@ -131,6 +135,10 @@ func (s *ConfigureService) OpenWorkspace(ariadneFilePath string) error {
 	}
 
 	if err == nil {
+		err = s.ResolveActiveService()
+	}
+
+	if err == nil {
 		err = s.appContext.SaveConfiguration()
 	}
 
@@ -144,6 +152,10 @@ func (s *ConfigureService) OpenWorkspace(ariadneFilePath string) error {
 // FUNCTION: Public Method
 func (s *ConfigureService) ResetAriadne() error {
 	err := s.workspaceRepository.ResetAriadne()
+
+	if err == nil {
+		err = s.ResolveActiveService()
+	}
 
 	if err == nil {
 		appbase.Info(s.appContext, "Design data reset: "+s.appContext.GetWorkspacePath())
