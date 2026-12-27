@@ -2,7 +2,8 @@
 <script lang="ts">
   import CircleAlert from "@lucide/svelte/icons/circle-alert";
 
-  import { RequiredValidator } from "../../lib/validation/requiredValidator";
+  import { RequiredValidator } from "../../lib/validation/basic/requiredValidator";
+  import type { Validator, Validity } from "../../lib/validation/validator";
   import AriadneOverflowText from "../common/AriadneOverflowText.svelte";
   import type { FieldVariant } from "../structure/AriadneField.svelte";
   import AriadneField from "../structure/AriadneField.svelte";
@@ -15,6 +16,7 @@
     lines?: number;
     unavailable?: boolean;
     required?: boolean;
+    validators?: Validator<string>[];
     reserveErrorSpace?: boolean;
   }
 
@@ -26,12 +28,13 @@
     unavailable = false,
     required = false,
     reserveErrorSpace = false,
+    validators = [],
   }: Props = $props();
 
   // SECTION: State
   const initialValue = () => value;
   let currentValue = $state(initialValue());
-  let validity = $state<"UNKNOWN" | "VALID" | "INVALID">("UNKNOWN");
+  let validity = $state<Validity>("UNKNOWN");
   let showError = $state(false);
   let errorMessage = $state("");
 
@@ -45,11 +48,14 @@
   validateRequired();
 
   // SECTION: Validation
+
   // FUNCTION: Validate Required
   function validateRequired(): void {
-    if (required && !requiredValidator.validate(currentValue)) {
+    const message = required ? requiredValidator.validate(currentValue) : undefined;
+
+    if (message !== undefined) {
       validity = "INVALID";
-      errorMessage = requiredValidator.getMessage();
+      errorMessage = message;
       return;
     }
 
@@ -67,11 +73,21 @@
       return;
     }
 
-    // TODO: I08: Support and execute additional validators.
+    for (const validator of validators) {
+      const message = validator.validate(currentValue);
+
+      if (message !== undefined) {
+        validity = "INVALID";
+        errorMessage = message;
+        return;
+      }
+    }
+
     validity = "VALID";
   }
 
   // SECTION: Event Handlers
+
   // FUNCTION: Handle Input
   function handleInput(event: Event): void {
     currentValue = (event.currentTarget as HTMLInputElement).value;
@@ -79,9 +95,15 @@
   }
 
   // SECTION: Public Methods
+
   // FUNCTION: Get Value
   export function getValue(): string {
     return currentValue;
+  }
+
+  // FUNCTION: Get Validity
+  export function getValidity(): Validity {
+    return validity;
   }
 </script>
 
@@ -109,15 +131,6 @@
     <AriadneOverflowText text={currentValue} />
   {/if}
 </AriadneField>
-
-<!-- TODO: I08: Remove temporary validation state display. -->
-{#if variant === "edit"}
-  <div class="validation-debug">
-    Validity: {validity}
-    / ShowError: {showError}
-    / ErrorMessage: {errorMessage}
-  </div>
-{/if}
 
 <!-- BLOCK: Style -->
 <style>
@@ -180,11 +193,5 @@
   .text-edit.invalid:focus {
     outline: 2px solid #c62828;
     outline-offset: -2px;
-  }
-
-  /* SECTION: Validation Debug */
-  .validation-debug {
-    color: var(--color-text-muted);
-    font-size: var(--font-size-9);
   }
 </style>

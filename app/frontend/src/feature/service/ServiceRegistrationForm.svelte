@@ -16,6 +16,8 @@
   import TextField from "../../component/field/TextField.svelte";
   import type { Service } from "../../lib/model/service";
   import { ServiceInput } from "../../lib/model/serviceInput";
+  import { ServiceIDValidator } from "../../lib/validation/domain/serviceIDValidator";
+  import { ServiceNameValidator } from "../../lib/validation/domain/serviceNameValidator";
 
   // SECTION: Props
   type Props = {
@@ -34,11 +36,14 @@
   let serviceInput = $derived(idField && nameField ? new ServiceInput(initialService, idField, nameField) : undefined);
 
   // SECTION: Service Registration
+
   // FUNCTION: Confirm Registration
   async function confirmRegistration(): Promise<void> {
-    // TODO: I08: Control confirmation based on validation results.
-    idField!.validate();
-    nameField!.validate();
+    serviceInput!.validate();
+
+    if (serviceInput!.getValidity() !== "VALID") {
+      return;
+    }
 
     await onConfirm(serviceInput!);
   }
@@ -65,9 +70,17 @@
       label="ID"
       value={initialService.id}
       required={options.idEditable}
+      validators={options.idEditable ? [new ServiceIDValidator()] : []}
       reserveErrorSpace={true}
     />
-    <TextField bind:this={nameField} variant="edit" label="Name" value={initialService.name} required={true} />
+    <TextField
+      bind:this={nameField}
+      variant="edit"
+      label="Name"
+      value={initialService.name}
+      required={true}
+      validators={[new ServiceNameValidator()]}
+    />
   </div>
 {/snippet}
 

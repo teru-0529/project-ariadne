@@ -1,4 +1,5 @@
 import type TextField from "../../component/field/TextField.svelte";
+import type { Validity } from "../validation/validator";
 import { Service } from "./service";
 
 // SECTION: Types
@@ -52,5 +53,26 @@ export class ServiceInput {
   // FUNCTION: Has Changes
   hasChanges(): boolean {
     return this.getChanges().length > 0;
+  }
+
+  // FUNCTION: Validate
+  validate(): void {
+    this.idField.validate();
+    this.nameField.validate();
+  }
+
+  // FUNCTION: Get Validity
+  getValidity(): Validity {
+    const validities = [this.idField.getValidity(), this.nameField.getValidity()];
+
+    if (validities.includes("INVALID")) {
+      return "INVALID";
+    }
+
+    if (validities.includes("UNKNOWN")) {
+      return "UNKNOWN";
+    }
+
+    return "VALID";
   }
 }
