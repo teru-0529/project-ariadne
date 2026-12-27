@@ -21,11 +21,9 @@
   type Props = {
     initialService: Service;
     options: RegistrationOptions;
-    onConfirm: () => void;
+    onConfirm: (input: ServiceInput) => Promise<void>;
   };
 
-  // TODO: I06: Remove this suppression when the confirmation callback is connected.
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   let { initialService, options, onConfirm }: Props = $props();
 
   // SECTION: State
@@ -37,17 +35,12 @@
 
   // SECTION: Service Registration
   // FUNCTION: Confirm Registration
-  function confirmRegistration(): void {
+  async function confirmRegistration(): Promise<void> {
     // TODO: I08: Control confirmation based on validation results.
     idField!.validate();
     nameField!.validate();
 
-    // TODO: I06: Remove the temporary alert.
-    const values = serviceInput!.getValues();
-    alert(`ID: ${values.id}\nName: ${values.name}\nfrom serviceInput`);
-
-    // TODO: I06: Connect the confirmation callback.
-    // onConfirm();
+    await onConfirm(serviceInput!);
   }
 
   // FUNCTION: Get Contents

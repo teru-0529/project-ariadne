@@ -9,21 +9,24 @@
   import AriadneRegistrationModal from "../../component/common/AriadneRegistrationModal.svelte";
   import AriadneView from "../../component/structure/AriadneView.svelte";
   import { Service } from "../../lib/model/service";
+  import type { ServiceInput } from "../../lib/model/serviceInput";
   import ServiceListTable from "./ServiceListTable.svelte";
   import ServiceRegistrationForm, { type RegistrationOptions } from "./ServiceRegistrationForm.svelte";
 
   // SECTION: Props
   type Props = {
     services: Service[];
+    onCreate: (input: ServiceInput) => Promise<void>;
     onDelete: (serviceID: string) => Promise<void>;
   };
 
-  let { services, onDelete }: Props = $props();
+  let { services, onCreate, onDelete }: Props = $props();
 
   // SECTION: Service Registration
   type Registration = {
     initialService: Service;
     options: RegistrationOptions;
+    onConfirm: (input: ServiceInput) => Promise<void>;
   };
 
   let registration = $state.raw<Registration>();
@@ -49,6 +52,7 @@
         description: "サービスを登録します。",
         submitLabel: "登録",
       },
+      onConfirm: onCreate,
     });
   }
 
@@ -61,12 +65,18 @@
         description: "サービスを変更します。",
         submitLabel: "更新",
       },
+      // TODO: I07: Connect the edit callback.
+      onConfirm: async (input) => {
+        const values = input.getValues();
+        alert(`ID: ${values.id}\nName: ${values.name}\nfrom ServiceView`);
+      },
     });
   }
 
   // FUNCTION: Confirm Registration
-  function confirmRegistration(): void {
+  async function confirmRegistration(input: ServiceInput): Promise<void> {
     registrationModal?.close();
+    await registration!.onConfirm(input);
   }
 
   // SECTION: Service Deletion
