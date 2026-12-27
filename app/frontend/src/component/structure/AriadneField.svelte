@@ -14,11 +14,19 @@
     variant: FieldVariant;
     label?: string;
     children: Snippet;
+    errorMessage?: string;
     required?: boolean;
     reserveErrorSpace?: boolean;
   }
 
-  let { variant, label = "", children, required = false, reserveErrorSpace = false }: Props = $props();
+  let {
+    variant,
+    label = "",
+    children,
+    errorMessage = "",
+    required = false,
+    reserveErrorSpace = false,
+  }: Props = $props();
 </script>
 
 <!-- BLOCK: Markup -->
@@ -43,8 +51,7 @@
     {#if variant === "edit" || reserveErrorSpace}
       <div class="field-error">
         {#if variant === "edit"}
-          <!-- TODO: Replace dummy error message with validation error message. -->
-          AAA
+          {errorMessage}
         {/if}
       </div>
     {/if}
@@ -74,6 +81,7 @@
     color: var(--color-text-muted);
 
     font-size: var(--font-size-10);
+    margin-bottom: 1px;
   }
 
   .required {
@@ -108,6 +116,7 @@
   .field-error {
     height: 14px;
     padding-left: 7px;
+    margin-top: -1px;
     font-size: 10px;
     line-height: 14px;
     color: #c62828;

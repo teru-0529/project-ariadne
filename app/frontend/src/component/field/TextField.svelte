@@ -2,6 +2,7 @@
 <script lang="ts">
   import CircleAlert from "@lucide/svelte/icons/circle-alert";
 
+  import { RequiredValidator } from "../../lib/validation/requiredValidator";
   import AriadneOverflowText from "../common/AriadneOverflowText.svelte";
   import type { FieldVariant } from "../structure/AriadneField.svelte";
   import AriadneField from "../structure/AriadneField.svelte";
@@ -32,6 +33,52 @@
   // SECTION: State
   const initialValue = () => value;
   let currentValue = $state(initialValue());
+  let validity = $state<"UNKNOWN" | "VALID" | "INVALID">("UNKNOWN");
+  let showError = $state(false);
+  let errorMessage = $state("");
+
+  // SECTION: Derived State
+  let displayError = $derived(showError ? errorMessage : "");
+
+  // SECTION: Validators
+  const requiredValidator = new RequiredValidator();
+
+  // SECTION: Initialization
+  validateRequired();
+
+  // SECTION: Validation
+  // FUNCTION: Validate Required
+  function validateRequired(): void {
+    if (required && !requiredValidator.validate(currentValue)) {
+      validity = "INVALID";
+      errorMessage = requiredValidator.getMessage();
+      return;
+    }
+
+    validity = "UNKNOWN";
+    errorMessage = "";
+  }
+
+  // FUNCTION: Validate
+  export function validate(): void {
+    showError = true;
+
+    validateRequired();
+
+    if (validity === "INVALID") {
+      return;
+    }
+
+    // TODO: Execute additional validators.
+    validity = "VALID";
+  }
+
+  // SECTION: Event Handlers
+  // FUNCTION: Handle Input
+  function handleInput(event: Event): void {
+    currentValue = (event.currentTarget as HTMLInputElement).value;
+    validateRequired();
+  }
 
   // SECTION: Public Methods
   // FUNCTION: Get Value
@@ -41,7 +88,7 @@
 </script>
 
 <!-- BLOCK: Markup -->
-<AriadneField {variant} {label} {required} {reserveErrorSpace}>
+<AriadneField {variant} {label} errorMessage={displayError} {required} {reserveErrorSpace}>
   {#if variant === "reference"}
     <div class="text-reference">
       {#if unavailable}
@@ -52,11 +99,27 @@
       </div>
     </div>
   {:else if variant === "edit"}
-    <input class="text-edit" type="text" bind:value={currentValue} />
+    <input
+      class="text-edit"
+      class:invalid={displayError !== ""}
+      type="text"
+      bind:value={currentValue}
+      oninput={handleInput}
+      onfocusout={validate}
+    />
   {:else if variant === "cell-reference"}
     <AriadneOverflowText text={currentValue} />
   {/if}
 </AriadneField>
+
+<!-- TODO: Remove temporary validation state display. -->
+{#if variant === "edit"}
+  <div class="validation-debug">
+    Validity: {validity}
+    / ShowError: {showError}
+    / ErrorMessage: {errorMessage}
+  </div>
+{/if}
 
 <!-- BLOCK: Style -->
 <style>
@@ -113,5 +176,17 @@
 
   .text-edit:focus {
     outline-color: var(--color-accent);
+  }
+
+  .text-edit.invalid,
+  .text-edit.invalid:focus {
+    outline: 2px solid #c62828;
+    outline-offset: -2px;
+  }
+
+  /* SECTION: Validation Debug */
+  .validation-debug {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-9);
   }
 </style>

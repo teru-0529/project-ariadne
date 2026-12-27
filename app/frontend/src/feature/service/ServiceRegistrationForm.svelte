@@ -12,6 +12,8 @@
     onConfirm: () => void;
   };
 
+  // TODO: Remove this suppression when confirmation resumes.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   let { onConfirm }: Props = $props();
 
   // SECTION: State
@@ -50,9 +52,15 @@
 
   // FUNCTION: Confirm Registration
   function confirmRegistration(): void {
-    // TODO: Validate registration fields.
+    // TODO:
+    idField!.validate();
+    nameField!.validate();
+
+    // TODO:
     alert(`ID: ${idField!.getValue()}\nName: ${nameField!.getValue()}`);
-    onConfirm();
+
+    // TODO: Resume confirmation after validation implementation.
+    // onConfirm();
   }
 
   // FUNCTION: Get Contents
@@ -67,7 +75,6 @@
 </script>
 
 <!-- BLOCK: Markup -->
-<!-- SECTION: Contents -->
 <!-- SECTION: Contents -->
 {#snippet contents()}
   <p class="description">{description}</p>
