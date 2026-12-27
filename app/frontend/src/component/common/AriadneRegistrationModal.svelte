@@ -42,7 +42,13 @@
 
   <!-- SECTION: Footer -->
   <footer class="modal-footer">
-    <AriadneButton label="キャンセル" variant="secondary" onclick={close} />
+    <!-- NOTE: Prevent focusout validation before closing the modal. -->
+    <AriadneButton
+      label="キャンセル"
+      variant="secondary"
+      onmousedown={(event) => event.preventDefault()}
+      onclick={close}
+    />
     {@render action()}
   </footer>
 </dialog>

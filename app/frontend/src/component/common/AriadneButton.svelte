@@ -12,6 +12,7 @@
     autofocus?: boolean;
     type?: "button" | "submit";
     onclick?: () => void;
+    onmousedown?: (event: MouseEvent) => void;
   }
 
   let {
@@ -23,6 +24,7 @@
     autofocus = false,
     type = "button",
     onclick,
+    onmousedown,
   }: Props = $props();
 </script>
 
@@ -37,6 +39,7 @@
   class:danger={variant === "danger"}
   class:vertical={Icon !== undefined && iconPosition === "top"}
   {onclick}
+  {onmousedown}
 >
   {#if Icon}
     <Icon size={iconPosition === "top" ? 24 : 16} />
