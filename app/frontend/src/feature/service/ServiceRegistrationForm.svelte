@@ -15,6 +15,7 @@
   import AriadneButton from "../../component/common/AriadneButton.svelte";
   import TextField from "../../component/field/TextField.svelte";
   import type { Service } from "../../lib/model/service";
+  import { ServiceInput } from "../../lib/model/serviceInput";
 
   // SECTION: Props
   type Props = {
@@ -31,7 +32,8 @@
   let idField = $state<TextField>();
   let nameField = $state<TextField>();
 
-  // TODO: I05: Create ServiceInput after field initialization.
+  // SECTION: Derived State
+  let serviceInput = $derived(idField && nameField ? new ServiceInput(initialService, idField, nameField) : undefined);
 
   // SECTION: Service Registration
   // FUNCTION: Confirm Registration
@@ -40,10 +42,11 @@
     idField!.validate();
     nameField!.validate();
 
-    // TODO: I05: Verify values through ServiceInput.
-    alert(`ID: ${idField!.getValue()}\nName: ${nameField!.getValue()}`);
+    // TODO: I06: Remove the temporary alert.
+    const values = serviceInput!.getValues();
+    alert(`ID: ${values.id}\nName: ${values.name}\nfrom serviceInput`);
 
-    // TODO: I06: Connect the confirmation callback and remove the temporary alert.
+    // TODO: I06: Connect the confirmation callback.
     // onConfirm();
   }
 
