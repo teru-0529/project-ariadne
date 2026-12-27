@@ -28,8 +28,6 @@
     reserveErrorSpace = false,
   }: Props = $props();
 
-  // TODO: Add validation.
-
   // SECTION: State
   const initialValue = () => value;
   let currentValue = $state(initialValue());
@@ -69,7 +67,7 @@
       return;
     }
 
-    // TODO: Execute additional validators.
+    // TODO: I08: Support and execute additional validators.
     validity = "VALID";
   }
 
@@ -112,7 +110,7 @@
   {/if}
 </AriadneField>
 
-<!-- TODO: Remove temporary validation state display. -->
+<!-- TODO: I08: Remove temporary validation state display. -->
 {#if variant === "edit"}
   <div class="validation-debug">
     Validity: {validity}

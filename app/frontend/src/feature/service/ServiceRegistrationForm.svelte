@@ -12,7 +12,7 @@
     onConfirm: () => void;
   };
 
-  // TODO: Remove this suppression when confirmation resumes.
+  // TODO: I06: Remove this suppression when the confirmation callback is connected.
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   let { onConfirm }: Props = $props();
 
@@ -25,7 +25,7 @@
   let idField = $state<TextField>();
   let nameField = $state<TextField>();
 
-  // TODO: Replace temporary display values with TextField initialization.
+  // TODO: I05: Remove temporary ID and name state.
   let id = $state("");
   let name = $state("");
 
@@ -41,7 +41,7 @@
     description = initialDescription;
     submitLabel = initialSubmitLabel;
 
-    // TODO: Retain the initial service in ServiceInput.
+    // TODO: I05: Initialize fields and create ServiceInput.
     id = initialService.id;
     name = initialService.name;
 
@@ -52,14 +52,14 @@
 
   // FUNCTION: Confirm Registration
   function confirmRegistration(): void {
-    // TODO:
+    // TODO: I08: Control confirmation based on validation results.
     idField!.validate();
     nameField!.validate();
 
-    // TODO:
+    // TODO: I05: Verify values through ServiceInput.
     alert(`ID: ${idField!.getValue()}\nName: ${nameField!.getValue()}`);
 
-    // TODO: Resume confirmation after validation implementation.
+    // TODO: I06: Connect the confirmation callback and remove the temporary alert.
     // onConfirm();
   }
 
