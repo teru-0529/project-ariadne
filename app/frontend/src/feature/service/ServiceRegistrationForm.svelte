@@ -1,7 +1,16 @@
+<!-- BLOCK: Module Script -->
+<script module lang="ts">
+  // SECTION: Types
+  export type RegistrationOptions = {
+    idEditable: boolean;
+    description: string;
+    submitLabel: string;
+  };
+</script>
+
 <!-- BLOCK: Script -->
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { flushSync } from "svelte";
 
   import AriadneButton from "../../component/common/AriadneButton.svelte";
   import TextField from "../../component/field/TextField.svelte";
@@ -9,47 +18,22 @@
 
   // SECTION: Props
   type Props = {
+    initialService: Service;
+    options: RegistrationOptions;
     onConfirm: () => void;
   };
 
   // TODO: I06: Remove this suppression when the confirmation callback is connected.
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  let { onConfirm }: Props = $props();
+  let { initialService, options, onConfirm }: Props = $props();
 
   // SECTION: State
-  let idEditable = $state(false);
-  let description = $state("");
-  let submitLabel = $state("");
-
-  let fieldGeneration = $state(0);
   let idField = $state<TextField>();
   let nameField = $state<TextField>();
 
-  // TODO: I05: Remove temporary ID and name state.
-  let id = $state("");
-  let name = $state("");
+  // TODO: I05: Create ServiceInput after field initialization.
 
   // SECTION: Service Registration
-  // FUNCTION: Initialize
-  export function initialize(
-    initialService: Service,
-    initialIdEditable: boolean,
-    initialDescription: string,
-    initialSubmitLabel: string,
-  ): void {
-    idEditable = initialIdEditable;
-    description = initialDescription;
-    submitLabel = initialSubmitLabel;
-
-    // TODO: I05: Initialize fields and create ServiceInput.
-    id = initialService.id;
-    name = initialService.name;
-
-    flushSync(() => {
-      fieldGeneration++;
-    });
-  }
-
   // FUNCTION: Confirm Registration
   function confirmRegistration(): void {
     // TODO: I08: Control confirmation based on validation results.
@@ -77,25 +61,23 @@
 <!-- BLOCK: Markup -->
 <!-- SECTION: Contents -->
 {#snippet contents()}
-  <p class="description">{description}</p>
+  <p class="description">{options.description}</p>
   <div class="fields">
-    {#key fieldGeneration}
-      <TextField
-        bind:this={idField}
-        variant={idEditable ? "edit" : "reference"}
-        label="ID"
-        value={id}
-        required={idEditable}
-        reserveErrorSpace={true}
-      />
-      <TextField bind:this={nameField} variant="edit" label="Name" value={name} required={true} />
-    {/key}
+    <TextField
+      bind:this={idField}
+      variant={options.idEditable ? "edit" : "reference"}
+      label="ID"
+      value={initialService.id}
+      required={options.idEditable}
+      reserveErrorSpace={true}
+    />
+    <TextField bind:this={nameField} variant="edit" label="Name" value={initialService.name} required={true} />
   </div>
 {/snippet}
 
 <!-- SECTION: Action -->
 {#snippet action()}
-  <AriadneButton label={submitLabel} onclick={confirmRegistration} />
+  <AriadneButton label={options.submitLabel} onclick={confirmRegistration} />
 {/snippet}
 
 <!-- BLOCK: Style -->

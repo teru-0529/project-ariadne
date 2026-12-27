@@ -2,6 +2,7 @@
 <script lang="ts">
   import { Plus } from "@lucide/svelte";
   import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
+  import { flushSync } from "svelte";
 
   import AriadneButton from "../../component/common/AriadneButton.svelte";
   import AriadneConfirmationModal from "../../component/common/AriadneConfirmationModal.svelte";
@@ -9,7 +10,7 @@
   import AriadneView from "../../component/structure/AriadneView.svelte";
   import { Service } from "../../lib/model/service";
   import ServiceListTable from "./ServiceListTable.svelte";
-  import ServiceRegistrationForm from "./ServiceRegistrationForm.svelte";
+  import ServiceRegistrationForm, { type RegistrationOptions } from "./ServiceRegistrationForm.svelte";
 
   // SECTION: Props
   type Props = {
@@ -20,20 +21,47 @@
   let { services, onDelete }: Props = $props();
 
   // SECTION: Service Registration
+  type Registration = {
+    initialService: Service;
+    options: RegistrationOptions;
+  };
+
+  let registration = $state.raw<Registration>();
   let registrationForm = $state<ServiceRegistrationForm>();
   let registrationModal = $state<AriadneRegistrationModal>();
 
+  // FUNCTION: Open Registration Modal
+  function openRegistrationModal(value: Registration): void {
+    // NOTE: Complete form recreation before opening the modal.
+    flushSync(() => {
+      registration = value;
+    });
+
+    registrationModal?.open();
+  }
+
   // FUNCTION: Open Create Modal
   function openCreateModal(): void {
-    const initialService = new Service("", "");
-    registrationForm?.initialize(initialService, true, "サービスを登録します。", "登録");
-    registrationModal?.open();
+    openRegistrationModal({
+      initialService: new Service("", ""),
+      options: {
+        idEditable: true,
+        description: "サービスを登録します。",
+        submitLabel: "登録",
+      },
+    });
   }
 
   // FUNCTION: Open Edit Modal
   function openEditModal(service: Service): void {
-    registrationForm?.initialize(service, false, "サービスを変更します。", "更新");
-    registrationModal?.open();
+    openRegistrationModal({
+      initialService: service,
+      options: {
+        idEditable: false,
+        description: "サービスを変更します。",
+        submitLabel: "更新",
+      },
+    });
   }
 
   // FUNCTION: Confirm Registration
@@ -59,6 +87,7 @@
 </script>
 
 <!-- BLOCK: Markup -->
+<!-- SECTION: Service List -->
 <AriadneView>
   <div class="service-content">
     <h3>サービス一覧</h3>
@@ -71,16 +100,36 @@
   </div>
 </AriadneView>
 
-<ServiceRegistrationForm bind:this={registrationForm} onConfirm={confirmRegistration} />
-
-{#if registrationForm}
-  <AriadneRegistrationModal
-    bind:this={registrationModal}
-    contents={registrationForm.getContents()}
-    action={registrationForm.getAction()}
-  />
+<!-- SECTION: Service Registration Form -->
+{#if registration}
+  {#key registration}
+    <ServiceRegistrationForm
+      bind:this={registrationForm}
+      initialService={registration.initialService}
+      options={registration.options}
+      onConfirm={confirmRegistration}
+    />
+  {/key}
 {/if}
 
+<!-- SECTION: Service Registration Modal -->
+<AriadneRegistrationModal bind:this={registrationModal} contents={registrationContents} action={registrationAction} />
+
+<!-- SECTION: Service Registration Snippets -->
+<!-- NOTE: Keep the modal mounted independently of the form lifecycle. -->
+{#snippet registrationContents()}
+  {#if registrationForm}
+    {@render registrationForm.getContents()()}
+  {/if}
+{/snippet}
+
+{#snippet registrationAction()}
+  {#if registrationForm}
+    {@render registrationForm.getAction()()}
+  {/if}
+{/snippet}
+
+<!-- SECTION: Service Deletion Modal -->
 <AriadneConfirmationModal
   bind:this={deleteModal}
   icon={TriangleAlert}
