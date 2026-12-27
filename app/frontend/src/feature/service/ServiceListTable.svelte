@@ -10,17 +10,17 @@
   // SECTION: Props
   type Props = {
     services: Service[];
+    onEdit: (service: Service) => void;
     onDelete: (service: Service) => void;
   };
 
-  let { services, onDelete }: Props = $props();
+  let { services, onEdit, onDelete }: Props = $props();
 </script>
 
 <!-- BLOCK: Markup -->
 {#snippet operationCell(service: Service)}
   <div class="operation-buttons">
-    <!-- FUTURE: Implement service editing. -->
-    <AriadneIconButton label="編集" icon={Pencil} onclick={() => alert("編集")} />
+    <AriadneIconButton label="編集" icon={Pencil} onclick={() => onEdit(service)} />
     <AriadneIconButton label="削除" icon={Trash} variant="danger" onclick={() => onDelete(service)} />
   </div>
 {/snippet}

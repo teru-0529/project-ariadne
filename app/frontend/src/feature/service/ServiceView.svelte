@@ -5,9 +5,11 @@
 
   import AriadneButton from "../../component/common/AriadneButton.svelte";
   import AriadneConfirmationModal from "../../component/common/AriadneConfirmationModal.svelte";
+  import AriadneRegistrationModal from "../../component/common/AriadneRegistrationModal.svelte";
   import AriadneView from "../../component/structure/AriadneView.svelte";
-  import type { Service } from "../../lib/model/service";
+  import { Service } from "../../lib/model/service";
   import ServiceListTable from "./ServiceListTable.svelte";
+  import ServiceRegistrationForm from "./ServiceRegistrationForm.svelte";
 
   // SECTION: Props
   type Props = {
@@ -16,6 +18,28 @@
   };
 
   let { services, onDelete }: Props = $props();
+
+  // SECTION: Service Registration
+  let registrationForm = $state<ServiceRegistrationForm>();
+  let registrationModal = $state<AriadneRegistrationModal>();
+
+  // FUNCTION: Open Create Modal
+  function openCreateModal(): void {
+    const initialService = new Service("", "");
+    registrationForm?.initialize(initialService, "サービスを登録します。", "登録");
+    registrationModal?.open();
+  }
+
+  // FUNCTION: Open Edit Modal
+  function openEditModal(service: Service): void {
+    registrationForm?.initialize(service, "サービスを変更します。", "更新");
+    registrationModal?.open();
+  }
+
+  // FUNCTION: Confirm Registration
+  function confirmRegistration(): void {
+    registrationModal?.close();
+  }
 
   // SECTION: Service Deletion
   let deleteModal: AriadneConfirmationModal;
@@ -39,14 +63,23 @@
   <div class="service-content">
     <h3>サービス一覧</h3>
     <div class="service-list">
-      <ServiceListTable {services} onDelete={openDeleteModal} />
+      <ServiceListTable {services} onEdit={openEditModal} onDelete={openDeleteModal} />
     </div>
     <div class="service-actions">
-      <!-- FUTURE: Implement service creation. -->
-      <AriadneButton label="追加" icon={Plus} variant="secondary" onclick={() => alert("追加")} />
+      <AriadneButton label="追加" icon={Plus} variant="secondary" onclick={openCreateModal} />
     </div>
   </div>
 </AriadneView>
+
+<ServiceRegistrationForm bind:this={registrationForm} onConfirm={confirmRegistration} />
+
+{#if registrationForm}
+  <AriadneRegistrationModal
+    bind:this={registrationModal}
+    contents={registrationForm.getContents()}
+    action={registrationForm.getAction()}
+  />
+{/if}
 
 <AriadneConfirmationModal
   bind:this={deleteModal}
