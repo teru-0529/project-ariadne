@@ -13,26 +13,48 @@
     value: string;
     lines?: number;
     unavailable?: boolean;
+    required?: boolean;
+    reserveErrorSpace?: boolean;
   }
 
-  let { variant, label = "", value, lines = 1, unavailable = false }: Props = $props();
+  let {
+    variant,
+    label = "",
+    value,
+    lines = 1,
+    unavailable = false,
+    required = false,
+    reserveErrorSpace = false,
+  }: Props = $props();
 
-  // FUTURE: Add input handling and validation.
+  // TODO: Add validation.
+
+  // SECTION: State
+  const initialValue = () => value;
+  let currentValue = $state(initialValue());
+
+  // SECTION: Public Methods
+  // FUNCTION: Get Value
+  export function getValue(): string {
+    return currentValue;
+  }
 </script>
 
 <!-- BLOCK: Markup -->
-<AriadneField {variant} {label}>
+<AriadneField {variant} {label} {required} {reserveErrorSpace}>
   {#if variant === "reference"}
     <div class="text-reference">
       {#if unavailable}
         <CircleAlert size="1em" />
       {/if}
       <div class="text-value" style:--lines={lines}>
-        {value}
+        {currentValue}
       </div>
     </div>
+  {:else if variant === "edit"}
+    <input class="text-edit" type="text" bind:value={currentValue} />
   {:else if variant === "cell-reference"}
-    <AriadneOverflowText text={value} />
+    <AriadneOverflowText text={currentValue} />
   {/if}
 </AriadneField>
 
@@ -67,5 +89,29 @@
 
     overflow: hidden;
     overflow-wrap: anywhere;
+  }
+
+  /* SECTION: Edit Value */
+  .text-edit {
+    box-sizing: border-box;
+
+    width: 100%;
+    min-width: 0;
+
+    padding: var(--spacing-4) var(--spacing-8);
+
+    color: var(--color-text);
+    background: var(--color-surface);
+
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+
+    font-family: inherit;
+    font-size: var(--font-size-12);
+    line-height: 1.5;
+  }
+
+  .text-edit:focus {
+    outline-color: var(--color-accent);
   }
 </style>

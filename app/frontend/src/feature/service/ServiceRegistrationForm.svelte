@@ -1,6 +1,7 @@
 <!-- BLOCK: Script -->
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import { flushSync } from "svelte";
 
   import AriadneButton from "../../component/common/AriadneButton.svelte";
   import TextField from "../../component/field/TextField.svelte";
@@ -14,8 +15,13 @@
   let { onConfirm }: Props = $props();
 
   // SECTION: State
+  let idEditable = $state(false);
   let description = $state("");
   let submitLabel = $state("");
+
+  let fieldGeneration = $state(0);
+  let idField = $state<TextField>();
+  let nameField = $state<TextField>();
 
   // TODO: Replace temporary display values with TextField initialization.
   let id = $state("");
@@ -23,19 +29,29 @@
 
   // SECTION: Service Registration
   // FUNCTION: Initialize
-  export function initialize(initialService: Service, initialDescription: string, initialSubmitLabel: string): void {
+  export function initialize(
+    initialService: Service,
+    initialIdEditable: boolean,
+    initialDescription: string,
+    initialSubmitLabel: string,
+  ): void {
+    idEditable = initialIdEditable;
     description = initialDescription;
     submitLabel = initialSubmitLabel;
 
     // TODO: Retain the initial service in ServiceInput.
     id = initialService.id;
     name = initialService.name;
+
+    flushSync(() => {
+      fieldGeneration++;
+    });
   }
 
   // FUNCTION: Confirm Registration
   function confirmRegistration(): void {
     // TODO: Validate registration fields.
-    alert(submitLabel);
+    alert(`ID: ${idField!.getValue()}\nName: ${nameField!.getValue()}`);
     onConfirm();
   }
 
@@ -52,13 +68,50 @@
 
 <!-- BLOCK: Markup -->
 <!-- SECTION: Contents -->
+<!-- SECTION: Contents -->
 {#snippet contents()}
-  <p>{description}</p>
-  <TextField variant="reference" label="ID" value={id} />
-  <TextField variant="reference" label="Name" value={name} />
+  <p class="description">{description}</p>
+  <div class="fields">
+    {#key fieldGeneration}
+      <TextField
+        bind:this={idField}
+        variant={idEditable ? "edit" : "reference"}
+        label="ID"
+        value={id}
+        required={idEditable}
+        reserveErrorSpace={true}
+      />
+      <TextField bind:this={nameField} variant="edit" label="Name" value={name} required={true} />
+    {/key}
+  </div>
 {/snippet}
 
 <!-- SECTION: Action -->
 {#snippet action()}
   <AriadneButton label={submitLabel} onclick={confirmRegistration} />
 {/snippet}
+
+<!-- BLOCK: Style -->
+<style>
+  /* SECTION: Description */
+  .description {
+    margin: 0;
+
+    color: var(--color-text);
+
+    font-size: var(--font-size-10);
+
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  /* SECTION: Fields */
+  .fields {
+    display: flex;
+    flex-direction: column;
+
+    gap: var(--spacing-12);
+
+    margin-top: var(--spacing-24);
+  }
+</style>

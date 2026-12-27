@@ -26,13 +26,13 @@
   // FUNCTION: Open Create Modal
   function openCreateModal(): void {
     const initialService = new Service("", "");
-    registrationForm?.initialize(initialService, "サービスを登録します。", "登録");
+    registrationForm?.initialize(initialService, true, "サービスを登録します。", "登録");
     registrationModal?.open();
   }
 
   // FUNCTION: Open Edit Modal
   function openEditModal(service: Service): void {
-    registrationForm?.initialize(service, "サービスを変更します。", "更新");
+    registrationForm?.initialize(service, false, "サービスを変更します。", "更新");
     registrationModal?.open();
   }
 
