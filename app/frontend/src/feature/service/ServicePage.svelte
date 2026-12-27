@@ -5,7 +5,7 @@
   import type { Service } from "../../lib/model/service";
   import type { ServiceInput } from "../../lib/model/serviceInput";
   import { type OperationResultCallback, OperationStatus } from "../../lib/operationResult";
-  import { createService, deleteService } from "./ServiceBindings";
+  import { createService, deleteService, editService } from "./ServiceBindings";
   import ServiceView from "./ServiceView.svelte";
 
   // SECTION: Props
@@ -39,6 +39,19 @@
     onNavigate();
   }
 
+  // FUNCTION: Edit Service
+  async function executeEdit(input: ServiceInput): Promise<void> {
+    try {
+      await editService(input.getID(), input.getChanges());
+      onResult(OperationStatus.Success, "サービスを変更しました。");
+    } catch (error) {
+      const message = await handleError(error);
+      onResult(OperationStatus.Error, message);
+    }
+
+    onNavigate();
+  }
+
   // FUNCTION: Delete Service
   async function executeDelete(serviceID: string): Promise<void> {
     try {
@@ -55,5 +68,5 @@
 
 <!-- BLOCK: Markup -->
 <AriadnePage title="サービス管理">
-  <ServiceView {services} onCreate={executeCreate} onDelete={executeDelete} />
+  <ServiceView {services} onCreate={executeCreate} onEdit={executeEdit} onDelete={executeDelete} />
 </AriadnePage>

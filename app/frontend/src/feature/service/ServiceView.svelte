@@ -17,10 +17,11 @@
   type Props = {
     services: Service[];
     onCreate: (input: ServiceInput) => Promise<void>;
+    onEdit: (input: ServiceInput) => Promise<void>;
     onDelete: (serviceID: string) => Promise<void>;
   };
 
-  let { services, onCreate, onDelete }: Props = $props();
+  let { services, onCreate, onEdit, onDelete }: Props = $props();
 
   // SECTION: Service Registration
   type Registration = {
@@ -65,11 +66,7 @@
         description: "サービスを変更します。",
         submitLabel: "更新",
       },
-      // TODO: I07: Connect the edit callback.
-      onConfirm: async (input) => {
-        const values = input.getValues();
-        alert(`ID: ${values.id}\nName: ${values.name}\nfrom ServiceView`);
-      },
+      onConfirm: onEdit,
     });
   }
 
