@@ -38,6 +38,8 @@
   let showError = $state(false);
   let errorMessage = $state("");
 
+  let isComposing = false;
+
   // SECTION: Derived State
   let displayError = $derived(showError ? errorMessage : "");
 
@@ -88,9 +90,38 @@
 
   // SECTION: Event Handlers
 
+  // FUNCTION: Handle Key Down
+  function handleKeyDown(event: KeyboardEvent): void {
+    if (event.key === "Enter" && !isComposing && !event.isComposing) {
+      event.preventDefault();
+    }
+  }
+
+  // FUNCTION: Handle Composition Start
+  function handleCompositionStart(): void {
+    isComposing = true;
+  }
+
+  // FUNCTION: Handle Composition End
+  function handleCompositionEnd(event: CompositionEvent): void {
+    isComposing = false;
+    handleInput(event);
+  }
+
   // FUNCTION: Handle Input
   function handleInput(event: Event): void {
-    currentValue = (event.currentTarget as HTMLInputElement).value;
+    if (isComposing) {
+      return;
+    }
+
+    const textarea = event.currentTarget as HTMLTextAreaElement;
+    const normalizedValue = textarea.value.replace(/[\r\n]/g, "");
+
+    if (textarea.value !== normalizedValue) {
+      textarea.value = normalizedValue;
+    }
+
+    currentValue = normalizedValue;
     validateRequired();
   }
 
@@ -119,14 +150,16 @@
       </div>
     </div>
   {:else if variant === "edit"}
-    <input
+    <textarea
       class="text-edit"
       class:invalid={displayError !== ""}
-      type="text"
-      bind:value={currentValue}
+      rows={lines}
+      value={currentValue}
+      onkeydown={handleKeyDown}
+      oncompositionstart={handleCompositionStart}
+      oncompositionend={handleCompositionEnd}
       oninput={handleInput}
-      onfocusout={validate}
-    />
+      onfocusout={validate}></textarea>
   {:else if variant === "cell-reference"}
     <AriadneOverflowText text={currentValue} />
   {/if}
@@ -167,6 +200,7 @@
 
   /* SECTION: Edit Value */
   .text-edit {
+    display: block;
     box-sizing: border-box;
 
     width: 100%;
@@ -183,6 +217,11 @@
     font-family: inherit;
     font-size: var(--font-size-12);
     line-height: 1.5;
+
+    resize: none;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overflow-wrap: anywhere;
   }
 
   .text-edit:focus {
