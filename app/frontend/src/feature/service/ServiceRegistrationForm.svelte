@@ -1,5 +1,6 @@
 <!-- BLOCK: Module Script -->
 <script module lang="ts">
+  import { ServiceInput } from "../../lib/model/serviceInput";
   import type { Validator } from "../../lib/validation/validator";
 
   // SECTION: Types
@@ -8,6 +9,7 @@
     description: string;
     submitLabel: string;
     validators?: Validator<string>[];
+    submitCondition?: (input: ServiceInput) => boolean;
   };
 </script>
 
@@ -18,7 +20,6 @@
   import AriadneButton from "../../component/common/AriadneButton.svelte";
   import TextField from "../../component/field/TextField.svelte";
   import type { Service } from "../../lib/model/service";
-  import { ServiceInput } from "../../lib/model/serviceInput";
   import { ServiceIDValidator } from "../../lib/validation/domain/serviceIDValidator";
   import { ServiceNameValidator } from "../../lib/validation/domain/serviceNameValidator";
 
@@ -37,6 +38,12 @@
 
   // SECTION: Derived State
   let serviceInput = $derived(idField && nameField ? new ServiceInput(initialService, idField, nameField) : undefined);
+
+  let canSubmit = $derived(
+    serviceInput !== undefined &&
+      serviceInput.getValidity() !== "INVALID" &&
+      (options.submitCondition?.(serviceInput) ?? true),
+  );
 
   // SECTION: Service Registration
 
@@ -89,7 +96,7 @@
 
 <!-- SECTION: Action -->
 {#snippet action()}
-  <AriadneButton label={options.submitLabel} onclick={confirmRegistration} />
+  <AriadneButton label={options.submitLabel} disabled={!canSubmit} onclick={confirmRegistration} />
 {/snippet}
 
 <!-- BLOCK: Style -->

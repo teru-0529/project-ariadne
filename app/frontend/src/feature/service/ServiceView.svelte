@@ -67,6 +67,7 @@
         idEditable: false,
         description: "サービスを変更します。",
         submitLabel: "更新",
+        submitCondition: (input) => input.hasChanges(),
       },
       onConfirm: onEdit,
     });
