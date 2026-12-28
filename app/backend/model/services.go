@@ -79,7 +79,7 @@ func (s *Services) AddService(service *Service) error {
 	return nil
 }
 
-// FUNCTION:
+// FUNCTION: Public Method
 func (s *Services) Edit() *ServicesEdit {
-	return &ServicesEdit{}
+	return newServicesEdit(s.services)
 }
