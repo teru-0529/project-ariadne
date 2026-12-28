@@ -28,6 +28,15 @@ func (r *WorkspaceRepository) GetServices(hashCheck port.HashCheck) (*model.Serv
 
 // FUNCTION: Public Method
 func (r *WorkspaceRepository) SaveServices(services *model.Services) error {
+	_, hash, err := r.readAriadne()
+	if err != nil {
+		return err
+	}
+
+	if err := r.checkAriadneHash(hash); err != nil {
+		return err
+	}
+
 	// TODO: Save the updated services.
 	items := services.List()
 	appbase.Info(r.appContext, fmt.Sprintf("Updated Services: %d items(From Adapter)", len(items)))
