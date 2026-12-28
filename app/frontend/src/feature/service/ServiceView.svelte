@@ -10,6 +10,7 @@
   import AriadneView from "../../component/structure/AriadneView.svelte";
   import { Service } from "../../lib/model/service";
   import type { ServiceInput } from "../../lib/model/serviceInput";
+  import { ServiceUniqueValidator } from "../../lib/validation/domain/serviceUniqueValidator";
   import ServiceListTable from "./ServiceListTable.svelte";
   import ServiceRegistrationForm, { type RegistrationOptions } from "./ServiceRegistrationForm.svelte";
 
@@ -52,6 +53,7 @@
         idEditable: true,
         description: "サービスを登録します。",
         submitLabel: "登録",
+        validators: [new ServiceUniqueValidator(services.map((service) => service.id))],
       },
       onConfirm: onCreate,
     });

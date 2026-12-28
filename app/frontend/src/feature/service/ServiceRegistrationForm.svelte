@@ -1,10 +1,13 @@
 <!-- BLOCK: Module Script -->
 <script module lang="ts">
+  import type { Validator } from "../../lib/validation/validator";
+
   // SECTION: Types
   export type RegistrationOptions = {
     idEditable: boolean;
     description: string;
     submitLabel: string;
+    validators?: Validator<string>[];
   };
 </script>
 
@@ -70,7 +73,7 @@
       label="ID"
       value={initialService.id}
       required={options.idEditable}
-      validators={options.idEditable ? [new ServiceIDValidator()] : []}
+      validators={options.idEditable ? [new ServiceIDValidator(), ...(options.validators ?? [])] : []}
       reserveErrorSpace={true}
     />
     <TextField
