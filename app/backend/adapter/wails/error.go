@@ -36,6 +36,8 @@ func toErrorMessage(err error) string {
 		return "ariadne.yamlを保存できません。"
 	case appbase.ErrInvalidData:
 		return "ariadne.yamlのデータ内容が不正です。"
+	case appbase.ErrAriadneModified:
+		return "設計データが外部で変更されました。"
 	}
 
 	if versionError, ok := resolvedError.(*appbase.UnsupportedSchemaVersionError); ok {

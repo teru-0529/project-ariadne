@@ -57,6 +57,29 @@ export interface Context {
 /**
  * TYPE:
  */
+export interface CreateServiceRequest {
+    "ID": string;
+    "Name": string;
+}
+
+/**
+ * TYPE:
+ */
+export interface DeleteServiceRequest {
+    "ID": string;
+}
+
+/**
+ * TYPE:
+ */
+export interface EditServiceRequest {
+    "ID": string;
+    "Changes": ServiceChange[] | null;
+}
+
+/**
+ * TYPE:
+ */
 export enum ManagementStatus {
     /**
      * The Go zero value for the underlying type of the enum.
@@ -91,6 +114,29 @@ export interface Service {
     "ID": string;
     "Name": string;
 }
+
+/**
+ * TYPE:
+ */
+export interface ServiceChange {
+    "Type": ServiceChangeType;
+    "Value": any;
+}
+
+/**
+ * TYPE:
+ */
+export enum ServiceChangeType {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    /**
+     * CONSTANT:
+     */
+    ServiceChangeName = "name",
+};
 
 /**
  * TYPE:

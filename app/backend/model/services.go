@@ -78,3 +78,8 @@ func (s *Services) AddService(service *Service) error {
 	s.services = append(s.services, service)
 	return nil
 }
+
+// FUNCTION: Public Method
+func (s *Services) Edit() *ServicesEdit {
+	return newServicesEdit(s.services)
+}

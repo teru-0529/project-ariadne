@@ -2,6 +2,7 @@ package service
 
 import (
 	"github.com/teru-0529/project-ariadne/app/backend/appbase"
+	"github.com/teru-0529/project-ariadne/app/backend/model"
 	"github.com/teru-0529/project-ariadne/app/backend/service/port"
 	"github.com/teru-0529/project-ariadne/app/backend/service/public"
 )
@@ -27,7 +28,7 @@ func NewServiceManagementService(
 
 // FUNCTION: Public Method
 func (s *ServiceManagementService) GetServices() ([]public.Service, error) {
-	services, err := s.workspaceRepository.GetServices()
+	services, err := s.workspaceRepository.GetServices(port.WithoutHashCheck)
 	if err != nil {
 		return nil, err
 	}
@@ -42,4 +43,25 @@ func (s *ServiceManagementService) GetServices() ([]public.Service, error) {
 	}
 
 	return result, nil
+}
+
+// FUNCTION: Public Method
+func (s *ServiceManagementService) UpdateServices(changes []model.ServicesChange) error {
+	services, err := s.workspaceRepository.GetServices(port.WithHashCheck)
+	if err != nil {
+		return err
+	}
+
+	edit := services.Edit()
+
+	if err := edit.Apply(changes); err != nil {
+		return err
+	}
+
+	updatedServices, err := edit.Build()
+	if err != nil {
+		return err
+	}
+
+	return s.workspaceRepository.SaveServices(updatedServices)
 }

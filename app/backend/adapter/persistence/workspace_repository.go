@@ -32,7 +32,7 @@ func (r *WorkspaceRepository) GetSchemaVersion() int {
 
 // FUNCTION: Public Method
 func (r *WorkspaceRepository) LoadAriadne() error {
-	source, data, err := r.readAriadne()
+	source, hash, err := r.readAriadne()
 	if err != nil {
 		return err
 	}
@@ -53,7 +53,7 @@ func (r *WorkspaceRepository) LoadAriadne() error {
 	}
 
 	// NOTE: Update the hash only after successful validation.
-	r.appContext.SetAriadneHash(calculateHash(data))
+	r.appContext.SetAriadneHash(hash)
 
 	return nil
 }
@@ -68,42 +68,51 @@ func (r *WorkspaceRepository) CreateAriadne() error {
 		return fmt.Errorf("%w: %w", appbase.ErrReadFailure, err)
 	}
 
-	return r.writeInitialAriadne(path)
+	return r.writeAriadne(path, newAriadne())
 }
 
 // FUNCTION: Public Method
 func (r *WorkspaceRepository) ResetAriadne() error {
 	path := filepath.Join(r.appContext.GetWorkspacePath(), "ariadne.yaml")
 
-	return r.writeInitialAriadne(path)
+	return r.writeAriadne(path, newAriadne())
 }
 
 // FUNCTION: Private Method
-func (r *WorkspaceRepository) readAriadne() (*ariadne, []byte, error) {
+func (r *WorkspaceRepository) readAriadne() (*ariadne, string, error) {
 	path := filepath.Join(r.appContext.GetWorkspacePath(), "ariadne.yaml")
+
 	data, err := os.ReadFile(path)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
-			return nil, nil, fmt.Errorf("%w: %w", appbase.ErrFileNotFound, err)
+			return nil, "", fmt.Errorf("%w: %w", appbase.ErrFileNotFound, err)
 		}
-		return nil, nil, fmt.Errorf("%w: %w", appbase.ErrReadFailure, err)
+		return nil, "", fmt.Errorf("%w: %w", appbase.ErrReadFailure, err)
 	}
 
 	source, err := decodeAriadne(data)
 	if err != nil {
-		return nil, nil, err
+		return nil, "", err
 	}
 
 	if err := validateHeader(source); err != nil {
-		return nil, nil, err
+		return nil, "", err
 	}
 
-	return source, data, nil
+	return source, calculateHash(data), nil
 }
 
 // FUNCTION: Private Method
-func (r *WorkspaceRepository) writeInitialAriadne(path string) error {
-	source := newAriadne()
+func (r *WorkspaceRepository) checkAriadneHash(hash string) error {
+	if hash != r.appContext.GetAriadneHash() {
+		return appbase.ErrAriadneModified
+	}
+
+	return nil
+}
+
+// FUNCTION: Private Method
+func (r *WorkspaceRepository) writeAriadne(path string, source *ariadne) error {
 	data, err := encodeAriadne(source)
 	if err != nil {
 		return err

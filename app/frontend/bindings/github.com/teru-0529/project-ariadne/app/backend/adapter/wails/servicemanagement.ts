@@ -17,6 +17,27 @@ import * as public$0 from "../../service/public/models.js";
 /**
  * FUNCTION: Public Method
  */
+export function CreateService(request: public$0.CreateServiceRequest): $CancellablePromise<void> {
+    return $Call.ByID(1886016881, request);
+}
+
+/**
+ * FUNCTION: Public Method
+ */
+export function DeleteService(request: public$0.DeleteServiceRequest): $CancellablePromise<void> {
+    return $Call.ByID(3293838120, request);
+}
+
+/**
+ * FUNCTION: Public Method
+ */
+export function EditService(request: public$0.EditServiceRequest): $CancellablePromise<void> {
+    return $Call.ByID(4102577433, request);
+}
+
+/**
+ * FUNCTION: Public Method
+ */
 export function GetServices(): $CancellablePromise<public$0.Service[] | null> {
     return $Call.ByID(345387894);
 }

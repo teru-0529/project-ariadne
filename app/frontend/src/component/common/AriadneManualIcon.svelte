@@ -1,8 +1,10 @@
+<!-- BLOCK: Markup -->
 <script lang="ts">
   import { CircleQuestionMark } from "@lucide/svelte";
 
   import { OpenManual } from "../../../bindings/github.com/teru-0529/project-ariadne/app/backend/adapter/wails/manual";
 
+  // SECTION: Props
   interface Props {
     pageId: string;
   }
@@ -10,6 +12,7 @@
   let { pageId }: Props = $props();
 </script>
 
+<!-- BLOCK: Markup -->
 <button
   type="button"
   class="manual-icon"
@@ -20,6 +23,7 @@
   <CircleQuestionMark size={16} />
 </button>
 
+<!-- BLOCK: Style -->
 <style>
   .manual-icon {
     display: inline-flex;

@@ -58,6 +58,7 @@ jobs:
         with:
           args: --offline --exclude-path node_modules --exclude-path manual/ "**/*.md"
           fail: true
+          failIfEmpty: false
 
       # STEP: Manual Build
       - name: Build manual
