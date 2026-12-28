@@ -146,7 +146,7 @@
         <CircleAlert size="1em" />
       {/if}
       <div class="text-value" style:--lines={lines}>
-        {currentValue}
+        {value}
       </div>
     </div>
   {:else if variant === "edit"}
@@ -161,7 +161,7 @@
       oninput={handleInput}
       onfocusout={validate}></textarea>
   {:else if variant === "cell-reference"}
-    <AriadneOverflowText text={currentValue} />
+    <AriadneOverflowText text={value} />
   {/if}
 </AriadneField>
 
