@@ -31,12 +31,11 @@
     try {
       await createService(values);
       onResult(OperationStatus.Success, "サービスを登録しました。");
+      onNavigate();
     } catch (error) {
       const message = await handleError(error);
       onResult(OperationStatus.Error, message);
     }
-
-    onNavigate();
   }
 
   // FUNCTION: Edit Service
@@ -44,12 +43,11 @@
     try {
       await editService(input.getID(), input.getChanges());
       onResult(OperationStatus.Success, "サービスを変更しました。");
+      onNavigate();
     } catch (error) {
       const message = await handleError(error);
       onResult(OperationStatus.Error, message);
     }
-
-    onNavigate();
   }
 
   // FUNCTION: Delete Service
@@ -57,12 +55,11 @@
     try {
       await deleteService(serviceID);
       onResult(OperationStatus.Success, "サービスを削除しました。");
+      onNavigate();
     } catch (error) {
       const message = await handleError(error);
       onResult(OperationStatus.Error, message);
     }
-
-    onNavigate();
   }
 </script>
 

@@ -182,7 +182,7 @@ func (s *ConfigureService) SelectActiveService(serviceID string) {
 
 // FUNCTION: Public Method
 func (s *ConfigureService) ResolveActiveService() error {
-	services, err := s.workspaceRepository.GetServices()
+	services, err := s.workspaceRepository.GetServices(port.WithoutHashCheck)
 	if err != nil {
 		return err
 	}

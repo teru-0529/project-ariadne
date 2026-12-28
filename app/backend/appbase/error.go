@@ -14,6 +14,7 @@ var (
 	ErrReadFailure           = errors.New("read failure")
 	ErrWriteFailure          = errors.New("write failure")
 	ErrInvalidData           = errors.New("invalid data")
+	ErrAriadneModified       = errors.New("ariadne.yaml has been modified")
 	ErrUnexpectedError       = errors.New("unexpected error")
 )
 
@@ -70,6 +71,7 @@ func ResolveError(err error) error {
 		ErrReadFailure,
 		ErrWriteFailure,
 		ErrInvalidData,
+		ErrAriadneModified,
 		ErrUnexpectedError:
 		return err
 	}

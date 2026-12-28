@@ -28,7 +28,7 @@ func NewServiceManagementService(
 
 // FUNCTION: Public Method
 func (s *ServiceManagementService) GetServices() ([]public.Service, error) {
-	services, err := s.workspaceRepository.GetServices()
+	services, err := s.workspaceRepository.GetServices(port.WithoutHashCheck)
 	if err != nil {
 		return nil, err
 	}
@@ -45,10 +45,13 @@ func (s *ServiceManagementService) GetServices() ([]public.Service, error) {
 	return result, nil
 }
 
-// FUNCTION:
+// FUNCTION: Public Method
 func (s *ServiceManagementService) UpdateServices(changes []model.ServicesChange) error {
-	// TODO: Retrieve the current services from the workspace repository with hash checking.
-	services := model.NewServices()
+	services, err := s.workspaceRepository.GetServices(port.WithHashCheck)
+	if err != nil {
+		return err
+	}
+
 	edit := services.Edit()
 
 	// TODO: Remove the temporary logging callback.
