@@ -11,9 +11,6 @@ import (
 // TYPE:
 type ServicesEdit struct {
 	entries []*serviceEditEntry
-
-	// TODO: Remove the temporary logging callback.
-	log func(string)
 }
 
 // FUNCTION: Constructor
@@ -140,12 +137,6 @@ func (e *ServicesEdit) Build() (*Services, error) {
 	}
 
 	return services, nil
-}
-
-// FUNCTION: Setter
-// TODO: Remove the temporary logging callback setter.
-func (e *ServicesEdit) SetLog(log func(string)) {
-	e.log = log
 }
 
 // SECTION: ServiceEditEntry

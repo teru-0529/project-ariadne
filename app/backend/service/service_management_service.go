@@ -56,11 +56,6 @@ func (s *ServiceManagementService) UpdateServices(changes []model.ServicesChange
 
 	edit := services.Edit()
 
-	// TODO: Remove the temporary logging callback.
-	edit.SetLog(func(message string) {
-		appbase.Info(s.appContext, message)
-	})
-
 	if err := edit.Apply(changes); err != nil {
 		return err
 	}
