@@ -63,12 +63,20 @@ type api struct{}
 
 // FUNCTION: Private Function
 func encodeAriadne(source *ariadne) ([]byte, error) {
-	data, err := yaml.Marshal(source)
-	if err != nil {
+	var buffer bytes.Buffer
+
+	encoder := yaml.NewEncoder(&buffer)
+	encoder.SetIndent(2)
+
+	if err := encoder.Encode(source); err != nil {
 		return nil, fmt.Errorf("%w: %w", appbase.ErrUnexpectedError, err)
 	}
 
-	return data, nil
+	if err := encoder.Close(); err != nil {
+		return nil, fmt.Errorf("%w: %w", appbase.ErrUnexpectedError, err)
+	}
+
+	return buffer.Bytes(), nil
 }
 
 // FUNCTION: Private Function
