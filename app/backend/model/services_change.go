@@ -61,8 +61,12 @@ func NewServiceNameChange(id string, value any) (ServicesChange, error) {
 
 // FUNCTION:
 func (c *ServiceNameChange) apply(edit *ServicesEdit) error {
-	// TODO: Apply the name change to ServicesEdit.
-	edit.log(fmt.Sprintf("ServiceNameChange: ID=%s, Name=%s", c.id, c.name))
+	serviceEdit, err := edit.Edit(c.id)
+	if err != nil {
+		return err
+	}
+
+	serviceEdit.SetName(c.name)
 	return nil
 }
 

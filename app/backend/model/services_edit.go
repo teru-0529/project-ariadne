@@ -57,6 +57,39 @@ func (e *ServicesEdit) Add(id string, name string) error {
 }
 
 // FUNCTION: Public Method
+func (e *ServicesEdit) Edit(id string) (*ServiceEdit, error) {
+	for _, entry := range e.entries {
+		if entry.original == nil || entry.original.ID() != id {
+			continue
+		}
+
+		switch entry.status {
+		case serviceUnchanged:
+			entry.edit = &ServiceEdit{
+				id:   entry.original.ID(),
+				name: entry.original.Name(),
+			}
+			entry.status = serviceEdited
+			return entry.edit, nil
+		case serviceEdited:
+			return entry.edit, nil
+		default:
+			return nil, fmt.Errorf(
+				"%w: service cannot be edited: %s",
+				appbase.ErrUnexpectedError,
+				id,
+			)
+		}
+	}
+
+	return nil, fmt.Errorf(
+		"%w: service not found: %s",
+		appbase.ErrUnexpectedError,
+		id,
+	)
+}
+
+// FUNCTION: Public Method
 func (e *ServicesEdit) Delete(id string) error {
 	for _, entry := range e.entries {
 		if entry.original == nil || entry.original.ID() != id {
@@ -92,7 +125,7 @@ func (e *ServicesEdit) Build() (*Services, error) {
 			if err := services.AddService(entry.original); err != nil {
 				return nil, err
 			}
-		case serviceAdded:
+		case serviceAdded, serviceEdited:
 			service, err := NewService(entry.edit.id, entry.edit.name)
 			if err != nil {
 				return nil, err
@@ -103,7 +136,6 @@ func (e *ServicesEdit) Build() (*Services, error) {
 			}
 		case serviceDeleted:
 			continue
-			// TODO: Handle edited entries.
 		}
 	}
 
@@ -142,4 +174,9 @@ type serviceEditEntry struct {
 type ServiceEdit struct {
 	id   string
 	name string
+}
+
+// FUNCTION: Setter
+func (e *ServiceEdit) SetName(name string) {
+	e.name = name
 }
