@@ -21,5 +21,7 @@ type WorkspaceRepository interface {
 	CreateAriadne() error
 	LoadAriadne() error
 	ResetAriadne() error
+
 	GetServices(hashCheck HashCheck) (*model.Services, error)
+	SaveServices(services *model.Services) error
 }

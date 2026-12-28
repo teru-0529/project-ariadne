@@ -1,6 +1,9 @@
 package persistence
 
 import (
+	"fmt"
+
+	"github.com/teru-0529/project-ariadne/app/backend/appbase"
 	"github.com/teru-0529/project-ariadne/app/backend/model"
 	"github.com/teru-0529/project-ariadne/app/backend/service/port"
 )
@@ -21,4 +24,17 @@ func (r *WorkspaceRepository) GetServices(hashCheck port.HashCheck) (*model.Serv
 	}
 
 	return toServices(source.Services)
+}
+
+// FUNCTION: Public Method
+func (r *WorkspaceRepository) SaveServices(services *model.Services) error {
+	// TODO: Save the updated services.
+	items := services.List()
+	appbase.Info(r.appContext, fmt.Sprintf("Updated Services: %d items(From Adapter)", len(items)))
+
+	for _, item := range items {
+		appbase.Info(r.appContext, fmt.Sprintf("ID=%s, Name=%s", item.ID(), item.Name()))
+	}
+
+	return nil
 }

@@ -1,8 +1,6 @@
 package service
 
 import (
-	"fmt"
-
 	"github.com/teru-0529/project-ariadne/app/backend/appbase"
 	"github.com/teru-0529/project-ariadne/app/backend/model"
 	"github.com/teru-0529/project-ariadne/app/backend/service/port"
@@ -65,15 +63,5 @@ func (s *ServiceManagementService) UpdateServices(changes []model.ServicesChange
 		return err
 	}
 
-	// TODO: Remove the temporary logging of updated services.
-	items := updatedServices.List()
-	appbase.Info(s.appContext, fmt.Sprintf("Updated Services: %d items", len(items)))
-
-	for _, item := range items {
-		appbase.Info(s.appContext, fmt.Sprintf("ID=%s, Name=%s", item.ID(), item.Name()))
-	}
-
-	// TODO: Save the updated services through the workspace repository.
-
-	return nil
+	return s.workspaceRepository.SaveServices(updatedServices)
 }
