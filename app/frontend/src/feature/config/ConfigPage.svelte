@@ -18,6 +18,7 @@
 
   // SECTION: Data
   const ariadneContext = $derived(context.getData("ariadneContext"));
+  const services = $derived(context.getData("services"));
 
   // SECTION: Operations
 
@@ -48,5 +49,10 @@
 
 <!-- BLOCK: Markup -->
 <AriadnePage title="Config">
-  <ConfigView {ariadneContext} onResetAriadne={executeResetAriadne} onResetWorkspace={executeResetWorkspace} />
+  <ConfigView
+    {ariadneContext}
+    {services}
+    onResetAriadne={executeResetAriadne}
+    onResetWorkspace={executeResetWorkspace}
+  />
 </AriadnePage>

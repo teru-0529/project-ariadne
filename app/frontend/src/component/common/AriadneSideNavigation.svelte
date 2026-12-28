@@ -230,18 +230,18 @@
   .navigation-items button.current,
   .navigation-footer button.current {
     color: var(--color-accent);
-    background: var(--color-accent-light);
-    font-weight: var(--font-weight-medium);
+    background: var(--color-selected);
+    font-weight: var(--font-weight-semibold);
   }
 
-  .navigation-items button:hover,
-  .navigation-footer button:hover {
-    background: var(--color-accent-light);
+  .navigation-items button:not(.current):hover,
+  .navigation-footer button:not(.current):hover {
+    background: var(--color-hover);
   }
 
   .navigation-items button:focus-visible,
   .navigation-footer button:focus-visible {
     outline: 2px solid var(--color-accent);
-    outline-offset: -2px;
+    outline-offset: -1px;
   }
 </style>
