@@ -2,6 +2,7 @@ package service
 
 import (
 	"github.com/teru-0529/project-ariadne/app/backend/appbase"
+	"github.com/teru-0529/project-ariadne/app/backend/model"
 	"github.com/teru-0529/project-ariadne/app/backend/service/port"
 	"github.com/teru-0529/project-ariadne/app/backend/service/public"
 )
@@ -42,4 +43,25 @@ func (s *ServiceManagementService) GetServices() ([]public.Service, error) {
 	}
 
 	return result, nil
+}
+
+// FUNCTION:
+func (s *ServiceManagementService) UpdateServices(changes []model.ServicesChange) error {
+	// TODO: Retrieve the current services from the workspace repository with hash checking.
+	services := model.NewServices()
+	edit := services.Edit()
+
+	// TODO: Remove the temporary logging callback.
+	edit.SetLog(func(message string) {
+		appbase.Info(s.appContext, message)
+	})
+
+	if err := edit.Apply(changes); err != nil {
+		return err
+	}
+
+	// TODO: Build the updated services.
+	// TODO: Save the updated services through the workspace repository.
+
+	return nil
 }
