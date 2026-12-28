@@ -68,14 +68,14 @@ func (r *WorkspaceRepository) CreateAriadne() error {
 		return fmt.Errorf("%w: %w", appbase.ErrReadFailure, err)
 	}
 
-	return r.writeInitialAriadne(path)
+	return r.writeAriadne(path, newAriadne())
 }
 
 // FUNCTION: Public Method
 func (r *WorkspaceRepository) ResetAriadne() error {
 	path := filepath.Join(r.appContext.GetWorkspacePath(), "ariadne.yaml")
 
-	return r.writeInitialAriadne(path)
+	return r.writeAriadne(path, newAriadne())
 }
 
 // FUNCTION: Private Method
@@ -112,8 +112,7 @@ func (r *WorkspaceRepository) checkAriadneHash(hash string) error {
 }
 
 // FUNCTION: Private Method
-func (r *WorkspaceRepository) writeInitialAriadne(path string) error {
-	source := newAriadne()
+func (r *WorkspaceRepository) writeAriadne(path string, source *ariadne) error {
 	data, err := encodeAriadne(source)
 	if err != nil {
 		return err

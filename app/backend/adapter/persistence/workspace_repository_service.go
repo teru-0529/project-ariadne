@@ -2,6 +2,7 @@ package persistence
 
 import (
 	"fmt"
+	"path/filepath"
 
 	"github.com/teru-0529/project-ariadne/app/backend/appbase"
 	"github.com/teru-0529/project-ariadne/app/backend/model"
@@ -45,9 +46,9 @@ func (r *WorkspaceRepository) SaveServices(services *model.Services) error {
 	if err != nil {
 		return err
 	}
-
 	appbase.Info(r.appContext, fmt.Sprintf("Rebuilt Ariadne:\n%s", string(data)))
 
-	// TODO: Save the rebuilt Ariadne.
-	return nil
+	path := filepath.Join(r.appContext.GetWorkspacePath(), "ariadne.yaml")
+
+	return r.writeAriadne(path, rebuilt)
 }
