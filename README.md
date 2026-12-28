@@ -29,7 +29,3 @@ PROJECT ARIADNEは、以下の設計情報を管理します。
 また、管理する設計情報をもとに、DDLやOpenAPI Specification（OAS）などの成果物を生成します。
 
 アプリケーションはWindowsデスクトップ環境で動作し、設計情報の参照・編集をGUIから行えます。
-
-## Documentation
-
-アーキテクチャ、要件、設計、テストに関するドキュメントは、[Documentation](docs/README.md)を参照してください。
