@@ -73,3 +73,17 @@ func toAPI(source *api) (*model.API, error) {
 
 	return model.NewAPI(), nil
 }
+
+// SECTION: Ariadne Reconstruction
+
+// FUNCTION: Private Function
+func rebuildAriadneWithServices(source *ariadne, services *[]service) *ariadne {
+	version := schemaVersion
+
+	return &ariadne{
+		Title:         source.Title,
+		SchemaVersion: &version,
+		Elements:      source.Elements,
+		Services:      services,
+	}
+}

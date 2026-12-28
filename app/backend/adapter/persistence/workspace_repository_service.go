@@ -28,7 +28,7 @@ func (r *WorkspaceRepository) GetServices(hashCheck port.HashCheck) (*model.Serv
 
 // FUNCTION: Public Method
 func (r *WorkspaceRepository) SaveServices(services *model.Services) error {
-	_, hash, err := r.readAriadne()
+	source, hash, err := r.readAriadne()
 	if err != nil {
 		return err
 	}
@@ -37,13 +37,16 @@ func (r *WorkspaceRepository) SaveServices(services *model.Services) error {
 		return err
 	}
 
-	// TODO: Save the updated services.
-	items := services.List()
-	appbase.Info(r.appContext, fmt.Sprintf("Updated Services: %d items(From Adapter)", len(items)))
+	rebuilt := rebuildAriadneWithServices(source, source.Services)
 
-	for _, item := range items {
-		appbase.Info(r.appContext, fmt.Sprintf("ID=%s, Name=%s", item.ID(), item.Name()))
+	// TODO: Remove the temporary logging of rebuilt Ariadne.
+	data, err := encodeAriadne(rebuilt)
+	if err != nil {
+		return err
 	}
 
+	appbase.Info(r.appContext, fmt.Sprintf("Rebuilt Ariadne:\n%s", string(data)))
+
+	// TODO: Save the rebuilt Ariadne.
 	return nil
 }
