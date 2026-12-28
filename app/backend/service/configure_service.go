@@ -48,12 +48,13 @@ func (s *ConfigureService) GetContext() *public.Context {
 
 	context := &public.Context{
 		WorkspacePath:    s.appContext.GetWorkspacePath(),
-		ActiveServiceID:  s.appContext.GetActiveServiceID(),
+		DefaultServiceID: "task", // TODO: Retrieve the default service ID from AppContext.
 		ManagementStatus: public.ManagementStatus(ariadneStatus),
 		RepositoryPath:   "",
 		ReferenceType:    public.ReferenceNotApplicable,
 		ReferenceNames:   "",
 		ChangeStatus:     public.ChangeNotApplicable,
+		ActiveServiceID:  s.appContext.GetActiveServiceID(),
 	}
 
 	if ariadneStatus == appbase.Managed {

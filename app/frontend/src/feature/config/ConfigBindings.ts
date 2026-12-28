@@ -3,6 +3,7 @@ import {
   ResetAriadne,
   ResetWorkspace,
   ResolveActiveService,
+  SetDefaultService,
 } from "../../../bindings/github.com/teru-0529/project-ariadne/app/backend/adapter/wails/configure";
 
 // SECTION: Public Functions
@@ -25,4 +26,9 @@ export async function refreshAriadneStatus(): Promise<void> {
 // FUNCTION: Resolve active service
 export async function resolveActiveService(): Promise<void> {
   await ResolveActiveService();
+}
+
+// FUNCTION: set default service
+export async function setDefaultService(serviceID: string): Promise<void> {
+  await SetDefaultService(serviceID);
 }

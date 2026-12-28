@@ -46,12 +46,13 @@ export enum ChangeStatus {
  */
 export interface Context {
     "WorkspacePath": string;
-    "ActiveServiceID": string;
+    "DefaultServiceID": string;
     "ManagementStatus": ManagementStatus;
     "RepositoryPath": string;
     "ReferenceType": ReferenceType;
     "ReferenceNames": string;
     "ChangeStatus": ChangeStatus;
+    "ActiveServiceID": string;
 }
 
 /**
