@@ -47,6 +47,7 @@ func (s *ServiceManagement) CreateService(request public.CreateServiceRequest) e
 		return handleError(s.appContext, err)
 	}
 
+	appbase.Info(s.appContext, fmt.Sprintf("Service created: ID=%s", request.ID))
 	return nil
 }
 
@@ -61,6 +62,7 @@ func (s *ServiceManagement) EditService(request public.EditServiceRequest) error
 		return handleError(s.appContext, err)
 	}
 
+	appbase.Info(s.appContext, fmt.Sprintf("Service updated: ID=%s", request.ID))
 	return nil
 }
 
@@ -74,6 +76,7 @@ func (s *ServiceManagement) DeleteService(request public.DeleteServiceRequest) e
 		return handleError(s.appContext, err)
 	}
 
+	appbase.Info(s.appContext, fmt.Sprintf("Service deleted: ID=%s", request.ID))
 	return nil
 }
 
