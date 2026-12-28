@@ -44,6 +44,19 @@ func (e *ServicesEdit) Apply(changes []ServicesChange) error {
 }
 
 // FUNCTION: Public Method
+func (e *ServicesEdit) Add(id string, name string) error {
+	e.entries = append(e.entries, &serviceEditEntry{
+		status: serviceAdded,
+		edit: &ServiceEdit{
+			id:   id,
+			name: name,
+		},
+	})
+
+	return nil
+}
+
+// FUNCTION: Public Method
 func (e *ServicesEdit) Delete(id string) error {
 	for _, entry := range e.entries {
 		if entry.original == nil || entry.original.ID() != id {
@@ -79,9 +92,18 @@ func (e *ServicesEdit) Build() (*Services, error) {
 			if err := services.AddService(entry.original); err != nil {
 				return nil, err
 			}
+		case serviceAdded:
+			service, err := NewService(entry.edit.id, entry.edit.name)
+			if err != nil {
+				return nil, err
+			}
+
+			if err := services.AddService(service); err != nil {
+				return nil, err
+			}
 		case serviceDeleted:
 			continue
-			// TODO: Handle added and edited entries.
+			// TODO: Handle edited entries.
 		}
 	}
 
@@ -111,4 +133,13 @@ const (
 type serviceEditEntry struct {
 	status   serviceEditStatus
 	original *Service
+	edit     *ServiceEdit
+}
+
+// SECTION: ServiceEdit
+
+// TYPE:
+type ServiceEdit struct {
+	id   string
+	name string
 }

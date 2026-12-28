@@ -31,9 +31,7 @@ func NewAddServiceChange(id string, name string) ServicesChange {
 
 // FUNCTION:
 func (c *AddServiceChange) apply(edit *ServicesEdit) error {
-	// TODO: Apply the addition to ServicesEdit.
-	edit.log(fmt.Sprintf("AddServiceChange: ID=%s, Name=%s", c.id, c.name))
-	return nil
+	return edit.Add(c.id, c.name)
 }
 
 // SECTION: ServiceNameChange
