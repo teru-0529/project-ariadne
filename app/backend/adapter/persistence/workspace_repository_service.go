@@ -37,7 +37,8 @@ func (r *WorkspaceRepository) SaveServices(services *model.Services) error {
 		return err
 	}
 
-	rebuilt := rebuildAriadneWithServices(source, source.Services)
+	rebuiltServices := rebuildServices(services, source.Services)
+	rebuilt := rebuildAriadneWithServices(source, rebuiltServices)
 
 	// TODO: Remove the temporary logging of rebuilt Ariadne.
 	data, err := encodeAriadne(rebuilt)

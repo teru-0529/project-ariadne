@@ -52,6 +52,40 @@ func toServices(source *[]service) (*model.Services, error) {
 	return result, nil
 }
 
+// FUNCTION: Private Function
+func rebuildServices(services *model.Services, source *[]service) *[]service {
+	existing := make(map[string]service, len(*source))
+
+	for _, item := range *source {
+		existing[*item.ID] = item
+	}
+
+	items := services.List()
+	result := make([]service, 0, len(items))
+
+	for _, item := range items {
+		id := item.ID()
+		name := item.Name()
+
+		rebuilt := service{
+			ID:   &id,
+			Name: &name,
+		}
+
+		if original, ok := existing[id]; ok {
+			rebuilt.DB = original.DB
+			rebuilt.API = original.API
+		} else {
+			rebuilt.DB = &db{}
+			rebuilt.API = &api{}
+		}
+
+		result = append(result, rebuilt)
+	}
+
+	return &result
+}
+
 // SECTION: DB Conversion
 
 // FUNCTION: Private Function
