@@ -84,7 +84,5 @@ func NewDeleteServiceChange(id string) ServicesChange {
 
 // FUNCTION:
 func (c *DeleteServiceChange) apply(edit *ServicesEdit) error {
-	// TODO: Apply the deletion to ServicesEdit.
-	edit.log(fmt.Sprintf("DeleteServiceChange: ID=%s", c.id))
-	return nil
+	return edit.Delete(c.id)
 }

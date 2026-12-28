@@ -1,5 +1,11 @@
 package model
 
+import (
+	"fmt"
+
+	"github.com/teru-0529/project-ariadne/app/backend/appbase"
+)
+
 // SECTION: ServicesEdit
 
 // TYPE:
@@ -38,6 +44,32 @@ func (e *ServicesEdit) Apply(changes []ServicesChange) error {
 }
 
 // FUNCTION: Public Method
+func (e *ServicesEdit) Delete(id string) error {
+	for _, entry := range e.entries {
+		if entry.original == nil || entry.original.ID() != id {
+			continue
+		}
+
+		if entry.status != serviceUnchanged {
+			return fmt.Errorf(
+				"%w: service cannot be deleted: %s",
+				appbase.ErrUnexpectedError,
+				id,
+			)
+		}
+
+		entry.status = serviceDeleted
+		return nil
+	}
+
+	return fmt.Errorf(
+		"%w: service not found: %s",
+		appbase.ErrUnexpectedError,
+		id,
+	)
+}
+
+// FUNCTION: Public Method
 func (e *ServicesEdit) Build() (*Services, error) {
 	services := NewServices()
 
@@ -47,7 +79,9 @@ func (e *ServicesEdit) Build() (*Services, error) {
 			if err := services.AddService(entry.original); err != nil {
 				return nil, err
 			}
-			// TODO: Handle added, edited, and deleted entries.
+		case serviceDeleted:
+			continue
+			// TODO: Handle added and edited entries.
 		}
 	}
 
