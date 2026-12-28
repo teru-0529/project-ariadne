@@ -19,6 +19,12 @@ func (e *ServicesEdit) Apply(changes []ServicesChange) error {
 	return nil
 }
 
+// FUNCTION: Public Method
+func (e *ServicesEdit) Build() (*Services, error) {
+	// TODO: Build services from the edit entries.
+	return NewServices(), nil
+}
+
 // FUNCTION: Setter
 // TODO: Remove the temporary logging callback setter.
 func (e *ServicesEdit) SetLog(log func(string)) {
