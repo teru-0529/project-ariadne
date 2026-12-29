@@ -32,7 +32,7 @@ DBまたはAPIのサイドナビから「サービス管理」を選択します
 
 2. サービスの登録画面が表示されます。
 
-   <!-- TODO: images/create.png を挿入する。 -->
+   ![サービスの登録画面](images/create.png)
 
 3. IDとNameを入力します。
 
@@ -46,7 +46,7 @@ DBまたはAPIのサイドナビから「サービス管理」を選択します
 
 2. サービスの変更画面が表示されます。
 
-   <!-- TODO: images/edit.png を挿入する。 -->
+   ![サービスの変更画面](images/edit.png)
 
 3. Nameを変更します。
 
@@ -63,7 +63,7 @@ DBまたはAPIのサイドナビから「サービス管理」を選択します
 
 2. 確認画面が表示されます。
 
-   <!-- TODO: images/delete-confirmation.png を挿入する。 -->
+   ![サービスの削除確認画面](images/delete-confirmation.png)
 
 3. 削除対象のIDとNameを確認し、「削除」ボタンを押します。
 
