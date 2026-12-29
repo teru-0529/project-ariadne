@@ -155,6 +155,10 @@ func (s *ConfigureService) ResetAriadne() error {
 	err := s.workspaceRepository.ResetAriadne()
 
 	if err == nil {
+		err = s.appContext.SetDefaultServiceID("")
+	}
+
+	if err == nil {
 		err = s.ResolveActiveService()
 	}
 
