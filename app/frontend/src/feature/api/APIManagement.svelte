@@ -170,7 +170,7 @@
     {#if selectedService}
       <h2>
         リソース一覧
-        <AriadneManualIcon pageId="api" />
+        <AriadneManualIcon pageId="resource-list" />
       </h2>
       <p>Service ID: {selectedService.id}</p>
     {/if}
