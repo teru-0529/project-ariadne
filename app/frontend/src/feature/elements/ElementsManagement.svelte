@@ -61,7 +61,7 @@
   {:else}
     <h2>
       項目一覧
-      <AriadneManualIcon pageId="elements" />
+      <AriadneManualIcon pageId="element-list" />
     </h2>
   {/if}
 </AriadneManagement>
