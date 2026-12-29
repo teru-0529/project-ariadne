@@ -4,8 +4,7 @@
 
 ## サイドナビの構成
 
-<!-- TODO: images/overview.png を挿入する。
-     画像内に①〜③を示す。 -->
+![サイドナビの構成](images/overview.png)
 
 1. **タイトル**
 
