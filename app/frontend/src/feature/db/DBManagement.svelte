@@ -170,7 +170,7 @@
     {#if selectedService}
       <h2>
         テーブル一覧
-        <AriadneManualIcon pageId="db" />
+        <AriadneManualIcon pageId="table-list" />
       </h2>
       <p>Service ID: {selectedService.id}</p>
     {/if}
