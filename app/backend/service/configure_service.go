@@ -48,12 +48,13 @@ func (s *ConfigureService) GetContext() *public.Context {
 
 	context := &public.Context{
 		WorkspacePath:    s.appContext.GetWorkspacePath(),
-		ActiveServiceID:  s.appContext.GetActiveServiceID(),
+		DefaultServiceID: s.appContext.GetDefaultServiceID(),
 		ManagementStatus: public.ManagementStatus(ariadneStatus),
 		RepositoryPath:   "",
 		ReferenceType:    public.ReferenceNotApplicable,
 		ReferenceNames:   "",
 		ChangeStatus:     public.ChangeNotApplicable,
+		ActiveServiceID:  s.appContext.GetActiveServiceID(),
 	}
 
 	if ariadneStatus == appbase.Managed {
@@ -85,7 +86,7 @@ func (s *ConfigureService) InitializeWorkspace() error {
 	}
 
 	if err == nil {
-		err = s.ResolveActiveService()
+		s.ResolveActiveService()
 	}
 
 	if err == nil {
@@ -104,11 +105,11 @@ func (s *ConfigureService) CreateWorkspace(workspacePath string) error {
 	}
 
 	if err == nil {
-		err = s.ResolveActiveService()
+		err = s.appContext.InitializeConfiguration()
 	}
 
 	if err == nil {
-		err = s.appContext.SaveConfiguration()
+		s.ResolveActiveService()
 	}
 
 	if err == nil {
@@ -135,11 +136,11 @@ func (s *ConfigureService) OpenWorkspace(ariadneFilePath string) error {
 	}
 
 	if err == nil {
-		err = s.ResolveActiveService()
+		err = s.appContext.InitializeConfiguration()
 	}
 
 	if err == nil {
-		err = s.appContext.SaveConfiguration()
+		s.ResolveActiveService()
 	}
 
 	if err == nil {
@@ -154,7 +155,11 @@ func (s *ConfigureService) ResetAriadne() error {
 	err := s.workspaceRepository.ResetAriadne()
 
 	if err == nil {
-		err = s.ResolveActiveService()
+		err = s.appContext.SetDefaultServiceID("")
+	}
+
+	if err == nil {
+		s.ResolveActiveService()
 	}
 
 	if err == nil {
@@ -181,22 +186,46 @@ func (s *ConfigureService) SelectActiveService(serviceID string) {
 }
 
 // FUNCTION: Public Method
-func (s *ConfigureService) ResolveActiveService() error {
+func (s *ConfigureService) ResolveActiveService() {
 	services, err := s.workspaceRepository.GetServices(port.WithoutHashCheck)
 	if err != nil {
-		return err
+		appbase.Warn(s.appContext, "Failed to resolve active service: "+err.Error())
+		s.appContext.SetActiveServiceID("")
+		return
 	}
 
 	serviceList := services.List()
-	activeServiceID := ""
+	if len(serviceList) == 0 {
+		s.appContext.SetActiveServiceID("")
+		return
+	}
 
-	// FUTURE: Consider the default service when resolving the active service.
-	if len(serviceList) > 0 {
-		activeServiceID = serviceList[0].ID()
+	defaultServiceID := s.appContext.GetDefaultServiceID()
+	activeServiceID := serviceList[0].ID()
+
+	for _, service := range serviceList {
+		if service.ID() == defaultServiceID {
+			activeServiceID = defaultServiceID
+			break
+		}
 	}
 
 	s.appContext.SetActiveServiceID(activeServiceID)
+}
 
+// FUNCTION: Public Method
+func (s *ConfigureService) SetDefaultService(serviceID string) error {
+	if err := s.appContext.SetDefaultServiceID(serviceID); err != nil {
+		return err
+	}
+
+	if serviceID == "" {
+		appbase.Info(s.appContext, "Default service cleared.")
+	} else {
+		appbase.Info(s.appContext, "Default service changed: "+serviceID)
+	}
+
+	s.ResolveActiveService()
 	return nil
 }
 

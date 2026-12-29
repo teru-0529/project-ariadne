@@ -1,5 +1,7 @@
 import type { AriadneContext } from "../../lib/model/ariadneContext";
+import type { Service } from "../../lib/model/service";
 import { AriadneContextStore } from "../../lib/store/ariadneContextStore";
+import { ServiceStore } from "../../lib/store/serviceStore";
 
 // SECTION: Types
 
@@ -11,8 +13,10 @@ export const ConfigPageId = {
 export type ConfigPageId = (typeof ConfigPageId)[keyof typeof ConfigPageId];
 
 export type ConfigScreen = { page: typeof ConfigPageId.Welcome } | { page: typeof ConfigPageId.Config };
+
 type ConfigStores = {
   ariadneContext?: AriadneContextStore;
+  services?: ServiceStore;
 };
 
 type ConfigState = {
@@ -43,6 +47,7 @@ export class ConfigContext {
 
       case ConfigPageId.Config:
         stores.ariadneContext = await AriadneContextStore.create();
+        stores.services = await ServiceStore.create();
         break;
     }
 
@@ -68,7 +73,9 @@ export class ConfigContext {
   }
 
   // FUNCTION: Public Method
-  getData(key: "ariadneContext"): AriadneContext {
+  getData(key: "ariadneContext"): AriadneContext;
+  getData(key: "services"): Service[];
+  getData(key: keyof ConfigStores): AriadneContext | Service[] {
     const store = this.active.stores[key];
 
     if (store === undefined) {

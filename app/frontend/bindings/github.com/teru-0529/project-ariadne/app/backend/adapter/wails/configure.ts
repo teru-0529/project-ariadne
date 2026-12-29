@@ -90,3 +90,10 @@ export function ResolveActiveService(): $CancellablePromise<void> {
 export function SelectActiveService(serviceID: string): $CancellablePromise<void> {
     return $Call.ByID(112885455, serviceID);
 }
+
+/**
+ * FUNCTION: Public Method
+ */
+export function SetDefaultService(serviceID: string): $CancellablePromise<void> {
+    return $Call.ByID(1034234578, serviceID);
+}

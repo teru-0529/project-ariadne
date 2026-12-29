@@ -8,18 +8,22 @@
   import AriadneButton from "../../component/common/AriadneButton.svelte";
   import AriadneConfirmationModal from "../../component/common/AriadneConfirmationModal.svelte";
   import AriadneManualIcon from "../../component/common/AriadneManualIcon.svelte";
+  import AriadneSelect from "../../component/common/AriadneSelect.svelte";
   import TextField from "../../component/field/TextField.svelte";
   import AriadneView from "../../component/structure/AriadneView.svelte";
   import { AriadneContext } from "../../lib/model/ariadneContext";
+  import type { Service } from "../../lib/model/service";
 
   // SECTION: Props
-  interface Props {
+  type Props = {
     ariadneContext: AriadneContext;
-    onResetAriadne: () => Promise<void>;
-    onResetWorkspace: () => Promise<void>;
-  }
+    services: Service[];
+    onResetAriadne: () => void;
+    onResetWorkspace: () => void;
+    onSetDefaultService: (serviceID: string) => void;
+  };
 
-  let { ariadneContext, onResetAriadne, onResetWorkspace }: Props = $props();
+  let { ariadneContext, services, onResetAriadne, onResetWorkspace, onSetDefaultService }: Props = $props();
 
   // SECTION: Section Navigation
   let sectionContainer: HTMLDivElement;
@@ -39,7 +43,10 @@
           : 0
         : (currentIndex + (backward ? -1 : 1) + sections.length) % sections.length;
 
-    sections[nextIndex].querySelector<HTMLElement>("h3")?.focus();
+    const nextSection = sections[nextIndex];
+
+    nextSection.querySelector<HTMLElement>("h3")?.focus({ preventScroll: true });
+    nextSection.scrollIntoView({ block: "nearest" });
   }
 
   // FUNCTION: Handle key down
@@ -69,6 +76,12 @@
     ariadneResetModal.close();
     await onResetAriadne();
   }
+
+  // SECTION: Default Service
+  const isDefaultServiceInvalid = $derived(
+    ariadneContext.defaultServiceID !== "" &&
+      !services.some((service) => service.id === ariadneContext.defaultServiceID),
+  );
 </script>
 
 <!-- BLOCK: Markup -->
@@ -170,6 +183,44 @@
         {/snippet}
       </AriadneConfirmationModal>
     </section>
+
+    <!-- SECTION: Default Service -->
+    <section class="config-section">
+      <h3 tabindex="-1">Default Service</h3>
+
+      <p>DB・API画面を開いたときに初期選択するサービスを設定します。</p>
+
+      <div class="default-service-select">
+        <AriadneSelect
+          value={ariadneContext.defaultServiceID}
+          options={[
+            { value: "", label: "未設定" },
+            ...(isDefaultServiceInvalid
+              ? [
+                  {
+                    value: ariadneContext.defaultServiceID,
+                    label: `無効なサービス (${ariadneContext.defaultServiceID})`,
+                  },
+                ]
+              : []),
+            ...services.map((service) => ({
+              value: service.id,
+              label: `${service.name} (${service.id})`,
+            })),
+          ]}
+          onChange={onSetDefaultService}
+        />
+      </div>
+
+      {#if isDefaultServiceInvalid}
+        <p class="default-service-warning">
+          <TriangleAlert size="1em" />
+          設定されているサービスが存在しません。
+        </p>
+      {/if}
+
+      <p>未設定または無効の場合、サービス一覧の先頭のサービスが選択されます。</p>
+    </section>
   </div>
 </AriadneView>
 
@@ -182,6 +233,8 @@
 
     width: 850px;
     gap: var(--spacing-8);
+
+    scroll-margin-block: var(--spacing-16);
   }
 
   .config-section h3 {
@@ -231,7 +284,7 @@
   }
 
   .config-section + .config-section {
-    margin-top: var(--spacing-32);
+    margin-top: 48px;
   }
 
   /* SECTION: Git */
@@ -247,5 +300,18 @@
     align-items: center;
 
     gap: var(--spacing-4);
+  }
+
+  /* SECTION: Default Service */
+  .default-service-select {
+    width: 350px;
+  }
+
+  .config-section .default-service-warning {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-4);
+
+    color: var(--color-warning);
   }
 </style>

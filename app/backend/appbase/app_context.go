@@ -16,7 +16,8 @@ type AppContext struct {
 	environment  string
 	userAreaPath string
 
-	workspacePath string
+	workspacePath    string
+	defaultServiceID string
 
 	ariadneStatus   AriadneStatus
 	repositoryInfo  *RepositoryInfo
@@ -42,7 +43,7 @@ func (c *AppContext) GetEnvironment() string {
 	return c.environment
 }
 
-// FUNCTION: Public Method
+// FUNCTION: Getter
 func (c *AppContext) GetWorkspacePath() string {
 	return c.workspacePath
 }
@@ -54,6 +55,25 @@ func (c *AppContext) SetWorkspacePath(path string) error {
 	}
 
 	c.workspacePath = path
+	return nil
+}
+
+// FUNCTION: Getter
+func (c *AppContext) GetDefaultServiceID() string {
+	return c.defaultServiceID
+}
+
+// FUNCTION: Setter
+func (c *AppContext) SetDefaultServiceID(serviceID string) error {
+	config := c.getConfiguration()
+	config.DefaultServiceID = serviceID
+
+	if err := c.writeConfiguration(config); err != nil {
+		return err
+	}
+
+	c.defaultServiceID = config.DefaultServiceID
+
 	return nil
 }
 
@@ -103,15 +123,52 @@ func (c *AppContext) LoadConfiguration() error {
 		return fmt.Errorf("%w: %w", ErrUnexpectedError, err)
 	}
 
-	return c.SetWorkspacePath(config.WorkspacePath)
+	if err := c.SetWorkspacePath(config.WorkspacePath); err != nil {
+		return err
+	}
+
+	c.defaultServiceID = config.DefaultServiceID
+
+	return nil
 }
 
 // FUNCTION: Public Method
-func (c *AppContext) SaveConfiguration() error {
+func (c *AppContext) InitializeConfiguration() error {
 	config := configuration{
-		WorkspacePath: c.workspacePath,
+		WorkspacePath:    c.workspacePath,
+		DefaultServiceID: "",
 	}
 
+	if err := c.writeConfiguration(config); err != nil {
+		return err
+	}
+
+	c.defaultServiceID = config.DefaultServiceID
+
+	return nil
+}
+
+// FUNCTION: Public Method
+func (c *AppContext) DeleteConfiguration() error {
+	path := filepath.Join(c.userAreaPath, "configure.yaml")
+
+	if err := os.Remove(path); err != nil {
+		return fmt.Errorf("%w: %w", ErrUnexpectedError, err)
+	}
+
+	return nil
+}
+
+// FUNCTION: Private Method
+func (c *AppContext) getConfiguration() configuration {
+	return configuration{
+		WorkspacePath:    c.workspacePath,
+		DefaultServiceID: c.defaultServiceID,
+	}
+}
+
+// FUNCTION: Private Method
+func (c *AppContext) writeConfiguration(config configuration) error {
 	data, err := yaml.Marshal(config)
 	if err != nil {
 		return fmt.Errorf("%w: %w", ErrUnexpectedError, err)
@@ -128,22 +185,12 @@ func (c *AppContext) SaveConfiguration() error {
 	return nil
 }
 
-// FUNCTION: Public Method
-func (c *AppContext) DeleteConfiguration() error {
-	path := filepath.Join(c.userAreaPath, "configure.yaml")
-
-	if err := os.Remove(path); err != nil {
-		return fmt.Errorf("%w: %w", ErrUnexpectedError, err)
-	}
-
-	return nil
-}
-
 // SECTION: Configuration
 
 // TYPE:
 type configuration struct {
-	WorkspacePath string `yaml:"workspacePath"`
+	WorkspacePath    string `yaml:"workspacePath"`
+	DefaultServiceID string `yaml:"defaultServiceID"`
 }
 
 // SECTION: Package Functions
