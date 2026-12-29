@@ -16,21 +16,21 @@ groups:
         pageId: elements-layout
         historyTitle: Elementsの画面構成
       - title: 項目一覧
-        pageId: elements
+        pageId: element-list
   - title: DB
     pages:
       - title: 画面構成
         pageId: db-layout
         historyTitle: DBの画面構成
       - title: テーブル一覧
-        pageId: db
+        pageId: table-list
   - title: API
     pages:
       - title: 画面構成
         pageId: api-layout
         historyTitle: APIの画面構成
       - title: リソース一覧
-        pageId: api
+        pageId: resource-list
   - title: 環境設定
     pages:
       - title: Workspace
