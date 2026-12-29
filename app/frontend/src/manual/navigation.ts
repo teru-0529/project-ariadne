@@ -15,6 +15,7 @@ export interface NavigationGroup {
 export interface NavigationPage {
   title: string;
   pageId: string;
+  historyTitle?: string;
 }
 
 // FUNCTION: Load navigation

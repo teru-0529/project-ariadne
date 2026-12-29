@@ -26,8 +26,9 @@ type NavigationGroup struct {
 
 // TYPE:
 type NavigationPage struct {
-	Title  string `yaml:"title" json:"title"`
-	PageID string `yaml:"pageId" json:"pageId"`
+	Title        string `yaml:"title" json:"title"`
+	PageID       string `yaml:"pageId" json:"pageId"`
+	HistoryTitle string `yaml:"historyTitle,omitempty" json:"historyTitle,omitempty"`
 }
 
 // FUNCTION: Load Navigation

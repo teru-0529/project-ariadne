@@ -45,9 +45,11 @@
   let history = $state<string[]>([untrack(() => pageId)]);
 
   let historyTitles = $derived(
-    history.map(
-      (id) => navigation?.groups.flatMap((group) => group.pages).find((page) => page.pageId === id)?.title ?? id,
-    ),
+    history.map((id) => {
+      const page = navigation?.groups.flatMap((group) => group.pages).find((page) => page.pageId === id);
+
+      return page?.historyTitle ?? page?.title ?? id;
+    }),
   );
 
   // FUNCTION: Open history
