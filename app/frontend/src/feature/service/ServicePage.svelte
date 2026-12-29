@@ -64,6 +64,6 @@
 </script>
 
 <!-- BLOCK: Markup -->
-<AriadnePage title="サービス管理">
+<AriadnePage title="サービス管理" manualPageId="service-management">
   <ServiceView {services} onCreate={executeCreate} onEdit={executeEdit} onDelete={executeDelete} />
 </AriadnePage>

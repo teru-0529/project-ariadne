@@ -73,6 +73,10 @@ Workspaceとは、ARIADNEで管理する設計データの保存先となるフ�
 
    ![Welcome画面](images/welcome.png)
 
+デフォルトサービスは未設定となります。
+
+設定方法については、[デフォルトサービス](default-service)を参照してください。
+
 > [!NOTE]
 > 選択したフォルダに既に`ariadne.yaml`が存在する場合は、上書きされません。
 > 別のフォルダを選択するか、既存Workspaceとして選択してください。
@@ -90,3 +94,7 @@ Workspaceとは、ARIADNEで管理する設計データの保存先となるフ�
 4. 初期設定が完了し、Welcome画面が表示されます。
 
    ![Welcome画面](images/welcome.png)
+
+デフォルトサービスは未設定となります。
+
+設定方法については、[デフォルトサービス](default-service)を参照してください。

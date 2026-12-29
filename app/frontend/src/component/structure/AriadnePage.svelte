@@ -2,20 +2,28 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
 
+  import AriadneManualIcon from "../common/AriadneManualIcon.svelte";
+
   // SECTION: Props
   interface Props {
     title: string;
+    manualPageId?: string;
     children: Snippet;
   }
 
-  let { title, children }: Props = $props();
+  let { title, manualPageId, children }: Props = $props();
 </script>
 
 <!-- BLOCK: Markup -->
 <div class="page">
   <!-- SECTION: Page Header -->
   <div class="page-header">
-    <h2>{title}</h2>
+    <h2>
+      {title}
+      {#if manualPageId}
+        <AriadneManualIcon pageId={manualPageId} />
+      {/if}
+    </h2>
 
     <!-- FUTURE: Add page actions. -->
   </div>
@@ -57,6 +65,10 @@
 
     font-size: var(--font-size-20);
     font-weight: var(--font-weight-semibold);
+
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
   }
 
   /* SECTION: Content Area */

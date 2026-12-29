@@ -20,6 +20,7 @@
 
 ```yaml
 workspacePath: C:\workspace\ariadne-data
+defaultServiceID: order
 ```
 
 ### 項目定義
@@ -29,6 +30,7 @@ workspacePath: C:\workspace\ariadne-data
 | 項目名 | 型 | 必須 | 説明 |
 | --- | --- | --- | --- |
 | workspacePath | 文字列 | 必須 | Workspaceのフォルダの絶対パス |
+| defaultServiceID | 文字列 | 任意 | デフォルトサービスのID。未設定の場合は空文字列 |
 
 <!-- prettier-ignore-end -->
 
@@ -40,17 +42,21 @@ workspacePath: C:\workspace\ariadne-data
 
 | 操作 | ファイルの扱い |
 | --- | --- |
-| Workspaceの新規作成 | 設定を保存する |
-| 既存Workspaceの選択 | 設定を保存する |
+| Workspaceの新規作成 | 設定を保存する。デフォルトサービスは未設定とする |
+| 既存Workspaceの選択 | 設定を保存する。デフォルトサービスは未設定とする |
 | ARIADNEの起動 | 設定を読み込む |
 | Workspaceの設定解除 | ファイルを削除する |
-| 設計データの初期化 | ファイルを変更しない |
+| 設計データの初期化 | デフォルトサービスの設定を解除する |
+| デフォルトサービスの設定・解除 | デフォルトサービスの設定値を更新する |
 
 <!-- prettier-ignore-end -->
 
 Workspaceの設定方法については、
 [初期設定](initialization)および[Workspace](workspace)を
 参照してください。
+
+デフォルトサービスの設定方法については、
+[デフォルトサービス](default-service)を参照してください。
 
 > [!WARNING]
 > 直接編集は基本的にしないでください。

@@ -2,6 +2,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
 
+  import AriadneManualIcon from "../../component/common/AriadneManualIcon.svelte";
   import AriadneSideNavigation, { type NavigationItem } from "../../component/common/AriadneSideNavigation.svelte";
   import AriadneWelcome from "../../component/common/AriadneWelcome.svelte";
   import AriadneManagement from "../../component/structure/AriadneManagement.svelte";
@@ -167,7 +168,10 @@
   {:else if screen.page === APIPageId.ResourceList}
     <!-- FUTURE: Move the selected service rendering to the Page. -->
     {#if selectedService}
-      <h2>{selectedService.name}</h2>
+      <h2>
+        リソース一覧
+        <AriadneManualIcon pageId="resource-list" />
+      </h2>
       <p>Service ID: {selectedService.id}</p>
     {/if}
   {/if}

@@ -2,6 +2,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
 
+  import AriadneManualIcon from "../../component/common/AriadneManualIcon.svelte";
   import AriadneWelcome from "../../component/common/AriadneWelcome.svelte";
   import AriadneManagement from "../../component/structure/AriadneManagement.svelte";
   import { handleError } from "../../lib/frontendError";
@@ -58,6 +59,9 @@
   {:else if isWelcome}
     <AriadneWelcome />
   {:else}
-    ELEMENTS
+    <h2>
+      項目一覧
+      <AriadneManualIcon pageId="element-list" />
+    </h2>
   {/if}
 </AriadneManagement>

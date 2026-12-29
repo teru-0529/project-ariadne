@@ -32,9 +32,9 @@ ARIADNEの画面は、ヘッダー、メインエリア、フッターで構成�
 
 プライマリナビゲーションから利用する機能を選択します。
 
-- [Elements](elements)：項目定義の管理
-- [DB](db)：データベース設計の管理
-- [API](api)：API設計の管理
+- [Elements](elements-layout)：項目定義の管理
+- [DB](db-layout)：データベース設計の管理
+- [API](api-layout)：API設計の管理
 - Config：利用環境の設定・管理
 
 選択した機能に応じて、メインエリアの表示が切り替わります。

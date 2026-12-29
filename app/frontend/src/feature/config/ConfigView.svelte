@@ -186,7 +186,10 @@
 
     <!-- SECTION: Default Service -->
     <section class="config-section">
-      <h3 tabindex="-1">Default Service</h3>
+      <h3 tabindex="-1">
+        Default Service
+        <AriadneManualIcon pageId="default-service" />
+      </h3>
 
       <p>DB・API画面を開いたときに初期選択するサービスを設定します。</p>
 
