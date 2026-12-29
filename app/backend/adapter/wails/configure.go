@@ -116,12 +116,8 @@ func (c *Configure) SelectActiveService(serviceID string) {
 }
 
 // FUNCTION: Public Method
-func (c *Configure) ResolveActiveService() error {
-	err := c.configureService.ResolveActiveService()
-	if err != nil {
-		return handleError(c.appContext, err)
-	}
-	return nil
+func (c *Configure) ResolveActiveService() {
+	c.configureService.ResolveActiveService()
 }
 
 // FUNCTION: Public Method
