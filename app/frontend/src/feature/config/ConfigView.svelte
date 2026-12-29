@@ -20,9 +20,10 @@
     services: Service[];
     onResetAriadne: () => void;
     onResetWorkspace: () => void;
+    onSetDefaultService: (serviceID: string) => void;
   };
 
-  let { ariadneContext, services, onResetAriadne, onResetWorkspace }: Props = $props();
+  let { ariadneContext, services, onResetAriadne, onResetWorkspace, onSetDefaultService }: Props = $props();
 
   // SECTION: Section Navigation
   let sectionContainer: HTMLDivElement;
@@ -207,6 +208,7 @@
               label: `${service.name} (${service.id})`,
             })),
           ]}
+          onChange={onSetDefaultService}
         />
       </div>
 

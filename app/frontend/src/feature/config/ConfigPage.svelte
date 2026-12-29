@@ -3,7 +3,7 @@
   import AriadnePage from "../../component/structure/AriadnePage.svelte";
   import { handleError } from "../../lib/frontendError";
   import { type OperationResultCallback, OperationStatus } from "../../lib/operationResult";
-  import { resetAriadne, resetWorkspace } from "./ConfigBindings";
+  import { resetAriadne, resetWorkspace, setDefaultService } from "./ConfigBindings";
   import type { ConfigContext, ConfigScreen } from "./ConfigContext.svelte";
   import ConfigView from "./ConfigView.svelte";
 
@@ -45,14 +45,30 @@
       onResult(OperationStatus.Error, message);
     }
   }
+
+  // FUNCTION: Set Default Service
+  async function executeSetDefaultService(serviceID: string): Promise<void> {
+    try {
+      await setDefaultService(serviceID);
+    } catch (error) {
+      const message = await handleError(error);
+      onResult(OperationStatus.Error, message);
+      return;
+    }
+
+    onResult(OperationStatus.Success, "デフォルトサービスを変更しました。");
+    onNavigate();
+  }
 </script>
 
 <!-- BLOCK: Markup -->
+
 <AriadnePage title="Config">
   <ConfigView
     {ariadneContext}
     {services}
     onResetAriadne={executeResetAriadne}
     onResetWorkspace={executeResetWorkspace}
+    onSetDefaultService={executeSetDefaultService}
   />
 </AriadnePage>

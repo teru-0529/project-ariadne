@@ -4,13 +4,26 @@
   type Props = {
     value: string;
     options: { value: string; label: string }[];
+    onChange: (value: string) => void;
   };
 
-  let { value, options }: Props = $props();
+  let { value, options, onChange }: Props = $props();
+
+  // SECTION: Operations
+
+  // FUNCTION: Handle change
+  function handleChange(event: Event & { currentTarget: HTMLSelectElement }): void {
+    const selectedValue = event.currentTarget.value;
+
+    // NOTE: Keep the displayed value synchronized with the value provided by the caller.
+    event.currentTarget.value = value;
+
+    onChange(selectedValue);
+  }
 </script>
 
 <!-- BLOCK: Markup -->
-<select {value}>
+<select {value} onchange={handleChange}>
   {#each options as option (option.value)}
     <option value={option.value}>{option.label}</option>
   {/each}
