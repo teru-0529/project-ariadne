@@ -126,9 +126,10 @@ func (c *Configure) ResolveActiveService() error {
 
 // FUNCTION: Public Method
 func (c *Configure) SetDefaultService(serviceID string) error {
-	appbase.Info(c.appContext, "SetDefaultService: "+serviceID)
-
-	// TODO: Delegate to ConfigureService.
+	err := c.configureService.SetDefaultService(serviceID)
+	if err != nil {
+		return handleError(c.appContext, err)
+	}
 	return nil
 }
 

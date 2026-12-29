@@ -48,7 +48,7 @@ func (s *ConfigureService) GetContext() *public.Context {
 
 	context := &public.Context{
 		WorkspacePath:    s.appContext.GetWorkspacePath(),
-		DefaultServiceID: "task", // TODO: Retrieve the default service ID from AppContext.
+		DefaultServiceID: s.appContext.GetDefaultServiceID(),
 		ManagementStatus: public.ManagementStatus(ariadneStatus),
 		RepositoryPath:   "",
 		ReferenceType:    public.ReferenceNotApplicable,
@@ -105,11 +105,11 @@ func (s *ConfigureService) CreateWorkspace(workspacePath string) error {
 	}
 
 	if err == nil {
-		err = s.ResolveActiveService()
+		err = s.appContext.InitializeConfiguration()
 	}
 
 	if err == nil {
-		err = s.appContext.SaveConfiguration()
+		err = s.ResolveActiveService()
 	}
 
 	if err == nil {
@@ -136,11 +136,11 @@ func (s *ConfigureService) OpenWorkspace(ariadneFilePath string) error {
 	}
 
 	if err == nil {
-		err = s.ResolveActiveService()
+		err = s.appContext.InitializeConfiguration()
 	}
 
 	if err == nil {
-		err = s.appContext.SaveConfiguration()
+		err = s.ResolveActiveService()
 	}
 
 	if err == nil {
@@ -197,6 +197,21 @@ func (s *ConfigureService) ResolveActiveService() error {
 	}
 
 	s.appContext.SetActiveServiceID(activeServiceID)
+
+	return nil
+}
+
+// FUNCTION: Public Method
+func (s *ConfigureService) SetDefaultService(serviceID string) error {
+	if err := s.appContext.SetDefaultServiceID(serviceID); err != nil {
+		return err
+	}
+
+	if serviceID == "" {
+		appbase.Info(s.appContext, "Default service cleared.")
+	} else {
+		appbase.Info(s.appContext, "Default service changed: "+serviceID)
+	}
 
 	return nil
 }
