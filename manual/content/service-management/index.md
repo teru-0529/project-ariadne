@@ -8,8 +8,7 @@ ARIADNEでは、サービス単位でDB・APIの設計データを管理しま�
 
 DBまたはAPIのサイドナビから「サービス管理」を選択します。
 
-<!-- TODO: images/overview.png を挿入する。
-     画像内に①〜④を示す。 -->
+![サービス管理画面](images/overview.png)
 
 1. **サービス一覧**
 
