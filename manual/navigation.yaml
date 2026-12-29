@@ -5,16 +5,26 @@ groups:
         pageId: initialization
       - title: 画面構成
         pageId: shell
+      - title: サイドナビ
+        pageId: side-navigation
+      - title: サービス管理
+        pageId: service-management
   - title: Elements
     pages:
+      - title: 画面構成
+        pageId: elements-layout
       - title: 項目一覧
         pageId: elements
   - title: DB
     pages:
+      - title: 画面構成
+        pageId: db-layout
       - title: テーブル一覧
         pageId: db
   - title: API
     pages:
+      - title: 画面構成
+        pageId: api-layout
       - title: リソース一覧
         pageId: api
   - title: 環境設定
@@ -25,6 +35,8 @@ groups:
         pageId: git
       - title: 設計データ
         pageId: design-data
+      - title: デフォルトサービス
+        pageId: default-service
   - title: 付録
     pages:
       - title: configure.yamlの定義
