@@ -66,6 +66,13 @@ export function RefreshAriadneStatus(): $CancellablePromise<void> {
 /**
  * FUNCTION: Public Method
  */
+export function ReloadAriadne(): $CancellablePromise<void> {
+    return $Call.ByID(2750947535);
+}
+
+/**
+ * FUNCTION: Public Method
+ */
 export function ResetAriadne(): $CancellablePromise<void> {
     return $Call.ByID(1111664721);
 }

@@ -3,7 +3,7 @@
   import AriadnePage from "../../component/structure/AriadnePage.svelte";
   import { handleError } from "../../lib/frontendError";
   import { type OperationResultCallback, OperationStatus } from "../../lib/operationResult";
-  import { resetAriadne, resetWorkspace, setDefaultService } from "./ConfigBindings";
+  import { reloadAriadne, resetAriadne, resetWorkspace, setDefaultService } from "./ConfigBindings";
   import type { ConfigContext, ConfigScreen } from "./ConfigContext.svelte";
   import ConfigView from "./ConfigView.svelte";
 
@@ -21,6 +21,20 @@
   const services = $derived(context.getData("services"));
 
   // SECTION: Operations
+
+  // FUNCTION: Reload Ariadne
+  async function executeReloadAriadne(): Promise<void> {
+    try {
+      await reloadAriadne();
+    } catch (error) {
+      const message = await handleError(error);
+      onResult(OperationStatus.Error, message);
+      return;
+    }
+
+    onResult(OperationStatus.Success, "設計データを再読み込みしました。");
+    onNavigate();
+  }
 
   // FUNCTION: Reset Ariadne
   async function executeResetAriadne(): Promise<void> {
@@ -67,6 +81,7 @@
   <ConfigView
     {ariadneContext}
     {services}
+    onReloadAriadne={executeReloadAriadne}
     onResetAriadne={executeResetAriadne}
     onResetWorkspace={executeResetWorkspace}
     onSetDefaultService={executeSetDefaultService}
