@@ -151,6 +151,21 @@ func (s *ConfigureService) OpenWorkspace(ariadneFilePath string) error {
 }
 
 // FUNCTION: Public Method
+func (s *ConfigureService) ReloadAriadne() error {
+	err := s.workspaceRepository.LoadAriadne()
+
+	if err == nil {
+		s.ResolveActiveService()
+	}
+
+	if err == nil {
+		appbase.Info(s.appContext, "Design data reloaded: "+s.appContext.GetWorkspacePath())
+	}
+
+	return err
+}
+
+// FUNCTION: Public Method
 func (s *ConfigureService) ResetAriadne() error {
 	err := s.workspaceRepository.ResetAriadne()
 
