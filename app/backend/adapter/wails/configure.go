@@ -63,6 +63,13 @@ func (c *Configure) OpenWorkspace(ariadneFilePath string) (*public.WorkspaceInit
 }
 
 // FUNCTION: Public Method
+func (c *Configure) ReloadAriadne() error {
+	// TODO: Delegate to ConfigureService.ReloadAriadne() and handle errors.
+	appbase.Info(c.appContext, "ReloadAriadne called.")
+	return nil
+}
+
+// FUNCTION: Public Method
 func (c *Configure) ResetAriadne() error {
 	err := c.configureService.ResetAriadne()
 	if err != nil {
