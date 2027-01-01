@@ -10,10 +10,11 @@
   // SECTION: Props
   type Props = {
     workspacePath: string;
+    onReloadAriadne: () => void;
     onResetAriadne: () => void;
   };
 
-  let { workspacePath, onResetAriadne }: Props = $props();
+  let { workspacePath, onReloadAriadne, onResetAriadne }: Props = $props();
 
   // SECTION: Ariadne Reset
   let ariadneResetModal: AriadneConfirmationModal;
@@ -26,13 +27,12 @@
 </script>
 
 <!-- BLOCK: Markup -->
-<!-- TODO: Connect the reload operation to ConfigPage. -->
 <div class="config-action">
   <p>
     ARIADNEの設計データを再読み込みします。<br />
     外部で変更された設計データを反映します。
   </p>
-  <AriadneButton label="設計データの再読み込み" variant="secondary" icon={RefreshCw} />
+  <AriadneButton label="設計データの再読み込み" variant="secondary" icon={RefreshCw} onclick={onReloadAriadne} />
 </div>
 
 <div class="config-action">

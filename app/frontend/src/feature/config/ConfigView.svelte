@@ -13,12 +13,14 @@
   type Props = {
     ariadneContext: AriadneContext;
     services: Service[];
+    onReloadAriadne: () => void;
     onResetAriadne: () => void;
     onResetWorkspace: () => void;
     onSetDefaultService: (serviceID: string) => void;
   };
 
-  let { ariadneContext, services, onResetAriadne, onResetWorkspace, onSetDefaultService }: Props = $props();
+  let { ariadneContext, services, onReloadAriadne, onResetAriadne, onResetWorkspace, onSetDefaultService }: Props =
+    $props();
 
   // SECTION: Section Navigation
   let sectionContainer: HTMLDivElement;
@@ -84,7 +86,7 @@
         <AriadneManualIcon pageId="design-data" />
       </h3>
 
-      <DesignDataView workspacePath={ariadneContext.workspacePath} {onResetAriadne} />
+      <DesignDataView workspacePath={ariadneContext.workspacePath} {onReloadAriadne} {onResetAriadne} />
     </section>
 
     <!-- SECTION: Default Service -->
