@@ -1,5 +1,6 @@
 <!-- BLOCK: Script -->
 <script lang="ts">
+  import RefreshCw from "@lucide/svelte/icons/refresh-cw";
   import RotateCcw from "@lucide/svelte/icons/rotate-ccw";
   import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
 
@@ -25,6 +26,15 @@
 </script>
 
 <!-- BLOCK: Markup -->
+<!-- TODO: Connect the reload operation to ConfigPage. -->
+<div class="config-action">
+  <p>
+    ARIADNEの設計データを再読み込みします。<br />
+    外部で変更された設計データを反映します。
+  </p>
+  <AriadneButton label="設計データの再読み込み" variant="secondary" icon={RefreshCw} />
+</div>
+
 <div class="config-action">
   <p>
     ARIADNEの設計データを初期化します。<br />
@@ -65,5 +75,9 @@
     color: var(--color-text-muted);
 
     font-size: var(--font-size-10);
+  }
+
+  .config-action + .config-action {
+    margin-top: var(--spacing-16);
   }
 </style>
