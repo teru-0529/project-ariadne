@@ -25,7 +25,7 @@
 </script>
 
 <!-- BLOCK: Markup -->
-<div class="list-table">
+<div class="table">
   <div class="table-count">全 {data.length} 件</div>
   <div class="table-scroll">
     <table style:width={tableWidth}>
@@ -64,7 +64,7 @@
 
 <!-- BLOCK: Style -->
 <style>
-  .list-table {
+  .table {
     display: flex;
     flex-direction: column;
 

@@ -3,7 +3,7 @@
   import { Pencil, Trash } from "@lucide/svelte";
 
   import AriadneIconButton from "../../component/common/AriadneIconButton.svelte";
-  import AriadneListTable from "../../component/common/AriadneListTable.svelte";
+  import AriadneTable from "../../component/common/AriadneTable.svelte";
   import TextField from "../../component/field/TextField.svelte";
   import type { Service } from "../../lib/model/service";
 
@@ -33,7 +33,7 @@
   <TextField variant="cell-reference" value={service.name} />
 {/snippet}
 
-<AriadneListTable
+<AriadneTable
   data={services}
   getKey={(service) => service.id}
   columns={[

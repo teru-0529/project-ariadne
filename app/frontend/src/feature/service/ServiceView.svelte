@@ -11,8 +11,8 @@
   import { Service } from "../../lib/model/service";
   import type { ServiceInput } from "../../lib/model/serviceInput";
   import { ServiceUniqueValidator } from "../../lib/validation/domain/serviceUniqueValidator";
-  import ServiceListTable from "./ServiceListTable.svelte";
   import ServiceRegistrationForm, { type RegistrationOptions } from "./ServiceRegistrationForm.svelte";
+  import ServiceTable from "./ServiceTable.svelte";
 
   // SECTION: Props
   type Props = {
@@ -102,7 +102,7 @@
   <div class="service-content">
     <h3>サービス一覧</h3>
     <div class="service-list">
-      <ServiceListTable {services} onEdit={openEditModal} onDelete={openDeleteModal} />
+      <ServiceTable {services} onEdit={openEditModal} onDelete={openDeleteModal} />
     </div>
     <div class="service-actions">
       <AriadneButton label="追加" icon={Plus} variant="secondary" onclick={openCreateModal} />
