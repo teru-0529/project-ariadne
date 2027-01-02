@@ -4,7 +4,7 @@
   import type { Validator } from "../../lib/validation/validator";
 
   // SECTION: Types
-  export type RegistrationOptions = {
+  export type EntryOptions = {
     idEditable: boolean;
     description: string;
     submitLabel: string;
@@ -26,7 +26,7 @@
   // SECTION: Props
   type Props = {
     initialService: Service;
-    options: RegistrationOptions;
+    options: EntryOptions;
     onConfirm: (input: ServiceInput) => Promise<void>;
   };
 
@@ -58,6 +58,7 @@
     await onConfirm(serviceInput!);
   }
 
+  // TODO: I05 Remove snippet accessors.
   // FUNCTION: Get Contents
   export function getContents(): Snippet {
     return contents;
@@ -70,6 +71,7 @@
 </script>
 
 <!-- BLOCK: Markup -->
+<!-- TODO: I05 Introduce AriadneFieldForm. -->
 <!-- SECTION: Contents -->
 {#snippet contents()}
   <p class="description">{options.description}</p>

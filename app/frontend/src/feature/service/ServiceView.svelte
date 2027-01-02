@@ -11,7 +11,7 @@
   import { Service } from "../../lib/model/service";
   import type { ServiceInput } from "../../lib/model/serviceInput";
   import { ServiceUniqueValidator } from "../../lib/validation/domain/serviceUniqueValidator";
-  import ServiceRegistrationForm, { type RegistrationOptions } from "./ServiceRegistrationForm.svelte";
+  import ServiceEntry, { type EntryOptions } from "./ServiceEntry.svelte";
   import ServiceTable from "./ServiceTable.svelte";
 
   // SECTION: Props
@@ -27,12 +27,12 @@
   // SECTION: Service Registration
   type Registration = {
     initialService: Service;
-    options: RegistrationOptions;
+    options: EntryOptions;
     onConfirm: (input: ServiceInput) => Promise<void>;
   };
 
   let registration = $state.raw<Registration>();
-  let registrationForm = $state<ServiceRegistrationForm>();
+  let serviceEntry = $state<ServiceEntry>();
   let registrationModal = $state<AriadneRegistrationModal>();
 
   // FUNCTION: Open Registration Modal
@@ -110,11 +110,12 @@
   </div>
 </AriadneView>
 
-<!-- SECTION: Service Registration Form -->
+<!-- SECTION: Service Entry -->
+<!-- TODO: I05 Place ServiceEntry directly inside AriadneModal. -->
 {#if registration}
   {#key registration}
-    <ServiceRegistrationForm
-      bind:this={registrationForm}
+    <ServiceEntry
+      bind:this={serviceEntry}
       initialService={registration.initialService}
       options={registration.options}
       onConfirm={confirmRegistration}
@@ -126,16 +127,17 @@
 <AriadneRegistrationModal bind:this={registrationModal} contents={registrationContents} action={registrationAction} />
 
 <!-- SECTION: Service Registration Snippets -->
+<!-- TODO: I05 Remove snippet forwarding. -->
 <!-- NOTE: Keep the modal mounted independently of the form lifecycle. -->
 {#snippet registrationContents()}
-  {#if registrationForm}
-    {@render registrationForm.getContents()()}
+  {#if serviceEntry}
+    {@render serviceEntry.getContents()()}
   {/if}
 {/snippet}
 
 {#snippet registrationAction()}
-  {#if registrationForm}
-    {@render registrationForm.getAction()()}
+  {#if serviceEntry}
+    {@render serviceEntry.getAction()()}
   {/if}
 {/snippet}
 
